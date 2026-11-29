@@ -95,10 +95,12 @@ export default function ParentTeacherPage() {
           Öğretmen ve Veli Rehberi
         </h1>
         <p className="mt-2 text-sm sm:text-base text-slate-300 max-w-3xl leading-relaxed">
-          Türkiye’de yürürlüğe giren 15 yaş altı sosyal medya hesabı açma yasağı ve e-Devlet kimlik doğrulama
-          düzenlemesi güçlü bir dışsal yasal kalkan sağlar. Dijital Ehliyet 101 ise bu yasal kalkanı değer temelli
-          Bilişsel Bağışıklık ile tamamlar (<strong>Çifte Kalkan Modeli</strong>). Bu sayfada ev içi iletişim rehberini
-          ve 4 haftalık TYMM uyumlu ders planını bulabilirsiniz.
+          Türkiye’de 15 yaş altı çocukların sosyal medya hesabı açması yasaklanmış ve girişler e-Devlet kimlik
+          doğrulamasına bağlanmıştır. Bu yasal düzenleme dışsal bir koruma kalkanı (1. Kalkan) sunarken; Dijital
+          Ehliyet 101 portalı, ilgili kanunun çıkmasına yol açan dijital tehlikelere karşı öğrencinin zihnini ve değer
+          sistemini içeriden güçlendiren önleyici bir eğitim kalkanı (<strong>2. Kalkan / Çifte Kalkan Modeli</strong>)
+          olarak geliştirilmiştir. Bu sayfada ev içi iletişim rehberini ve 4 haftalık TYMM uyumlu ders planını
+          bulabilirsiniz.
         </p>
       </section>
 

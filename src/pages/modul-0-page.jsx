@@ -25,7 +25,13 @@ import {
   YAxis,
 } from 'recharts';
 import AuthGuard from '../components/layout/auth-guard';
-import { ASSESSMENT_META, ASSESSMENT_SUBSCALES, LIKERT_ITEMS, PRE_TEST_ITEMS } from '../data/assessmentItems';
+import {
+  ASSESSMENT_META,
+  ASSESSMENT_SUBSCALES,
+  LIKERT_ITEMS,
+  PRE_TEST_ITEMS,
+  scoreLikertAnswers,
+} from '../data/assessmentItems';
 import { saveAssessmentResult, saveModuleInteraction } from '../services/dataAdapter';
 import { useAuth } from '../context/AuthContext';
 
@@ -94,17 +100,18 @@ function Module0Content() {
     try {
       const totalDurationSec = Math.max(10, Math.round((performance.now() - testStartRef.current) / 1000));
       const correctCount = preAnswers.filter((a) => a.isCorrect).length;
-      const totalScore = correctCount * 5;
+      const totalScore = correctCount * ASSESSMENT_META.pointsPerQuestion;
 
       const domainTotals = {
-        tarihCografya: 0,
-        piksel: 0,
-        videoSafsata: 0,
-        kusursuzluk: 0,
+        modul1: 0,
+        modul2: 0,
+        modul3: 0,
+        modul4: 0,
+        modul5: 0,
       };
       preAnswers.forEach((ans) => {
         if (ans.isCorrect && domainTotals[ans.domain] !== undefined) {
-          domainTotals[ans.domain] += 20;
+          domainTotals[ans.domain] += 50; // 2 soru -> her doğru %50 (20 puan / %100 ölçeği)
         }
       });
 
@@ -112,20 +119,20 @@ function Module0Content() {
         preAnswers.reduce((sum, a) => sum + a.reaction_time_ms, 0) / Math.max(1, preAnswers.length)
       );
 
-      // Likert Göreceli Yoksunluk skoru (yüksek skor = daha yüksek kıyaslama/göz kamaşması hassasiyeti)
-      let likertSum = 0;
-      LIKERT_ITEMS.forEach((item) => {
-        const raw = Number(likertAnswers[item.id] || 3);
-        const scored = item.reverse ? 6 - raw : raw;
-        likertSum += scored;
-      });
-      const likertAverage = Number((likertSum / LIKERT_ITEMS.length).toFixed(2));
+      // Likert Göreceli Yoksunluk skoru (M1-M6 düz, M7-M8 ters: 6 - puan, toplam 8-40)
+      const { scoredMap: likertScored, total: likertSum, max: likertMax, average: likertAverage } =
+        scoreLikertAnswers(likertAnswers);
 
       const glareProfile = {
-        gorselSuphe: Math.max(20, domainTotals.tarihCografya),
-        baglamKontrolu: Math.max(20, domainTotals.piksel),
-        ucSaniyeFreni: Math.max(20, domainTotals.videoSafsata),
-        kanitUretimi: Math.max(20, domainTotals.kusursuzluk),
+        modul1: Math.max(20, domainTotals.modul1),
+        modul2: Math.max(20, domainTotals.modul2),
+        modul3: Math.max(20, domainTotals.modul3),
+        modul4: Math.max(20, domainTotals.modul4),
+        modul5: Math.max(20, domainTotals.modul5),
+        gorselSuphe: Math.max(20, domainTotals.modul1),
+        baglamKontrolu: Math.max(20, domainTotals.modul2),
+        ucSaniyeFreni: Math.max(20, domainTotals.modul3),
+        kanitUretimi: Math.max(20, Math.round((domainTotals.modul4 + domainTotals.modul5) / 2)),
       };
 
       await saveAssessmentResult({
@@ -147,9 +154,10 @@ function Module0Content() {
         detective_code: user.detective_code,
         test_type: 'likert_olcek',
         total_score: likertSum,
-        max_score: LIKERT_ITEMS.length * 5,
+        max_score: likertMax,
         subscores: {
           relative_deprivation_avg: likertAverage,
+          scored_items: likertScored,
         },
         answers: likertAnswers,
         duration_seconds: totalDurationSec,
@@ -158,10 +166,13 @@ function Module0Content() {
       await saveModuleInteraction({
         detective_code: user.detective_code,
         module_id: 'modul-0',
+        module_no: 0,
+        item_id: 'modul0_on_test',
         interaction_type: 'diagnostic_completed',
         score: totalScore,
         payload: {
           avg_reaction_time_ms: avgReactionMs,
+          likert_total: likertSum,
           likert_avg: likertAverage,
           domainTotals,
         },
@@ -178,6 +189,7 @@ function Module0Content() {
         domainTotals,
         avgReactionMs,
         likertSum,
+        likertMax,
         likertAverage,
         preAnswers,
       });
@@ -209,7 +221,7 @@ function Module0Content() {
             Medya Otopsisi Ön Testi ve Algı Ölçeği
           </h1>
           <p className="mt-1 text-xs sm:text-sm text-slate-300">
-            20 soruluk bilişsel bağışıklık testi (her soru 5 puan) + 15 maddelik göreceli yoksunluk ölçeği.
+            10 soruluk bilişsel bağışıklık testi (her soru 10 puan) + 8 maddelik göreceli yoksunluk ölçeği.
           </p>
         </div>
         <div className="rounded-2xl bg-white/10 border border-white/15 px-4 py-2.5 text-xs">
@@ -223,17 +235,17 @@ function Module0Content() {
         <div className="rounded-3xl bg-white border border-slate-200 p-6 sm:p-8 lab-card-shadow space-y-6">
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
             <div className="rounded-2xl bg-blue-50 border border-blue-200 p-4">
-              <span className="font-mono text-xs font-bold text-shield-blue">Bölüm 1 • 20 Soru</span>
-              <h2 className="mt-1 font-display font-bold text-base text-slate-900">4 Alanlı Medya Testi</h2>
+              <span className="font-mono text-xs font-bold text-shield-blue">Bölüm 1 • 10 Soru (100 Puan)</span>
+              <h2 className="mt-1 font-display font-bold text-base text-slate-900">5 Boyutlu Medya Testi</h2>
               <p className="mt-1 text-xs text-slate-600">
-                5 Tarih/Coğrafya, 5 Piksel/Işık, 5 Video Safsatası ve 5 Kusursuzluk sorusu içerir.
+                Tarih/Coğrafya, Piksel Önyargısı, 3S Kancası, Kusursuzluk ve Dijital Direksiyon & Etik alanlarından 2’şer soru içerir.
               </p>
             </div>
             <div className="rounded-2xl bg-teal-50 border border-teal-200 p-4">
-              <span className="font-mono text-xs font-bold text-immune-teal">Bölüm 2 • 15 Madde</span>
+              <span className="font-mono text-xs font-bold text-immune-teal">Bölüm 2 • 8 Madde (8–40 Puan)</span>
               <h2 className="mt-1 font-display font-bold text-base text-slate-900">Göreceli Yoksunluk Ölçeği</h2>
               <p className="mt-1 text-xs text-slate-600">
-                Parlak vitrinlere bakarken hissettiklerini 1–5 arası ölçekte içtenlikle işaretlersin.
+                Parlatılmış sahnelere bakarken hissettiklerini 1–5 arası ölçekte içtenlikle işaretlersin.
               </p>
             </div>
             <div className="rounded-2xl bg-amber-50 border border-amber-200 p-4">
@@ -247,8 +259,8 @@ function Module0Content() {
 
           <div className="flex flex-wrap items-center justify-between gap-4 pt-2">
             <p className="text-xs text-slate-500">
-              Tamamladığında kişisel <strong>Algoritmik Göz Kamaşması ve Bilişsel Sıkışma Karnen</strong> açılır ve{' '}
-              <strong>Ekran Yolcusu</strong> rütbesini alırsın.
+              Tamamladığında 5 boyutlu kişisel <strong>Algoritmik Göz Kamaşması ve Bilişsel Sıkışma Karnen</strong>{' '}
+              açılır ve <strong>Ekran Yolcusu</strong> rütbesini alırsın.
             </p>
             <button
               type="button"
@@ -256,13 +268,13 @@ function Module0Content() {
               className="inline-flex items-center gap-2 rounded-xl bg-shield-blue text-white px-6 py-3 text-sm font-bold hover:bg-blue-800 transition shadow-sm"
             >
               <Play className="w-4 h-4" />
-              Ön Testi Başlat (20 Soru)
+              Ön Testi Başlat (10 Soru)
             </button>
           </div>
         </div>
       )}
 
-      {/* Aşama 1: 20 Soruluk Ön Test */}
+      {/* Aşama 1: 10 Soruluk Ön Test */}
       {stage === 'pretest' && currentQuestion && (
         <div className="rounded-3xl bg-white border border-slate-200 p-6 sm:p-8 lab-card-shadow space-y-6">
           <div className="flex flex-wrap items-center justify-between gap-3">
@@ -281,9 +293,14 @@ function Module0Content() {
             />
           </div>
 
-          <div>
+          <div className="space-y-3">
             <h2 className="font-display font-bold text-xl text-slate-900">{currentQuestion.title}</h2>
-            <p className="mt-2 text-sm sm:text-base text-slate-700 leading-relaxed">{currentQuestion.vignette}</p>
+            {currentQuestion.mediaNote && (
+              <div className="rounded-2xl bg-slate-50 border border-slate-200 px-4 py-3 text-xs sm:text-sm text-slate-700 leading-relaxed">
+                {currentQuestion.mediaNote}
+              </div>
+            )}
+            <p className="text-sm sm:text-base font-medium text-slate-900 leading-relaxed">{currentQuestion.vignette}</p>
           </div>
 
           {currentQuestion.imageUrl && (
@@ -336,14 +353,14 @@ function Module0Content() {
         </div>
       )}
 
-      {/* Aşama 2: 15 Maddelik 5'li Likert Ölçeği */}
+      {/* Aşama 2: 8 Maddelik 5'li Likert Ölçeği */}
       {stage === 'likert' && (
         <div className="rounded-3xl bg-white border border-slate-200 p-6 sm:p-8 lab-card-shadow space-y-6">
           <div className="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-slate-200">
             <div>
               <span className="text-xs font-bold uppercase tracking-wider text-immune-teal">Bölüm 2 / 2</span>
               <h2 className="font-display font-extrabold text-xl sm:text-2xl text-slate-900">
-                Göreceli Yoksunluk ve Algı Ölçeği (15 Madde)
+                Göreceli Yoksunluk ve Kıyaslama Ölçeği (8 Madde)
               </h2>
               <p className="mt-1 text-xs sm:text-sm text-slate-600">
                 Her cümlenin sana ne kadar uyduğunu 1 (Hiç Katılmıyorum) ile 5 (Tamamen Katılıyorum) arasında işaretle.
@@ -424,19 +441,22 @@ function Module0Content() {
                 Algoritmik Göz Kamaşması ve Bilişsel Sıkışma Karnen
               </h2>
               <p className="text-sm text-slate-700">
-                20 soruda <strong>{reportData.correctCount}</strong> doğru (<strong>{reportData.totalScore} / 100</strong> puan).
+                10 soruda <strong>{reportData.correctCount}</strong> doğru (<strong>{reportData.totalScore} / 100</strong> puan).
                 Ortalama karar süren: <strong className="font-mono">{reportData.avgReactionMs} ms</strong>.
               </p>
             </div>
             <div className="rounded-2xl bg-white border border-emerald-200 px-5 py-3 text-center shrink-0">
-              <span className="text-xs text-slate-500 block">Göreceli Yoksunluk Ort.</span>
-              <span className="font-mono text-2xl font-extrabold text-shield-blue">{reportData.likertAverage} / 5</span>
+              <span className="text-xs text-slate-500 block">Göreceli Yoksunluk (8–40)</span>
+              <span className="font-mono text-2xl font-extrabold text-shield-blue">
+                {reportData.likertSum} / 40
+              </span>
+              <span className="text-[11px] text-slate-500 block">Ort: {reportData.likertAverage} / 5</span>
             </div>
           </div>
 
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
             <div className="rounded-3xl bg-white border border-slate-200 p-6 lab-card-shadow">
-              <h3 className="font-display font-bold text-base text-slate-900 mb-3">4 Boyutlu Başlangıç Radarı</h3>
+              <h3 className="font-display font-bold text-base text-slate-900 mb-3">5 Boyutlu Başlangıç Radarı</h3>
               <div className="h-72 w-full">
                 <ResponsiveContainer width="100%" height="100%">
                   <RadarChart data={chartData}>

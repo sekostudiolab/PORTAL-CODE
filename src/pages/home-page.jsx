@@ -72,12 +72,12 @@ export default function HomePage() {
               </h1>
 
               <p className="text-base sm:text-lg text-slate-300 leading-relaxed max-w-2xl">
-                Türkiye’de yürürlüğe giren <strong className="text-white">15 yaş altı sosyal medya hesabı açma yasağı
-                ve e-Devlet kimlik doğrulama düzenlemesi</strong>, seni zararlı algoritmalardan koruyan ilk dışsal kalkanı
-                kurar. <strong className="text-teal-300">Dijital Ehliyet 101</strong> ise bu korumayı tamamlayan ikinci
-                içsel kalkandır: <strong className="text-amber-300">Algoritmik Göz Kamaşması</strong> ve{' '}
-                <strong className="text-rose-300">Bilişsel Darbe / Bilişsel Sıkışma</strong> tuzaklarına otopsi yaparak
-                değer temelli <strong className="text-white">Bilişsel Bağışıklık</strong> kazan!
+                Türkiye’de <strong className="text-white">15 yaş altı çocukların sosyal medya hesabı açması yasaklanmış ve
+                girişler e-Devlet kimlik doğrulamasına bağlanmıştır</strong>. Bu yasal düzenleme dışsal bir koruma
+                kalkanı (1. Kalkan) sunarken; <strong className="text-teal-300">Dijital Ehliyet 101 portalı</strong>,
+                ilgili kanunun çıkmasına yol açan dijital tehlikelere karşı öğrencinin zihnini ve değer sistemini
+                içeriden güçlendiren önleyici bir eğitim kalkanı (2. Kalkan / Çifte Kalkan Modeli) olarak
+                geliştirilmiştir.
               </p>
 
               <div className="flex flex-wrap items-center gap-3 pt-2">

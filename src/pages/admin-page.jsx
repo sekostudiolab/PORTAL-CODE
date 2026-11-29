@@ -115,7 +115,18 @@ function AdminContent() {
     };
   }, [drivingLogs]);
 
-  // Deney vs Kontrol Ön Test / Son Test Karşılaştırma Grafiği
+  const drivingChartData = useMemo(() => {
+    return drivingLogs.map((log) => {
+      const totalManip = Number(log.feed_total_manipulative || 4);
+      const totalReal = Number(log.feed_total_real || 2);
+      return {
+        code: log.detective_code,
+        DogruTespitYuzde: totalManip > 0 ? Math.round((Number(log.feed_true_positive || 0) / totalManip) * 100) : 0,
+        YanlisAlarmYuzde: totalReal > 0 ? Math.round((Number(log.feed_false_positive || 0) / totalReal) * 100) : 0,
+        EtikPuan: Number(log.ethics_decision_score || 0),
+      };
+    });
+  }, [drivingLogs]);
   const groupChartData = useMemo(() => {
     const avgGroup = (groupType, testType) => {
       const codes = new Set(students.filter((s) => s.group_type === groupType).map((s) => s.detective_code));
@@ -186,7 +197,8 @@ function AdminContent() {
             Bilimsel Analiz, Direksiyon Sınavı ve SPSS/CSV Merkezi
           </h1>
           <p className="mt-1 text-xs sm:text-sm text-slate-300">
-            Tüm veriler anonim Dedektif Kodu bazlıdır; Excel/SPSS uyumlu 5 ayrı UTF-8 BOM dışa aktarımını destekler.
+            Hedef Örneklem: <strong>40 Öğrenci (20 Deney + 20 Kontrol; 8 nitel görüşme)</strong> • Tüm veriler anonim
+            Dedektif Kodu bazlıdır ve Excel/SPSS uyumlu 5 ayrı UTF-8 BOM dışa aktarımını destekler.
           </p>
         </div>
       </div>
@@ -204,15 +216,19 @@ function AdminContent() {
           <span className="text-xs font-bold text-slate-500 flex items-center gap-1.5">
             <Users className="w-4 h-4 text-shield-blue" /> Deney Grubu
           </span>
-          <span className="mt-2 font-mono text-3xl font-extrabold text-slate-900 block">{deneyStudents.length}</span>
-          <span className="text-xs text-slate-500">Aktif anonim dedektif</span>
+          <span className="mt-2 font-mono text-3xl font-extrabold text-slate-900 block">
+            {deneyStudents.length} <span className="text-sm font-normal text-slate-400">/ 20 hedef</span>
+          </span>
+          <span className="text-xs text-slate-500">Aktif anonim deney dedektifi</span>
         </div>
         <div className="rounded-2xl bg-white border border-slate-200 p-5 lab-card-shadow">
           <span className="text-xs font-bold text-slate-500 flex items-center gap-1.5">
             <Users className="w-4 h-4 text-slate-600" /> Kontrol Grubu
           </span>
-          <span className="mt-2 font-mono text-3xl font-extrabold text-slate-900 block">{kontrolStudents.length}</span>
-          <span className="text-xs text-slate-500">Bekleme listeli grup</span>
+          <span className="mt-2 font-mono text-3xl font-extrabold text-slate-900 block">
+            {kontrolStudents.length} <span className="text-sm font-normal text-slate-400">/ 20 hedef</span>
+          </span>
+          <span className="text-xs text-slate-500">Bekleme listeli grup (40 öğrenci)</span>
         </div>
         <div className="rounded-2xl bg-white border border-slate-200 p-5 lab-card-shadow">
           <span className="text-xs font-bold text-slate-500 flex items-center gap-1.5">
@@ -384,6 +400,29 @@ function AdminContent() {
           </div>
         </div>
 
+        {/* Modül 5 Recharts Karşılaştırma Grafiği */}
+        {drivingChartData.length > 0 && (
+          <div className="rounded-2xl bg-slate-50 border border-slate-200 p-4">
+            <h3 className="font-display font-bold text-sm text-slate-900 mb-3">
+              Öğrenci Bazlı Doğru Tespit (%), Yanlış Alarm (%) ve Etik Puan Grafiği
+            </h3>
+            <div className="h-64 w-full">
+              <ResponsiveContainer width="100%" height="100%">
+                <BarChart data={drivingChartData} margin={{ top: 8, right: 16, left: -12, bottom: 0 }}>
+                  <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" />
+                  <XAxis dataKey="code" tick={{ fontSize: 11, fontWeight: 600 }} />
+                  <YAxis domain={[0, 100]} tick={{ fontSize: 11 }} />
+                  <Tooltip />
+                  <Legend wrapperStyle={{ fontSize: '12px' }} />
+                  <Bar dataKey="DogruTespitYuzde" name="Doğru Tespit (%)" fill="#1d4ed8" radius={[6, 6, 0, 0]} />
+                  <Bar dataKey="YanlisAlarmYuzde" name="Yanlış Alarm (%)" fill="#f59e0b" radius={[6, 6, 0, 0]} />
+                  <Bar dataKey="EtikPuan" name="Etik Karar Puanı" fill="#0d9488" radius={[6, 6, 0, 0]} />
+                </BarChart>
+              </ResponsiveContainer>
+            </div>
+          </div>
+        )}
+
         {/* Öğrenci Bazlı Sade Sonuç Tablosu */}
         <div className="overflow-x-auto">
           <table className="w-full text-left border-collapse text-sm">
@@ -457,7 +496,17 @@ function AdminContent() {
           >
             <Download className="w-5 h-5 text-shield-blue" />
             <span className="font-mono text-xs font-bold text-slate-900 block">on_son_test_verileri.csv</span>
-            <span className="text-xs text-slate-600 block">Ön/Son test puanları, alt boyutlar ve reaksiyon süreleri</span>
+            <span className="text-xs text-slate-600 block">10+10 madde, 100 puan, 5 boyut ve tepki süresi (ms)</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => exportLikertCsv(students, assessments, interactions)}
+            className="text-left rounded-2xl border border-slate-200 hover:border-rose-400 hover:bg-rose-50/40 p-4 transition space-y-1.5"
+          >
+            <Download className="w-5 h-5 text-rose-600" />
+            <span className="font-mono text-xs font-bold text-slate-900 block">goreceli_yoksunluk_likert.csv</span>
+            <span className="text-xs text-slate-600 block">8 madde (M7–M8 ters çevrilmiş) ve 8–40 toplam puan</span>
           </button>
 
           <button
@@ -466,8 +515,8 @@ function AdminContent() {
             className="text-left rounded-2xl border border-slate-200 hover:border-immune-teal hover:bg-teal-50/40 p-4 transition space-y-1.5"
           >
             <Download className="w-5 h-5 text-immune-teal" />
-            <span className="font-mono text-xs font-bold text-slate-900 block">modul_etkilesim_loglari.csv</span>
-            <span className="text-xs text-slate-600 block">Büyüteç tıklamaları, 3S dondurma saniyeleri ve kazıma</span>
+            <span className="font-mono text-xs font-bold text-slate-900 block">modul_1_4_etkilesim_loglari.csv</span>
+            <span className="text-xs text-slate-600 block">Büyüteç, Üçlü Perde, 3S ve Kazı-Kazan envy_delta</span>
           </button>
 
           <button
@@ -482,22 +531,12 @@ function AdminContent() {
 
           <button
             type="button"
-            onClick={() => exportLikertCsv(students, assessments, interactions)}
-            className="text-left rounded-2xl border border-slate-200 hover:border-rose-400 hover:bg-rose-50/40 p-4 transition space-y-1.5"
-          >
-            <Download className="w-5 h-5 text-rose-600" />
-            <span className="font-mono text-xs font-bold text-slate-900 block">goreceli_yoksunluk_likert.csv</span>
-            <span className="text-xs text-slate-600 block">15 maddelik Likert ön/son ortalamaları ve envy_delta</span>
-          </button>
-
-          <button
-            type="button"
             onClick={() => exportDrivingEthicsCsv(students, drivingLogs)}
             className="text-left rounded-2xl border border-emerald-300 bg-emerald-50/40 hover:border-emerald-500 hover:bg-emerald-50 p-4 transition space-y-1.5"
           >
             <Download className="w-5 h-5 text-emerald-700" />
-            <span className="font-mono text-xs font-bold text-slate-900 block">direksiyon_ve_etik_loglari.csv</span>
-            <span className="text-xs text-slate-600 block">Modül 5 doğru tespit, yanlış alarm, etik puan ve filtre kullanımı</span>
+            <span className="font-mono text-xs font-bold text-slate-900 block">modul5_direksiyon_ve_etik.csv</span>
+            <span className="text-xs text-slate-600 block">Doğru tespit, yanlış alarm, etik puan ve filtre kullanımı</span>
           </button>
         </div>
 

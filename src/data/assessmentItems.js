@@ -1,712 +1,12 @@
-// Modül 0 (Ön Test + 15 Maddelik Göreceli Yoksunluk Likert Ölçeği) ve Son Test alt boyut şeması.
-
-export const ASSESSMENT_SUBSCALES = [
-  {
-    id: 'tarihCografya',
-    label: 'Tarih & Coğrafya',
-    description: 'Tarihsel anakronizm ve coğrafi uyumsuzlukları yakalama becerisi.',
-  },
-  {
-    id: 'piksel',
-    label: 'Piksel & Işık',
-    description: 'Işık çerçevesi, gölge yönü ve bağlam kaymasını çözme becerisi.',
-  },
-  {
-    id: 'videoSafsata',
-    label: 'Video Safsatası',
-    description: 'İlk 3 saniye kancalarını ve sözel mantık safsatalarını durdurma becerisi.',
-  },
-  {
-    id: 'kusursuzluk',
-    label: 'Kusursuzluk Freni',
-    description: 'Aşırı parlak vitrin illüzyonlarına karşı öz-değerini koruma becerisi.',
-  },
-];
-
-export const PRE_TEST_ITEMS = [
-  // 1-5: Tarih ve Coğrafya
-  {
-    id: 'q1',
-    domain: 'tarihCografya',
-    domainLabel: 'Tarih & Coğrafya',
-    title: '1920 Eski Çarşı Fotoğrafı',
-    vignette: '1920 yılında çekildiği iddia edilen siyah-beyaz bir sokak fotoğrafında taşın üstünde kırmızı LED dijital saat görünüyor. En güçlü bilimsel yorum hangisidir?',
-    imageUrl: '',
-    options: [
-      'Fotoğraf yapay zekâ ile üretilmiş veya sonradan değiştirilmiştir (anakronizm).',
-      'O dönemde taş binalarda dijital LED saatler yaygındı.',
-      'Kameranın flaşı taş yazıyı kırmızıya boyamıştır.',
-      'Fotoğraf çok eski olduğu için saatin rengi bozulmuştur.',
-    ],
-    correctIndex: 0,
-    explanation: '1920’de dijital LED saat yoktu; dönem dışı nesneye anakronizm denir.',
-  },
-  {
-    id: 'q2',
-    domain: 'tarihCografya',
-    domainLabel: 'Tarih & Coğrafya',
-    title: 'Tuz Gölü Kış Paylaşımı',
-    vignette: 'İç Anadolu’da kar yağarken çekildiği yazılan parlak bir göl fotoğrafında göl kıyısında tropik palmiye ormanı ve gökyüzünde yeşil kutup ışıkları var.',
-    imageUrl: '',
-    options: [
-      'Kışın sert rüzgârı palmiye ağaçlarını İç Anadolu’ya taşır.',
-      'Bu bir Eko-Serap örneğidir; iklim ve coğrafya kurallarına aykırıdır.',
-      'Yüksek çözünürlüklü kamera her gölü böyle gösterir.',
-      'Güneş öğle vakti kutup ışığı oluşturabilir.',
-    ],
-    correctIndex: 1,
-    explanation: 'İklim, bitki örtüsü ve enlem bilgisi görselin sentetik olduğunu kanıtlar.',
-  },
-  {
-    id: 'q3',
-    domain: 'tarihCografya',
-    domainLabel: 'Tarih & Coğrafya',
-    title: 'Arkeoloji Kazısındaki El',
-    vignette: 'Antik yazıt tutan bir arkeolog elinde 6 parmak ve taşın ortasında karekod benzeri bir şekil görüyorsun. İlk ne düşünmelisin?',
-    imageUrl: '',
-    options: [
-      'Eski uygarlıklar karekod teknolojisi kullanıyordu.',
-      'Görselde üretken yapay zekâ görüntü sentezi hatası vardır.',
-      'Arkeolog eldiven giydiği için parmaklar fazla görünür.',
-      'Yüksek ışık kamera merceğini bölmüştür.',
-    ],
-    correctIndex: 1,
-    explanation: '6 parmak ve dönem dışı karekod deseni sentetik görsel işaretleridir.',
-  },
-  {
-    id: 'q4',
-    domain: 'tarihCografya',
-    domainLabel: 'Tarih & Coğrafya',
-    title: 'Yerçekimine Aykırı Şelale',
-    vignette: 'Bir doğa sayfası "Dünyanın en gizli vadisi" diyerek suların yukarı aktığı, iki dolunaylı bir görsel paylaşıyor.',
-    imageUrl: '',
-    options: [
-      'Rüzgâr çok şiddetli eserse şelale yukarı akar.',
-      'Fizik ve astronomi kurallarına aykırı olduğu için görsel sentetiktir.',
-      'Gece çekiminde ay iki kez yansımış olabilir.',
-      'Bu vadi yalnızca haritalarda gizlendiği için bilinmez.',
-    ],
-    correctIndex: 1,
-    explanation: 'Yerçekimi ve tek ay gerçeği değişmez bilimsel ölçütlerdir.',
-  },
-  {
-    id: 'q5',
-    domain: 'tarihCografya',
-    domainLabel: 'Tarih & Coğrafya',
-    title: 'Kervan Ufuk Çizgisi',
-    vignette: 'Orta Çağ kervanını gösteren altın ışıklı tabloda develerin arkasındaki tepede modern elektrik direği görünüyor.',
-    imageUrl: '',
-    options: [
-      'Ön plandaki parlaklık (Algoritmik Göz Kamaşması) bu hatayı gizlemeye çalışsa da görsel yapaydır.',
-      'Kervanlar yol bulmak için metal direk dikerdi.',
-      'Tablo müzeden doğrudan tarandığı için gerçektir.',
-      'Bulutlar uzakta direk şekli almıştır.',
-    ],
-    correctIndex: 0,
-    explanation: 'Arka plan taraması, göz kamaştıran ön planın gizlediği zaman hatalarını ortaya çıkarır.',
-  },
-
-  // 6-10: Piksel & Işık Çerçevesi
-  {
-    id: 'q6',
-    domain: 'piksel',
-    domainLabel: 'Piksel & Işık',
-    title: 'Zıt Yönlü Gölgeler',
-    vignette: 'Açık havada tek güneş varken ağacın gölgesi sola, yanındaki bankın gölgesi sağa düşüyor. Bu ne anlama gelir?',
-    imageUrl: '',
-    options: [
-      'Sabah saatlerinde gölgeler iki yöne ayrılır.',
-      'Görsel sentetik olarak üretilmiş ya da farklı fotoğraflar birleştirilmiştir.',
-      'Bank koyu renk olduğu için gölgesi ters döner.',
-      'Bu tamamen doğal bir optik kuraldır.',
-    ],
-    correctIndex: 1,
-    explanation: 'Tek ışık kaynağı altındaki nesnelerin gölgeleri aynı yöne paralel düşer.',
-  },
-  {
-    id: 'q7',
-    domain: 'piksel',
-    domainLabel: 'Piksel & Işık',
-    title: 'Soğuk vs. Sıcak Işık Çerçevesi',
-    vignette: 'Aynı nötr okul bahçesi haberi koyu mavi-mor bir filtreyle verildiğinde neden "korkutucu veya şüpheli" görünür?',
-    imageUrl: '',
-    options: [
-      'Çünkü mavi renk yazıyı otomatik değiştirir.',
-      'Işık rengi ve kontrastı, haberin içeriği aynı kalsa bile duygusal algımızı yönlendirir.',
-      'Karanlık filtre sadece tehlikeli olaylarda açılır.',
-      'Kamera geceleri haberin konusunu değiştirir.',
-    ],
-    correctIndex: 1,
-    explanation: 'Görsel çerçeveleme (ışık/renk tonu) aynı metne farklı anlam yüklememize neden olur.',
-  },
-  {
-    id: 'q8',
-    domain: 'piksel',
-    domainLabel: 'Piksel & Işık',
-    title: 'Sahte Bellek Tuzağı',
-    vignette: 'Altın ışık halesiyle (Halo Etkisi) süslenmiş bir park fotoğrafına baktıktan sonra metinde hiç yazmayan "büyük şenlik" ayrıntısını hatırladığını sanıyorsun. Bu nedir?',
-    imageUrl: '',
-    options: [
-      'Çok iyi gözlem yaptığının kanıtıdır.',
-      'Görsel çerçevenin tetiklediği Sahte Bellek yanılgısıdır.',
-      'Metnin gizli satırlarını okuduğunu gösterir.',
-      'Göz yorgunluğu değil, süper hafızadır.',
-    ],
-    correctIndex: 1,
-    explanation: 'Duygu yüklü görseller beynin metindeki boşlukları hayal gücüyle doldurmasına yol açar.',
-  },
-  {
-    id: 'q9',
-    domain: 'piksel',
-    domainLabel: 'Piksel & Işık',
-    title: 'Kırpılmış Kadraj',
-    vignette: 'Sadece iki kişinin tartıştığı yakın bir kare kırpılıp paylaşılıyor; geniş açıda aslında tiyatro provası yaptıkları görünüyor. Bu durumun adı nedir?',
-    imageUrl: '',
-    options: [
-      'Yüksek çözünürlük kalitesi',
-      'Bağlam Kayması (çerçeve daraltma)',
-      'Renk dengesi düzeltmesi',
-      'Doğal ışık yansıması',
-    ],
-    correctIndex: 1,
-    explanation: 'Görselin çevresini gizleyerek anlamını değiştirmek Bağlam Kaymasıdır.',
-  },
-  {
-    id: 'q10',
-    domain: 'piksel',
-    domainLabel: 'Piksel & Işık',
-    title: 'Bozuk Tabela Metni',
-    vignette: 'Şehir meydanı fotoğrafında dükkân tabelalarındaki harfler birbirine erimiş ve okunaksız simgelere dönüşmüşse ne yapmalısın?',
-    imageUrl: '',
-    options: [
-      'Yabancı bir alfabe olduğunu varsayıp paylaşmalısın.',
-      'Sentetik görüntü üretimi şüphesiyle kaynağı doğrulamalısın.',
-      'Gözlük camını silip geçmelisin.',
-      'Yalnızca fotoğrafın beğeni sayısına bakmalısın.',
-    ],
-    correctIndex: 1,
-    explanation: 'Küçük yazılardaki bozulma üretken yapay zekâ görüntülerinin en yaygın ipucudur.',
-  },
-
-  // 11-15: Kısa Video Safsatası
-  {
-    id: 'q11',
-    domain: 'videoSafsata',
-    domainLabel: 'Video Safsatası',
-    title: '3 Saniye Kancası',
-    vignette: 'Kısa dikey bir videonun ilk 2 saniyesinde siren sesi ve "HEMEN PAYLAŞ YOKSA GEÇ KALIRSIN!" yazısı çıkıyor. Bunun temel amacı nedir?',
-    imageUrl: '',
-    options: [
-      'İzleyiciye sakin düşünme zamanı kazandırmak',
-      'Ani Bilişsel Darbe uygulayıp Bilişsel Sıkışma yaratarak sorgulamayı durdurmak',
-      'Videonun bilimsel kaynağını göstermek',
-      'Ses kalitesini test etmek',
-    ],
-    correctIndex: 1,
-    explanation: 'Aciliyet ve gürültü çalışma belleğini doldurup eleştirel düşünmeyi yavaşlatır.',
-  },
-  {
-    id: 'q12',
-    domain: 'videoSafsata',
-    domainLabel: 'Video Safsatası',
-    title: 'Söylentiye Dayanma Safsatası',
-    vignette: '"Kuzenimin arkadaşı duymuş, yarın bütün okullarda çanta yasakmış!" cümlesindeki mantık hatası nedir?',
-    imageUrl: '',
-    options: [
-      'Resmî duyuru yerine doğrulanamaz kişisel söylentiye dayanması',
-      'Videonun çok kısa sürmesi',
-      'Anlatıcının hızlı konuşmaması',
-      'Çantaların ağırlığından söz etmesi',
-    ],
-    correctIndex: 0,
-    explanation: 'Bilimsel veya kurumsal kararlar söylentiyle değil, resmî duyuruyla doğrulanır.',
-  },
-  {
-    id: 'q13',
-    domain: 'videoSafsata',
-    domainLabel: 'Video Safsatası',
-    title: 'Popülerlik Yanılgısı',
-    vignette: '"Bu video 8 milyon izlendi, o hâlde içindeki bilgi kesinlikle doğrudur!" düşüncesi neden yanlıştır?',
-    imageUrl: '',
-    options: [
-      'Çünkü 8 milyon izlenme ancak 10 milyon olunca doğru sayılır.',
-      'Çünkü izlenme ve beğeni sayısı doğruluğun kanıtı değildir (çoğunluk safsatası).',
-      'Çünkü çok izlenen videolar her zaman bilimseldir.',
-      'Çünkü kısa videolar hiç izlenmez.',
-    ],
-    correctIndex: 1,
-    explanation: 'Yanlış veya abartılı bir iddia da merak yüzünden milyonlarca kez izlenebilir.',
-  },
-  {
-    id: 'q14',
-    domain: 'videoSafsata',
-    domainLabel: 'Video Safsatası',
-    title: 'İlk Savunma Adımı',
-    vignette: 'Hızlı müzikli ve zıplayan yazılı bir videoda iddianın doğru olup olmadığını anlamak için en etkili ilk 3S adımı hangisidir?',
-    imageUrl: '',
-    options: [
-      'Sesi sonuna kadar açıp iki kez hızlıca izlemek',
-      'Videoyu Sabitleyip Sessize Almak ve konuşmayı düz metin olarak Sorgulamak',
-      'Hemen yorum yazıp arkadaşına göndermek',
-      'Sadece kapak fotoğrafına bakmak',
-    ],
-    correctIndex: 1,
-    explanation: '3S yöntemi ([S]abitle, [S]essize Al, [S]orgula) duygusal gürültüyü keser.',
-  },
-  {
-    id: 'q15',
-    domain: 'videoSafsata',
-    domainLabel: 'Video Safsatası',
-    title: 'İsimsiz Otorite Safsatası',
-    vignette: '"Bütün bilim insanları bu tek meyvenin tüm sınavları 100 yaptırdığını gizliyor!" ifadesini nasıl test edersin?',
-    imageUrl: '',
-    options: [
-      'Hangi üniversite, hangi deney ve hangi hakemli yayın olduğunu sorarım.',
-      'Meyveyi hemen satın alırım.',
-      'Video ışığı parlaksa inanırım.',
-      'Ders çalışmayı bırakırım.',
-    ],
-    correctIndex: 0,
-    explanation: 'İsimsiz "bilim insanları" ifadesi kanıt yerine geçen bir safsata kancasıdır.',
-  },
-
-  // 16-20: Kusursuzluk ve Öz-Değer
-  {
-    id: 'q16',
-    domain: 'kusursuzluk',
-    domainLabel: 'Kusursuzluk Freni',
-    title: '10 Santimetrelik Kadraj',
-    vignette: 'Ekranda her gün kusursuz, tertemiz ve 5 ekranlı bir çalışma masası gördüğünde kendi masanı yetersiz hissediyorsun. Gerçekçi değerlendirme hangisidir?',
-    imageUrl: '',
-    options: [
-      'O kişi hayatının her saniyesinde sıfır dağınıklıkla yaşar.',
-      'Fotoğraf yalnızca temizlenmiş dar bir köşeyi ve filtreli ışığı gösteriyor olabilir.',
-      'Başarılı olmak için mutlaka 5 ekran gerekir.',
-      'Kendi masanı tamamen gizlemelisin.',
-    ],
-    correctIndex: 1,
-    explanation: 'Vitrin kareleri gerçeğin yalnızca seçilmiş ve parlatılmış küçük bir dilimidir.',
-  },
-  {
-    id: 'q17',
-    domain: 'kusursuzluk',
-    domainLabel: 'Kusursuzluk Freni',
-    title: '15 Yaş Uçurumu Çözümü',
-    vignette: 'Çocukları dijital risklerden korumak için tek başına yasak koymak yerine neden "Bilişsel Bağışıklık" kazandırmak gerekir?',
-    imageUrl: '',
-    options: [
-      'Yasaklar 15 yaşına kadar sürse bile savunma becerisi öğretmez; pratik yapan zihin kendini korur.',
-      'Çünkü yasaklar internet hızını düşürür.',
-      'Çünkü kimse kurallara uymaz.',
-      'Çünkü sentetik medya tamamen zararsızdır.',
-    ],
-    correctIndex: 0,
-    explanation: 'Yüzmeyi güvenli havuzda öğrenmek, derin suya hazırlıksız girmeyi önler.',
-  },
-  {
-    id: 'q18',
-    domain: 'kusursuzluk',
-    domainLabel: 'Kusursuzluk Freni',
-    title: 'Gösteriş ve Tasarruf',
-    vignette: 'Sürekli yeni kutular ve etiketler gösteren bir akışı izledikten sonra ihtiyacın olmayan bir şeyi alma isteği duyarsan hangi değer sana kalkan olur?',
-    imageUrl: '',
-    options: [
-      'Tasarruf, ölçülülük ve gerçek ihtiyacı vitrin baskısından ayırma',
-      'Arkadaşlarından geri kalmamak için hemen satın alma',
-      'Beğeni sayısı yüksekse sorgulamadan isteme',
-      'Tüm bildirimleri açık tutma',
-    ],
-    correctIndex: 0,
-    explanation: 'Tasarruf ve mütevazılık değerleri, tüketim baskısına karşı öz-denetim sağlar.',
-  },
-  {
-    id: 'q19',
-    domain: 'kusursuzluk',
-    domainLabel: 'Kusursuzluk Freni',
-    title: 'Arkadaş Grubunda Paylaşım',
-    vignette: 'Çok heyecan verici ama kaynağını bilmediğin bir görseli sınıf sohbet grubuna atmadan önce ne yapmalısın?',
-    imageUrl: '',
-    options: [
-      'En az iki güvenilir kaynaktan doğrulamadan paylaşmamalıyım.',
-      'Hemen atıp "doğru mu?" diye başkalarına bırakmalıyım.',
-      'Çok beğenildiyse kesin doğrudur deyip iletmeliyim.',
-      'Başlığı daha korkutucu yapıp göndermeliyim.',
-    ],
-    correctIndex: 0,
-    explanation: 'Dijital sorumluluk ve dürüstlük, doğrulanmamış bilginin yayılmasını durdurur.',
-  },
-  {
-    id: 'q20',
-    domain: 'kusursuzluk',
-    domainLabel: 'Kusursuzluk Freni',
-    title: 'Aile ve Gerçek Hayat Kıyaslaması',
-    vignette: 'Ekranda gördüğün kusursuz tatil veya sofra kareleriyle kendi ev hayatını kıyaslamak neden adil değildir?',
-    imageUrl: '',
-    options: [
-      'Çünkü o kareler ışık, açı ve filtre ile seçilmiş kısa sahnelerdir; gerçek yaşam ise doğaldır.',
-      'Çünkü ekrandaki tüm insanlar hiç yorulmaz.',
-      'Çünkü gerçek evlerde sohbet edilmez.',
-      'Çünkü filtreler gerçeği olduğu gibi yansıtır.',
-    ],
-    correctIndex: 0,
-    explanation: 'Kendi gerçek hayatımızı başkalarının kurgulanmış vitriniyle kıyaslamamalıyız.',
-  },
-];
-
-// Ön Testten farklı ama eşdeğer zorlukta 20 maddelik Son Test Bataryası
-export const POST_TEST_ITEMS = [
-  // 1-5: Tarih & Coğrafya (Eşdeğer)
-  {
-    id: 'pq1',
-    domain: 'tarihCografya',
-    domainLabel: 'Tarih & Coğrafya',
-    title: '1935 Tren İstasyonu Karekodu',
-    vignette: '1935 yılına ait olduğu söylenen bir tren istasyonu fotoğrafında bilet gişesinin camında modern bir karekod etiketi görünüyor. Bu durum neyi kanıtlar?',
-    imageUrl: '',
-    options: [
-      '1930’lu yıllarda tüm istasyonlarda karekod kullanılırdı.',
-      'Görselde zaman hatası (anakronizm) vardır; sentetik veya sonradan düzenlenmiştir.',
-      'Bilet numaraları kameradan karekod gibi çıkmıştır.',
-      'Siyah-beyaz baskı camı bozmuştur.',
-    ],
-    correctIndex: 1,
-    explanation: 'Karekod teknolojisi 1990’larda geliştirilmiştir; 1935 karesinde bulunması sentetik müdahale işaretidir.',
-  },
-  {
-    id: 'pq2',
-    domain: 'tarihCografya',
-    domainLabel: 'Tarih & Coğrafya',
-    title: 'Kızgın Çölde Kutup Ayısı',
-    vignette: 'Parlak turuncu kum tepelerinin üzerinde yürüyen bir kutup ayısı görseli "Nadir çöl canlısı!" başlığıyla paylaşılıyor. Bilimsel değerlendirmen nedir?',
-    imageUrl: '',
-    options: [
-      'Bazı kutup ayıları yaz tatilinde çöle göç eder.',
-      'Eko-Serap örneğidir; canlı türü ile iklim kuşağı birbiriyle tamamen uyumsuzdur.',
-      'Kamera beyaz rengi kumun üstünde büyütmüştür.',
-      'Çölde akşamları buzullar oluşur.',
-    ],
-    correctIndex: 1,
-    explanation: 'Kutup ayıları yalnızca kutup ikliminde yaşar; coğrafi yaşam alanı bilgisi sahte doğa görsellerini eler.',
-  },
-  {
-    id: 'pq3',
-    domain: 'tarihCografya',
-    domainLabel: 'Tarih & Coğrafya',
-    title: 'Atlı Postacıda Beş Ayak',
-    vignette: 'Osmanlı posta tarihini anlattığı iddia edilen yapay parlaklıktaki bir görselde atın gövdesinin altında 5 bacak ve eyerin üstünde plastik su şişesi var.',
-    imageUrl: '',
-    options: [
-      'At koşarken bacakları hızlı göründüğü için beş çıkmıştır.',
-      'Hem anatomi hatası hem de dönem dışı nesne vardır; görsel üretken yapay zekâ ürünüdür.',
-      'Eski ressamlarda 5 bacak çizmek gelenekti.',
-      'Su şişesi camdan yapıldığı için plastik gibi parlamıştır.',
-    ],
-    correctIndex: 1,
-    explanation: 'Uzuv sayısı hatası ve plastik şişe gibi dönem dışı nesneler sentetik görselin net kanıtlarıdır.',
-  },
-  {
-    id: 'pq4',
-    domain: 'tarihCografya',
-    domainLabel: 'Tarih & Coğrafya',
-    title: 'Göl Aynasındaki Gizemli Zirve',
-    vignette: 'Düz bir ova gölünün fotoğrafında üstte hiç dağ yokken suyun yansımasında karlı sivri dağlar görülüyor.',
-    imageUrl: '',
-    options: [
-      'Gölün dibindeki kayalar suya dağ gibi yansır.',
-      'Yansıma yukarıdaki nesnenin aynası olmalıdır; üstte olmayan dağ suda yansımaz, görsel yapaydır.',
-      'Bulutlar gölde karlı dağa dönüşür.',
-      'Bu sadece yüksek çözünürlüklü lens etkisidir.',
-    ],
-    correctIndex: 1,
-    explanation: 'Optik yansıma kurallarına göre su yüzeyi yalnızca üstündeki sahneyi yansıtabilir.',
-  },
-  {
-    id: 'pq5',
-    domain: 'tarihCografya',
-    domainLabel: 'Tarih & Coğrafya',
-    title: 'Deniz Fenerinde Ters Dalga',
-    vignette: 'Çok renkli, altın ışık halesiyle parlayan bir kıyı fotoğrafında deniz dalgaları karaya değil havaya doğru asılı duruyor ve fenerin gölgesi suya hiç düşmüyor.',
-    imageUrl: '',
-    options: [
-      'Altın ışık gölgeleri geçici olarak siler.',
-      'Algoritmik Göz Kamaşması uyandıran renklerin arkasında fizik ve gölge kurallarına aykırı sentetik izler vardır.',
-      'Fırtınada dalgalar gökyüzünde asılı kalır.',
-      'Deniz fenerleri gölge oluşturmaz.',
-    ],
-    correctIndex: 1,
-    explanation: 'Fizik kurallarına ve gölge bütünlüğüne aykırı sahneler sentetik üretim göstergesidir.',
-  },
-
-  // 6-10: Piksel & Işık (Eşdeğer)
-  {
-    id: 'pq6',
-    domain: 'piksel',
-    domainLabel: 'Piksel & Işık',
-    title: 'Koyu Mavi Filtreli Okul Duyurusu',
-    vignette: 'Normal bir satranç turnuvası haberi, koyu mor-lacivert tekinsiz bir ışık ve sert gölgelerle paylaşıldığında izleyiciler neden olayı "yasak veya tehlikeli" sanabilir?',
-    imageUrl: '',
-    options: [
-      'Renk filtresi duygusal algıyı yönlendirerek nötr bilgiyi tehditkâr gösterebilir.',
-      'Koyu mavi ışık satranç kurallarını değiştirir.',
-      'Sadece geceleri satranç oynanır.',
-      'Yazı tipi koyu renklerde silinir.',
-    ],
-    correctIndex: 0,
-    explanation: 'Işık sıcaklığı ve kontrast çerçevesi aynı nötr olaya farklı duygusal anlamlar yükleyebilir.',
-  },
-  {
-    id: 'pq7',
-    domain: 'piksel',
-    domainLabel: 'Piksel & Işık',
-    title: 'Metinde Olmayan Ayrıntıyı Hatırlamak',
-    vignette: 'Altın ışık halesi (Halo) verilmiş bir kütüphane fotoğrafını inceledikten sonra metinde hiç yazmayan "ödül töreni" olduğunu hatırladığını düşünen biri hangi tuzağa düşmüştür?',
-    imageUrl: '',
-    options: [
-      'Fotoğrafik hafıza başarısı',
-      'Işık çerçevesinin tetiklediği Sahte Bellek yanılgısı',
-      'Hızlı okuma tekniği',
-      'Görsel çözünürlük artışı',
-    ],
-    correctIndex: 1,
-    explanation: 'Görselin yarattığı duygu, metinde yer almayan hayali ayrıntıların belleğe sızmasına neden olur.',
-  },
-  {
-    id: 'pq8',
-    domain: 'piksel',
-    domainLabel: 'Piksel & Işık',
-    title: 'Daraltılmış Kadraj Kontrolü',
-    vignette: 'Bir öğrencinin yalnızca koşarken çekilmiş yakın plan fotoğrafı "Okuldan kaçıyor!" başlığıyla paylaşılıyor; oysa geniş açıda atletizm yarışı pistinde olduğu görülüyor. Bu teknik nedir?',
-    imageUrl: '',
-    options: [
-      'Renk doygunluğu ayarı',
-      'Bağlam Kayması (çevreyi kırparak anlamı saptırma)',
-      'Üçlü doğrulama matrisi',
-      'Piksel keskinleştirme',
-    ],
-    correctIndex: 1,
-    explanation: 'Çevreyi ve mekân bilgisini kırpmak gerçeği tamamen tersine çevirebilir.',
-  },
-  {
-    id: 'pq9',
-    domain: 'piksel',
-    domainLabel: 'Piksel & Işık',
-    title: 'Erimiş Arka Plan Harfleri',
-    vignette: 'Bir sınıf etkinliği görselinde panodaki yazıların harfleri birbirine karışmış anlamsız kıvrımlara benziyorsa ilk şüphen ne olmalıdır?',
-    imageUrl: '',
-    options: [
-      'Görselin üretken yapay zekâ görüntü sentezi ile oluşturulmuş olabileceği',
-      'Tebeşirin ıslak olduğu',
-      'Yazıların yabancı dilde yazıldığı',
-      'Işığın çok parlak olduğu',
-    ],
-    correctIndex: 0,
-    explanation: 'Arka plandaki küçük yazıların bozulması sentetik görsellerin temel izlerinden biridir.',
-  },
-  {
-    id: 'pq10',
-    domain: 'piksel',
-    domainLabel: 'Piksel & Işık',
-    title: 'Çift Yönlü Işık Çelişkisi',
-    vignette: 'Tek lambalı bir sokak sahnesinde bankın gölgesi sola düşerken yanındaki tabelanın gölgesi sağa düşüyor. Bu neyi gösterir?',
-    imageUrl: '',
-    options: [
-      'Sokak lambaları gölgeyi ikiye böler.',
-      'Görselde tutarsız montaj veya sentetik üretim vardır.',
-      'Tabela metal olduğu için gölgesi ters döner.',
-      'Bu olağan bir akşam yansımasıdır.',
-    ],
-    correctIndex: 1,
-    explanation: 'Tek ışık kaynağında tüm gölgeler tutarlı bir yönü göstermelidir.',
-  },
-
-  // 11-15: Kısa Video Safsatası (Eşdeğer)
-  {
-    id: 'pq11',
-    domain: 'videoSafsata',
-    domainLabel: 'Video Safsatası',
-    title: 'Kinetik Kelime Bombardmanı',
-    vignette: 'Kısa dikey videolarda ekran ortasında hızla yanıp sönen dev harfler ve yüksek ritimli ses kullanılmasının bilişsel etkisi nedir?',
-    imageUrl: '',
-    options: [
-      'Çalışma belleğine ani Bilişsel Darbe indirip Bilişsel Sıkışma yaratarak sorgulamayı zorlaştırmak',
-      'Metni daha bilimsel hâle getirmek',
-      'Göz sağlığını güçlendirmek',
-      'İzleyiciye düşünme molası vermek',
-    ],
-    correctIndex: 0,
-    explanation: 'Duyusal aşırı yükleme eleştirel süzgecimizi geçici olarak devre dışı bırakır.',
-  },
-  {
-    id: 'pq12',
-    domain: 'videoSafsata',
-    domainLabel: 'Video Safsatası',
-    title: '3S Kuralının Doğru Sırası',
-    vignette: 'Seni telaşlandıran bir dikey video ile karşılaştığında 3S Kontrol Panelindeki doğru savunma sırası hangisidir?',
-    imageUrl: '',
-    options: [
-      'Sev – Sakla – Serbest Bırak',
-      '[S]ABİTLE – [S]ESSİZE AL – [S]ORGULA',
-      'Sürükle – Ses Aç – Söyle',
-      'Sadece yorumlara bak',
-    ],
-    correctIndex: 1,
-    explanation: 'Önce görüntüyü dondur, sonra sesi/kinetik yazıyı kapatıp düz metinde safsatayı sorgula.',
-  },
-  {
-    id: 'pq13',
-    domain: 'videoSafsata',
-    domainLabel: 'Video Safsatası',
-    title: 'Kanıt Yokluğunu Kanıt Sayma',
-    vignette: '"Kimse aksini hemen kanıtlayamadığına göre gökyüzünde gizli bir gezegen belirdi!" cümlesindeki mantık hatası hangisidir?',
-    imageUrl: '',
-    options: [
-      'Bilgisizlikten Çıkarım Safsatası (çürütülmemiş iddiayı doğru sanma)',
-      'Aşırı kaynak gösterme hatası',
-      'Bilimsel gözlem yöntemi',
-      'İstatistiksel doğrulama',
-    ],
-    correctIndex: 0,
-    explanation: 'Bir iddianın doğru sayılabilmesi için pozitif ve ölçülebilir bilimsel kanıt gerekir.',
-  },
-  {
-    id: 'pq14',
-    domain: 'videoSafsata',
-    domainLabel: 'Video Safsatası',
-    title: 'Sürü Psikolojisi Kancası',
-    vignette: '"Bu kısa videoyu 12 milyon kişi beğendi, demek ki kesin gerçek!" diyen arkadaşına en doğru yanıt hangisidir?',
-    imageUrl: '',
-    options: [
-      'Beğeni sayısı yalnızca merakı ölçer; doğruluk için en az iki güvenilir kaynak gerekir.',
-      '12 milyon az, 20 milyon olunca doğru olur.',
-      'Beğeni çoksa resmî açıklama gerekmez.',
-      'Sesi açıp tekrar izlemeliyiz.',
-    ],
-    correctIndex: 0,
-    explanation: 'Popülerlik safsatası, niceliği bilimsel kanıt yerine koyma yanılgısıdır.',
-  },
-  {
-    id: 'pq15',
-    domain: 'videoSafsata',
-    domainLabel: 'Video Safsatası',
-    title: 'Aciliyet Kancasını Kırmak',
-    vignette: 'Anlatıcı nefes almadan "Yarın yasak geliyor, hemen 5 arkadaşına gönder!" diyorsa neden önce duraksamalısın?',
-    imageUrl: '',
-    options: [
-      'Yapay aciliyet baskısı mantıklı doğrulama yapmamı engellemek için kurulmuş bir kancadır.',
-      'Mesaj göndermek internet hızını yavaşlatır.',
-      '5 yerine 10 kişiye göndermek gerekir.',
-      'Videonun bitmesini beklemek yasaktır.',
-    ],
-    correctIndex: 0,
-    explanation: 'Aciliyet kancası fark edildiğinde 3 saniyelik duraksama büyüyü bozar.',
-  },
-
-  // 16-20: Kusursuzluk Freni & Değerler (Eşdeğer)
-  {
-    id: 'pq16',
-    domain: 'kusursuzluk',
-    domainLabel: 'Kusursuzluk Freni',
-    title: 'Vitrin Arkası Gerçeklik',
-    vignette: 'Kusursuz bir çalışma masası karesinin dışındaki dağınık defterleri ve ödünç tableti fark etmek öğrencide nasıl bir etki oluşturur?',
-    imageUrl: '',
-    options: [
-      'Haksız kıyaslama ve göreceli yoksunluk hissini azaltır.',
-      'Çalışma isteğini tamamen yok eder.',
-      'Daha fazla filtre kullanmaya iter.',
-      'Gerçek emeği önemsizleştirir.',
-    ],
-    correctIndex: 0,
-    explanation: 'Filtreli vitrinlerin kurgu olduğunu görmek öz-değeri ve huzuru korur.',
-  },
-  {
-    id: 'pq17',
-    domain: 'kusursuzluk',
-    domainLabel: 'Kusursuzluk Freni',
-    title: 'Tasarruf ve Tüketim Baskısı',
-    vignette: 'Sürekli yeni kutu açılımı ve alışveriş kuleleri gösteren paylaşımlara karşı hangi değer bizi korur?',
-    imageUrl: '',
-    options: [
-      'Tasarruf, ölçülülük ve gerçek ihtiyacı vitrin özentisinden ayırma',
-      'Her görülen ürünü sepete ekleme',
-      'İade kutularıyla video çekme',
-      'Arkadaşlarla eşya yarışına girme',
-    ],
-    correctIndex: 0,
-    explanation: 'Tasarruf ve mütevazılık dijital tüketim baskısına karşı en güçlü kalkandır.',
-  },
-  {
-    id: 'pq18',
-    domain: 'kusursuzluk',
-    domainLabel: 'Kusursuzluk Freni',
-    title: 'Aile Sofrası ve Doğallık',
-    vignette: 'Ekrandaki "12 çeşit yemekli kusursuz ev" kareleriyle kendi sıcak aile sofranı kıyaslamamak için neyi hatırlamalısın?',
-    imageUrl: '',
-    options: [
-      'Aile bütünlüğü ve sevgi, çekim için kurgulanmış bir kareden çok daha gerçektir.',
-      'Evde her gün stüdyo ışığı kurulmalıdır.',
-      'Sadece çok yemek olan sofralar değerlidir.',
-      'Gerçek evlerde sohbet edilmemelidir.',
-    ],
-    correctIndex: 0,
-    explanation: 'Gerçek ilişkiler kusursuz vitrinlerden değil, paylaşılan sevgiden güç alır.',
-  },
-  {
-    id: 'pq19',
-    domain: 'kusursuzluk',
-    domainLabel: 'Kusursuzluk Freni',
-    title: 'Akranlara Bilişsel Kalkan Olmak',
-    vignette: 'Kendi doğrulama kartını hazırlayıp arkadaşlarınla paylaştığında hangi beceriyi sergilemiş olursun?',
-    imageUrl: '',
-    options: [
-      'Pasif tüketici olmaktan çıkıp başkalarını da koruyan bilinçli bir dijital vatandaş olmayı',
-      'Sadece kendi puanını gizlemeyi',
-      'Yalnızca eğlence amaçlı filtre üretmeyi',
-      'Kaynak sormadan paylaşım yapmayı',
-    ],
-    correctIndex: 0,
-    explanation: 'Bilişsel Bağışıklık başkasını da koruyacak kanıt ürettiğinde kalıcı olur.',
-  },
-  {
-    id: 'pq20',
-    domain: 'kusursuzluk',
-    domainLabel: 'Kusursuzluk Freni',
-    title: '15 Yaş Öncesi Dijital Ehliyet',
-    vignette: 'Bu portalda kazandığın Bilişsel Bağışıklık becerileri seni gelecekte nasıl korur?',
-    imageUrl: '',
-    options: [
-      '15 Yaş Uçurumuna düşmeden her yeni sentetik medya içeriğine kanıt ve 3S freniyle yaklaşmamı sağlar.',
-      'İnternet kullanmayı tamamen yasaklar.',
-      'Her gördüğüm görseli hiç incelemeden beğenmemi sağlar.',
-      'Yalnızca okul sınavlarında geçerlidir.',
-    ],
-    correctIndex: 0,
-    explanation: 'Erken yaşta kazanılan medya otopsisi refleksi yaşam boyu zihinsel kalkan sağlar.',
-  },
-];
-
-// 15 Maddelik 5'li Likert Göreceli Yoksunluk ve Göz Kamaşması Algı Ölçeği
-export const LIKERT_ITEMS = [
-  { id: 'l1', text: 'Ekranda çok parlak ve kusursuz yaşam kareleri gördüğümde kendi günümü sıkıcı bulabiliyorum.', reverse: false },
-  { id: 'l2', text: 'Başkalarının tatil veya oda paylaşımlarına bakınca bende de aynısı olsun diye hemen istek duyuyorum.', reverse: false },
-  { id: 'l3', text: 'Çok beğenilen ve çok izlenen görsellerin genellikle doğru olduğunu düşünürüm.', reverse: false },
-  { id: 'l4', text: 'Hızlı dikey videoları izlerken bazen kaynağını sormayı unutuyorum.', reverse: false },
-  { id: 'l5', text: 'Etkileyici ışık ve müzik eşliğinde anlatılan iddialar bana daha ikna edici geliyor.', reverse: false },
-  { id: 'l6', text: 'Yeni eşyalar ve kutu açılımları gördüğümde kendi eşyalarımı yetersiz hissettiğim oluyor.', reverse: false },
-  { id: 'l7', text: '"Hemen paylaş!" diyen başlıklarda durup düşünmek yerine hızlı karar verebiliyorum.', reverse: false },
-  { id: 'l8', text: 'Bir fotoğraf çok profesyonel görünüyorsa üzerinde yapay düzenleme olabileceğinden şüphelenmem.', reverse: false },
-  { id: 'l9', text: 'İnternetteki kusursuz masaları görünce kendi çalışma ortamımdan memnuniyetsizlik duyabiliyorum.', reverse: false },
-  { id: 'l10', text: 'Çarpıcı bir doğa fotoğrafı gördüğümde önce ışık ve gölge yönünü kontrol ederim.', reverse: true },
-  { id: 'l11', text: 'Bir bilginin doğru olması için kaç kez izlendiğinden çok hangi kanıta dayandığına bakarım.', reverse: true },
-  { id: 'l12', text: 'Ekranda gördüğüm parlak hayatların yalnızca seçilmiş kısa sahneler olduğunu bilirim.', reverse: true },
-  { id: 'l13', text: 'Şüpheli bir video ile karşılaşınca sesi kapatıp sözleri sakin kafayla okumayı tercih ederim.', reverse: true },
-  { id: 'l14', text: 'Sırf herkes paylaşıyor diye doğruluğundan emin olmadığım bir haberi arkadaşlarıma göndermem.', reverse: true },
-  { id: 'l15', text: 'Kendi aile ortamımın ve gerçek emeğimin ekrandaki filtrelerden daha değerli olduğunu hissederim.', reverse: true },
-];
+// Modül 0 (10 Soruluk Ön Test + 8 Maddelik Göreceli Yoksunluk Likert Ölçeği) ve Son Test (10 Eşdeğer Soru)
 
 export const ASSESSMENT_META = {
-  preTestCount: 20,
-  postTestCount: 20,
-  likertCount: 15,
+  preTestCount: 10,
+  postTestCount: 10,
+  pointsPerQuestion: 10,
+  likertCount: 8,
+  likertMin: 8,
+  likertMax: 40,
   likertScale: [
     { value: 1, label: 'Hiç Katılmıyorum' },
     { value: 2, label: 'Katılmıyorum' },
@@ -715,3 +15,483 @@ export const ASSESSMENT_META = {
     { value: 5, label: 'Tamamen Katılıyorum' },
   ],
 };
+
+// 5 Boyutlu Karne (Her boyut 2 soru × 10 puan = 20 puan / %100 üzerinden)
+export const ASSESSMENT_SUBSCALES = [
+  {
+    id: 'modul1',
+    label: 'Tarih/Coğrafya',
+    shortLabel: 'Tarih/Coğrafya',
+    maxPoints: 20,
+    description: 'Tarihsel anakronizm ve coğrafi eko-serap kanıtlarını yakalama becerisi.',
+  },
+  {
+    id: 'modul2',
+    label: 'Piksel Önyargısı',
+    shortLabel: 'Piksel Önyargısı',
+    maxPoints: 20,
+    description: 'Işık/renk çerçevesinin yarattığı sahte bellekten sıyrılıp kesin kanıta sadık kalma.',
+  },
+  {
+    id: 'modul3',
+    label: '3S Kancası',
+    shortLabel: '3S Kancası',
+    maxPoints: 20,
+    description: 'İlk 3 saniye bilişsel darbesini 3S Protokolü ile durdurma ve mantık safsatasını görme.',
+  },
+  {
+    id: 'modul4',
+    label: 'Kurgulanmış Kusursuzluk',
+    shortLabel: 'Kusursuzluk',
+    maxPoints: 20,
+    description: 'Parlatılmış kurgusal sahnelere karşı öz-değer, tasarruf ve mütevazılık kalkanı.',
+  },
+  {
+    id: 'modul5',
+    label: 'Dijital Direksiyon & Etik',
+    shortLabel: 'Direksiyon & Etik',
+    maxPoints: 20,
+    description: 'Dijital paranoyaya düşmeden doğru bilgiyi tanıma ve 3 Değer Filtresiyle karar verme.',
+  },
+];
+
+// --- ÖN TEST MADDELERİ (10 SORU, HER SORU 10 PUAN = 100 TAM PUAN) ---
+export const PRE_TEST_ITEMS = [
+  {
+    id: 'OT1',
+    domain: 'modul1',
+    domainLabel: 'Tarih & Coğrafya Otopsisi (Modül 1)',
+    title: 'Soru 1: 1915 Cephe Arşiv Fotoğrafı',
+    mediaNote: 'Görsel notu: 1915 Çanakkale cephesinde ahşap masa başında mektup yazan asker; elinde şeffaf plastik tükenmez kalem.',
+    vignette:
+      '"1915 yılından kalma orijinal arşiv fotoğrafı" başlığıyla paylaşılan bu görselin yapay zekâ ile değiştirildiğini gösteren dönem uyumsuzluğu (anakronizm) hangisidir?',
+    options: [
+      'Askerin kâğıda mektup yazması',
+      'Masanın ahşap malzemeden yapılmış olması',
+      'Askerin elinde o dönemde üretilmemiş şeffaf plastik tükenmez kalem bulunması',
+      'Fotoğrafın siyah-beyaz renkte olması',
+    ],
+    correctIndex: 2,
+    explanation:
+      'Şeffaf plastik tükenmez kalem 1915 yılında henüz yoktu; bu tür dönem dışı nesneler anakronizm kanıtıdır.',
+  },
+  {
+    id: 'OT2',
+    domain: 'modul1',
+    domainLabel: 'Tarih & Coğrafya Otopsisi (Modül 1)',
+    title: 'Soru 2: Kapadokya Kış Manzarası İddiası',
+    mediaNote: 'Görsel notu: Karlı kış gününde Kapadokya peribacaları; önde tropikal palmiyeler, gölgeler zıt yönlere düşüyor.',
+    vignette:
+      'Çok yüksek beğeni alan bu "Kapadokya kış manzarası" fotoğrafının yapay bir doğa illüzyonu (eko-serap) olduğunu hangi ikili kanıt gösterir?',
+    options: [
+      'Karasal kış ikliminde tropikal palmiye bulunması ve gölgelerin zıt yönlere düşmesi',
+      'Peribacalarının yüksek ve sivri görünmesi',
+      'Kış mevsiminde toprağın karla kaplı olması',
+      'Fotoğrafın geniş bir açıdan çekilmiş olması',
+    ],
+    correctIndex: 0,
+    explanation:
+      'Karlı karasal iklimde tropikal palmiye yetişmez ve tek güneş ışığında gölgeler zıt yönlere düşmez.',
+  },
+  {
+    id: 'OT3',
+    domain: 'modul2',
+    domainLabel: 'Piksel Önyargısı & Sahte Bellek (Modül 2)',
+    title: 'Soru 3: Tekinsiz Işıklı Park Haberi',
+    mediaNote:
+      'Görsel notu: Karanlık, mavi-siyah tekinsiz ışıklı parkta koşan genç. Nötr metin: "Genç, saat 18.00’de parkın çıkış kapısına doğru hızla ilerledi."',
+    vignette: 'Yalnızca yukarıdaki haber cümlesine dayanarak aşağıdakilerden hangisi kesin olarak doğrudur?',
+    options: [
+      'Genç, arkasındaki görevlilerden kaçmaktadır',
+      'Genç, parkta yanlış bir davranış yaptığı için paniklemiştir',
+      'Park çok tehlikeli bir yer olduğu için genç korkmuştur',
+      'Genç, saat 18.00’de parkın çıkış kapısına doğru hızlıca ilerlemiştir',
+    ],
+    correctIndex: 3,
+    explanation:
+      'Karanlık mavi ışık zihnimize "kaçış veya panik" eklese de metindeki tek kesin kanıt çıkış kapısına doğru hızla ilerlediğidir.',
+  },
+  {
+    id: 'OT4',
+    domain: 'modul2',
+    domainLabel: 'Piksel Önyargısı & Sahte Bellek (Modül 2)',
+    title: 'Soru 4: Kırmızı Işıklı Sınıf Kareleri',
+    mediaNote:
+      'Görsel notu: Kırmızımsı sert ışıkta sınıfta ayağa kalkmış eli havada konuşan öğrenci. Nötr metin: "Öğrenci derste söz hakkı alarak proje fikrini arkadaşlarına açıkladı."',
+    vignette:
+      'Bu paylaşıma bakan bir kişi "Öğrenci arkadaşlarına sinirlenip bağırmıştır" derse hangi zihinsel tuzağa düşmüş olur?',
+    options: [
+      'Bilimsel kanıta dayalı doğru bir çıkarım yapmıştır',
+      'Fotoğrafın sert ışığından etkilenip metinde yazmayan bir bilgiyi uydurmuştur (sahte bellek)',
+      'Metindeki tüm bilgilerin kaynağını kontrol etmiştir',
+      'Haberin yazım kurallarını incelemiştir',
+    ],
+    correctIndex: 1,
+    explanation:
+      'Sert kırmızı ışık ve el hareketi "bağırma" hissi verse bile metinde böyle bir bilgi yoktur; buna sahte bellek denir.',
+  },
+  {
+    id: 'OT5',
+    domain: 'modul3',
+    domainLabel: '3S Kancası & Bilişsel Sıkışma (Modül 3)',
+    title: 'Soru 5: Sirenli Tatil İddiası',
+    mediaNote:
+      'Medya notu: Siren sesi ve zıplayan sarı harfler: "SON DAKİKA! Yarın tüm okullar 1 ay tatil ediliyor! Sadece bizim sayfamız biliyor, hemen 5 arkadaşına gönder!"',
+    vignette:
+      'Böyle bir kısa video karşısında bilişsel sıkışma (beynin aceleyle yanlış karar vermesi) yaşamamak için ilk yapman gereken davranış hangisidir?',
+    options: [
+      'Vakit kaybetmeden hemen 5 arkadaşına göndermek',
+      'Siren sesi çok gerçekçi olduğu için habere hemen inanmak',
+      'Videoyu durdurup sessize almak ve Millî Eğitim Bakanlığının resmî duyurularını kontrol etmek',
+      'Altına heyecanlı bir yorum yazarak videonun yayılmasına destek olmak',
+    ],
+    correctIndex: 2,
+    explanation:
+      '3S Protokolüyle ([S]abitle, [S]essize Al, [S]orgula) aciliyet duygusunu durdurup resmî kurumu kontrol etmek gerekir.',
+  },
+  {
+    id: 'OT6',
+    domain: 'modul3',
+    domainLabel: '3S Kancası & Bilişsel Sıkışma (Modül 3)',
+    title: 'Soru 6: Yayıncı Tavsiyesi Safsatası',
+    mediaNote:
+      'Medya notu: Parlak efektlerle konuşan popüler bir oyun yayıncısı: "Bu şekerli enerji içeceği zekâyı iki kat açıyor! Ben çok takipçili bir yayıncıyım, bana güvenin!"',
+    vignette: 'Bu iddiayı sorgularken sorulması gereken en doğru eleştirel soru hangisidir?',
+    options: [
+      'Bir oyun yayıncısı beslenme ve sağlık alanında bilimsel uzman mıdır, bu iddianın tıbbi kanıtı var mıdır?',
+      'Yayıncının kaç milyon takipçisi bulunmaktadır?',
+      'Videodaki ışık ve ses efektleri yeterince etkileyici midir?',
+      'İçeceğin kutu rengi ve tasarımı dikkat çekici midir?',
+    ],
+    correctIndex: 0,
+    explanation:
+      'Yüksek takipçi sayısı kişiyi sağlık veya bilim uzmanı yapmaz; buna sahte otorite safsatası denir.',
+  },
+  {
+    id: 'OT7',
+    domain: 'modul4',
+    domainLabel: 'Kurgulanmış Kusursuzluk & Öz-Değer (Modül 4)',
+    title: 'Soru 7: LED Işıklı Kusursuz Çalışma Odası',
+    mediaNote:
+      'Görsel notu: Renkli LED ışıklarla donatılmış, tek dağınıklık bile olmayan ultra lüks "çalışma odası" paylaşımı.',
+    vignette:
+      'Ekranlarda sürekli buna benzer "kusursuz oda" fotoğrafları görüp kendi sade çalışma masasını beğenmeyen bir öğrenciye hangi bakış açısı en doğrudur?',
+    options: [
+      'Ekranlardaki herkesin odası günün her saati gerçekten böyle lüks ve kusursuzdur',
+      'Derslerde başarılı olmak için mutlaka pahalı ve LED ışıklı bir odaya sahip olmak gerekir',
+      'Kendi masamız yeterince gösterişli değilse ders çalışmaya gerek yoktur',
+      'Bu fotoğraflar genellikle özel ışık, kırpma ve yapay zekâ filtreleriyle kurgulanır; kendi masamızın düzenli ve işlevsel olması değerlidir',
+    ],
+    correctIndex: 3,
+    explanation:
+      'Gösterişli sahneler özel ışık ve kurgudan oluşur; başarının kaynağı pahalı dekor değil düzenli emektir.',
+  },
+  {
+    id: 'OT8',
+    domain: 'modul4',
+    domainLabel: 'Kurgulanmış Kusursuzluk & Öz-Değer (Modül 4)',
+    title: 'Soru 8: Gösteriş ve Tüketim Baskısı',
+    mediaNote: 'Değer senaryosu: Popüler paylaşımlar nedeniyle gereksiz ve pahalı eşya alma isteği.',
+    vignette:
+      'İhtiyacı olmayan çok pahalı bir eşyayı, sırf ekranlardaki popüler kişiler kullandığı için ailesine ısrar ederek aldırmaya çalışan bir öğrencinin hangi değeri güçlendirmesi gerekir?',
+    options: [
+      'Daha hızlı video kaydırma alışkanlığını',
+      'Tasarruf ve bilinçli tüketim değerini',
+      'Daha fazla filtre kullanma becerisini',
+      'Başkalarının beğenisine göre karar verme alışkanlığını',
+    ],
+    correctIndex: 1,
+    explanation:
+      'Tasarruf ve mütevazılık değerleri, gerçek ihtiyacı yapay tüketim baskısından ayırmamızı sağlar.',
+  },
+  {
+    id: 'OT9',
+    domain: 'modul5',
+    domainLabel: 'Dijital Direksiyon & Etik Karar (Modül 5)',
+    title: 'Soru 9: Doğal Sulak Alan Sayım Raporu',
+    mediaNote:
+      'Görsel notu: Doğal gün ışığında sade sulak alan fotoğrafı. Resmî doğa kurumu kaynaklı metin: "Türkiye’deki sulak alanlarda göçmen kuş sayımı tamamlandı. Rapora göre bu yıl 42 farklı kuş türü gözlemlendi."',
+    vignette:
+      'Her şeye körü körüne "yalan" demeden doğru bilgiyi ayırt edebilen bir öğrenci bu paylaşımı nasıl değerlendirmelidir?',
+    options: [
+      'Kaynağı belli, dili nesnel ve görseli doğal olduğu için güvenilir bilgi olarak değerlendirmelidir',
+      'İnternetteki her paylaşım sahte olduğu için hemen "yalan" diye işaretlemelidir',
+      'Başlıkta "Şok Gelişme!" yazmadığı için bilginin önemsiz olduğunu düşünmelidir',
+      'Görsel aşırı parlak ve efektli olmadığı için sahte olduğuna karar vermelidir',
+    ],
+    correctIndex: 0,
+    explanation:
+      'Dijital ehliyetli bir öğrenci hem sahte içerikte fren yapar hem kanıtlı doğru habere haksız yere yanlış alarm (Dijital Paranoya) vermez.',
+  },
+  {
+    id: 'OT10',
+    domain: 'modul5',
+    domainLabel: 'Dijital Direksiyon & Etik Karar (Modül 5)',
+    title: 'Soru 10: Sınıf Grubunda İzinsiz Yapay Zekâ Şakası',
+    mediaNote: 'Etik ikilem: Doğruluk, Saygı/Mahremiyet ve Sorumluluk değerleri.',
+    vignette:
+      'Bir arkadaşın, sınıftaki başka bir öğrencinin fotoğrafını yapay zekâ uygulamasıyla komik bir kılığa sokup "Çok eğlenceli oldu, gruba atalım mı?" diye sana soruyor. Doğruluk, Saygı/Mahremiyet ve Sorumluluk değerlerine göre en doğru davranış hangisidir?',
+    options: [
+      'Eğlenceli olduğu için hemen tüm sınıf grubuna göndermek',
+      'Sadece iki yakın arkadaşa gizlice gönderip kimseye söylememek',
+      'İzinsiz görsel değiştirmenin arkadaşının mahremiyet ve saygı hakkını ihlal ettiğini söyleyip paylaşımı engellemek',
+      'Fotoğrafın altına komik yazılar ekleyerek yayılmasına katılmak',
+    ],
+    correctIndex: 2,
+    explanation:
+      'Saygı, mahremiyet ve sorumluluk filtreleri, izin olmadan kimsenin görüntüsünün alay konusu yapılmamasını gerektirir.',
+  },
+];
+
+// --- EŞDEĞER SON TEST MADDELERİ (10 YENİ SORU, HER SORU 10 PUAN = 100 TAM PUAN) ---
+export const POST_TEST_ITEMS = [
+  {
+    id: 'ST1',
+    domain: 'modul1',
+    domainLabel: 'Tarih & Coğrafya Otopsisi (Modül 1)',
+    title: 'Soru 1: 1935 Yılı Köy Okulu Fotoğrafı',
+    mediaNote:
+      'Görsel notu: 1935 yılı sepya köy okulu sınıfı; kara tahtanın yanında duvara monte modern dokunmatik akıllı tahta ve kablo.',
+    vignette:
+      '"1935 yılından gerçek sınıf fotoğrafı" notuyla paylaşılan bu görselin sentetik (yapay) olduğunu hangi detay kanıtlar?',
+    options: [
+      'Öğrencilerin ahşap sıralarda oturması',
+      'Duvarda 1935 yılında icat edilmemiş modern dokunmatik akıllı tahta bulunması',
+      'Öğretmenin elinde tebeşir tutması',
+      'Fotoğrafın eski kahverengi (sepya) tonda olması',
+    ],
+    correctIndex: 1,
+    explanation:
+      'Sepya filtre eklemek bir görseli eski yapmaz; 1935 yılında akıllı tahta ve kablo donanımı bulunamaz.',
+  },
+  {
+    id: 'ST2',
+    domain: 'modul1',
+    domainLabel: 'Tarih & Coğrafya Otopsisi (Modül 1)',
+    title: 'Soru 2: Rize Yaylasında Çöl Manzarası',
+    mediaNote:
+      'Görsel notu: Rize’de sisli Karadeniz yaylası; ahşap evlerin önünde dev çöl kaktüsleri ve sarı kum tepeleri.',
+    vignette:
+      'Bu doğa fotoğrafında Türkiye’nin coğrafi gerçekliğiyle çelişen en açık kanıt (eko-serap) hangisidir?',
+    options: [
+      'Yaylada sis ve bulut bulunması',
+      'Evlerin ahşap malzemeden yapılmış olması',
+      'Yaylanın yüksek bir dağ yamacında kurulması',
+      'Türkiye’nin en çok yağış alan Karadeniz ikliminde çöl kaktüsleri ve kum tepelerinin yer alması',
+    ],
+    correctIndex: 3,
+    explanation:
+      'Yağışlı Karadeniz yaylasında dev çöl kaktüsü ve kum tepesi bulunması iklim gerçekliğine aykırı eko-seraptır.',
+  },
+  {
+    id: 'ST3',
+    domain: 'modul2',
+    domainLabel: 'Piksel Önyargısı & Sahte Bellek (Modül 2)',
+    title: 'Soru 3: Karanlık Kütüphane İletişimi',
+    mediaNote:
+      'Görsel notu: Karanlık, mor-mavi gölgeli kütüphanede kısık sesle konuşan iki öğrenci. Nötr metin: "İki öğrenci kütüphanede ödev paylaşımı için kısık sesle konuştu."',
+    vignette: 'Yalnızca haber metnine göre aşağıdakilerden hangisi kesin kanıta dayanmaktadır?',
+    options: [
+      'İki öğrenci kütüphanede ödev paylaşımı için kısık sesle konuşmuştur',
+      'Öğrenciler gizli bir kopya planı hazırlamaktadır',
+      'Öğrenciler kütüphane görevlisinden korktuğu için saklanmaktadır',
+      'Kütüphanede yasak bir kitap aramaktadırlar',
+    ],
+    correctIndex: 0,
+    explanation:
+      'Mor-mavi karanlık filtre sahneyi gizemli gösterse de metindeki tek kanıtlı olgu ödev paylaşımı için kısık sesle konuşmalarıdır.',
+  },
+  {
+    id: 'ST4',
+    domain: 'modul2',
+    domainLabel: 'Piksel Önyargısı & Sahte Bellek (Modül 2)',
+    title: 'Soru 4: Koridorda İşaret Eden Öğretmen',
+    mediaNote:
+      'Görsel notu: Kırmızı sert ışıkta okul koridorunda kolunu yukarı kaldırmış öğretmen. Nötr metin: "Öğretmen, koridordaki öğrencilere toplanma saatini işaret ederek duyurdu."',
+    vignette:
+      'Bu görsele bakıp "Öğretmen öğrencilere çok kızmış ve ceza vermiştir" diyen bir kişi hangi hatayı yapmaktadır?',
+    options: [
+      'Metindeki tüm ayrıntıları eksiksiz özetlemiştir',
+      'Haberin kaynağını farklı sitelerden doğrulamıştır',
+      'Görselin sert ışığının yarattığı önyargıyla metinde hiç geçmeyen bir olayı varmış gibi hatırlamıştır (sahte bellek)',
+      'Fotoğrafın çekildiği saati doğru hesaplamıştır',
+    ],
+    correctIndex: 2,
+    explanation:
+      'Sert kırmızı ışık duygu yükler; metinde yer almayan öfke ve ceza ayrıntısını zihinden eklemek sahte bellektir.',
+  },
+  {
+    id: 'ST5',
+    domain: 'modul3',
+    domainLabel: '3S Kancası & Bilişsel Sıkışma (Modül 3)',
+    title: 'Soru 5: Üç Günlük İnternet Kesintisi Alarmı',
+    mediaNote:
+      'Medya notu: Kırmızı alarm ekranıyla açılan kısa video: "ACİL PAYLAŞ! Bu hafta sonu tüm ülkede internet 3 gün boyunca tamamen kesilecek! Haberi olmayan kalmasın!"',
+    vignette:
+      'İlk 3 saniyede bilişsel darbe yaratan bu video karşısında 3S Protokolüne (Sabitle–Sessize Al–Sorgula) göre nasıl davranmalısın?',
+    options: [
+      'Kırmızı alarm çok ciddi göründüğü için hemen tüm arkadaşlarına göndermelisin',
+      'Videoyu dondurup sesini kapatmalı, kaynaksız panik iddiasını resmî kurumlardan doğrulamadan paylaşmamalısın',
+      'Sesi sonuna kadar açıp videoyu birkaç kez daha izlemelisin',
+      'Altına "Eyvah internet gidiyor!" yazarak yorum bırakmalısın',
+    ],
+    correctIndex: 1,
+    explanation:
+      'Kırmızı alarm ekranı dürtüsel paylaşımı tetikler; [S]abitle, [S]essize Al, [S]orgula ile resmî kaynak doğrulanmalıdır.',
+  },
+  {
+    id: 'ST6',
+    domain: 'modul3',
+    domainLabel: '3S Kancası & Bilişsel Sıkışma (Modül 3)',
+    title: 'Soru 6: İki Saatlik Uyku İddiası',
+    mediaNote:
+      'Medya notu: Çok takipçili bir sporcu: "Başarılı olmak için günde 2 saat uyumak yeterlidir, ben öyle yapıyorum!"',
+    vignette:
+      'Bu iddiayı eleştirel gözle değerlendiren bir öğrencinin yapması gereken en doğru yorum hangisidir?',
+    options: [
+      'Ünlü bir sporcu söylediği için 2 saat uyku çocuklar için tamamen sağlıklıdır',
+      'Sporcunun takipçi sayısı çok fazla olduğu için bu söz bilimsel kanıt sayılır',
+      'Videonun görüntü kalitesi yüksek olduğu için bilgi kesinlikle doğrudur',
+      'Kişisel deneyim veya ünlü olmak bilimsel sağlık kuralı yerine geçmez; büyüme çağında uyku ihtiyacı tıp uzmanlarının verilerine göre değerlendirilmelidir',
+    ],
+    correctIndex: 3,
+    explanation:
+      'Ünlü birinin kişisel sözü bilimsel veri değildir; sağlık konusunda uzman ve bilimsel araştırmalar esas alınır.',
+  },
+  {
+    id: 'ST7',
+    domain: 'modul4',
+    domainLabel: 'Kurgulanmış Kusursuzluk & Öz-Değer (Modül 4)',
+    title: 'Soru 7: Parlatılmış "Sabah Rutini" Videosu',
+    mediaNote: 'Senaryo: Özel ışık ve tekrar çekimlerle hazırlanmış kusursuz sabah rutini videosu.',
+    vignette:
+      'Aşırı parlatılmış bir "sabah rutini" videosunda herkesin gülümseyerek kusursuz bir evde uyandığını izledikten sonra kendi sabah hazırlığını sıkıcı bulan bir öğrenci neyi gözden kaçırmaktadır?',
+    options: [
+      'Bu tür videoların özel ışık, tekrar çekim ve kurgu ile hazırlanmış birer sahne olduğunu',
+      'Videodaki kişinin kamera kapanınca da her an mükemmel ve sorunsuz yaşadığını',
+      'Kendi sade hayatının başkalarına göre daha değersiz olduğunu',
+      'Gerçek hayatın ekranlardaki görüntüler kadar parlak olması gerektiğini',
+    ],
+    correctIndex: 0,
+    explanation:
+      'Kusursuz görünen akışlar kamera arkası emek, tekrar çekim ve filtrelerle sahnelenir; gerçek hayatın aynası değildir.',
+  },
+  {
+    id: 'ST8',
+    domain: 'modul4',
+    domainLabel: 'Kurgulanmış Kusursuzluk & Öz-Değer (Modül 4)',
+    title: 'Soru 8: Aile Oyunu vs. Lüks Mekân Kıyaslaması',
+    mediaNote: 'Senaryo: Aileyle geçirilen samimi zamanı ekranlardaki gösterişle kıyaslama yanılgısı.',
+    vignette:
+      'Ailesiyle akşam evde oynadığı sade bir kelime oyununu, ekranlarda gördüğü lüks eğlence mekânlarıyla kıyaslayıp "çok sıradan" diye değersiz gören bir öğrenci hangi yanılgıya düşmektedir?',
+    options: [
+      'Tasarruf kurallarını gereğinden fazla uygulama yanılgısına',
+      'Tarihsel kanıtları yanlış sıralama yanılgısına',
+      'Aileyle geçirilen samimi zamanın değerini, ekranlardaki kurgulanmış ve gösterişli görüntülerle ölçme yanılgısına',
+      'Bilimsel veri toplama yanılgısına',
+    ],
+    correctIndex: 2,
+    explanation:
+      'Göreceli yoksunluk tuzağı aile bağlarının gerçek sıcaklığını unutturur; samimi birliktelik gösterişten değerlidir.',
+  },
+  {
+    id: 'ST9',
+    domain: 'modul5',
+    domainLabel: 'Dijital Direksiyon & Etik Karar (Modül 5)',
+    title: 'Soru 9: Okul Bahçesi Fidan Dikimi Haberi',
+    mediaNote:
+      'Görsel notu: Doğal gün ışığında okul bahçesi fidan dikimi fotoğrafı. Resmî çevre kurumu kaynaklı metin: "İlçemizdeki ortaokul öğrencileri hafta sonu etkinliğinde 150 adet çam fidanını toprakla buluşturdu."',
+    vignette:
+      'Dijital paranoyaya düşmeden doğruyu yanlıştan ayırabilen bir öğrenci bu paylaşım hakkında nasıl karar vermelidir?',
+    options: [
+      'İnternette gördüğü her fotoğrafı yapay zekâ ürünü sayıp reddetmelidir',
+      'Görsel doğal, dil abartısız ve bilgi tutarlı olduğu için güvenilir ve doğru bir paylaşım olarak ayırt etmelidir',
+      'Paylaşımın gerçek olması için görüntünün aşırı parlak ve efektli olmasını beklemelidir',
+      'Haber metninde korkutucu bir uyarı bulunmadığı için paylaşımı sahte ilan etmelidir',
+    ],
+    correctIndex: 1,
+    explanation:
+      'Doğal ışık, somut bilgi ve resmî/tutarlı kaynak varsa gereksiz yere yanlış alarm (Dijital Paranoya) verilmez.',
+  },
+  {
+    id: 'ST10',
+    domain: 'modul5',
+    domainLabel: 'Dijital Direksiyon & Etik Karar (Modül 5)',
+    title: 'Soru 10: Çalışma Masası Alayına Değer Temelli Yanıt',
+    mediaNote: 'Etik ikilem: Saygı, Mütevazılık ve Sorumluluk değerleri.',
+    vignette:
+      'Bir arkadaşın kendi sade çalışma masasını paylaşmış; altında başka kullanıcılar "Çok basit, şu fenomenin masasına bak" diye alaycı yorumlar yazmış. Saygı, Mütevazılık ve Sorumluluk değerlerine göre en doğru tutum hangisidir?',
+    options: [
+      'Alaycı yoruma gülücük koyarak katılmak',
+      'Lüks odaları öven bir yorum yazıp arkadaşını eleştirmek',
+      'Bu alaycı yorumun ekran görüntüsünü alıp başka gruplarda yaymak',
+      'Gösteriş yerine emeğin ve düzenin daha değerli olduğunu vurgulayan saygılı ve destekleyici bir tutum almak',
+    ],
+    correctIndex: 3,
+    explanation:
+      'Mütevazılık ve Saygı/Empati filtreleri, dijital zorbalığa katılmak yerine emeği desteklemeyi gerektirir.',
+  },
+];
+
+// --- SOSYAL MEDYA GÖRECELİ YOKSUNLUK VE KIYASLAMA ÖLÇEĞİ (8 MADDE, 5'Lİ LİKERT) ---
+// M1–M6 düz (1->5), M7 ve M8 TERS (6 - puan). Toplam aralık: 8–40.
+export const LIKERT_ITEMS = [
+  {
+    id: 'M1',
+    reverse: false,
+    text: 'Ekranlarda çok düzenli ve lüks odalar gördüğümde kendi odamı yetersiz bulurum.',
+  },
+  {
+    id: 'M2',
+    reverse: false,
+    text: 'Başkalarının aşırı parlak ve kusursuz tatil veya gezi paylaşımlarına baktığımda kendi hayatımın sıkıcı olduğunu düşünürüm.',
+  },
+  {
+    id: 'M3',
+    reverse: false,
+    text: 'İnternetteki gösterişli paylaşımları izledikçe kendi ailemin imkânlarının başkalarına göre daha az olduğunu hissedip üzülürüm.',
+  },
+  {
+    id: 'M4',
+    reverse: false,
+    text: 'İhtiyacım olmasa bile ekranlarda çok övülen bir eşyayı veya kıyafeti hemen almak isterim.',
+  },
+  {
+    id: 'M5',
+    reverse: false,
+    text: 'Arkadaşlarımın arasında beğenilmek için popüler ve pahalı eşyalara sahip olmam gerektiğini düşünürüm.',
+  },
+  {
+    id: 'M6',
+    reverse: false,
+    text: 'Parlak ışıklar ve etkileyici çekimlerle tanıtılan bir ürünü görünce aileme onu almaları için ısrar ederim.',
+  },
+  {
+    id: 'M7',
+    reverse: true,
+    text: 'Ekranlarda görülen "kusursuz" fotoğrafların çoğunun ışık, açı ve yapay zekâ hilesiyle kurgulandığını bilirim.',
+  },
+  {
+    id: 'M8',
+    reverse: true,
+    text: 'Gösteriş yapmak yerine ihtiyacım kadar tüketmenin (tasarruf) ve ailemle geçirdiğim sade zamanların daha değerli olduğuna inanırım.',
+  },
+];
+
+export function scoreLikertAnswers(answersMap = {}) {
+  const scoredMap = {};
+  let total = 0;
+  LIKERT_ITEMS.forEach((item) => {
+    const raw = Number(answersMap[item.id] ?? 3);
+    const clamped = Math.min(5, Math.max(1, Number.isFinite(raw) ? raw : 3));
+    const scored = item.reverse ? 6 - clamped : clamped;
+    scoredMap[item.id] = scored;
+    total += scored;
+  });
+  return {
+    scoredMap,
+    total,
+    max: LIKERT_ITEMS.length * 5,
+    average: Number((total / LIKERT_ITEMS.length).toFixed(2)),
+  };
+}

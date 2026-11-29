@@ -62,7 +62,7 @@ export const MODULES = [
     route: '/modul-0',
     title: 'Modül 0: Tanı ve Başlangıç Karnesi',
     shortTitle: 'Başlangıç Ölçümü',
-    subtitle: '20 Soruluk Medya Otopsisi Ön Testi ve 15 Maddelik Göreceli Yoksunluk Ölçeği',
+    subtitle: '10 Soruluk Medya Otopsisi Ön Testi ve 8 Maddelik Göreceli Yoksunluk Ölçeği',
     description:
       'Yolculuğa başlamadan önce Algoritmik Göz Kamaşması ve Bilişsel Sıkışma karşısındaki başlangıç karneni ve karar hızını ölçer, "Ekran Yolcusu" rütbesini alırsın.',
     duration: '15 dk',
@@ -152,7 +152,7 @@ export const UPCOMING_ROUTES_META = {
   '/modul-0': {
     title: 'Modül 0: Başlangıç Ölçümü (Ön Test & Algı Ölçeği)',
     phase: 'Faz 2 Modülü',
-    summary: '20 soruluk görsel/senaryo tabanlı Ön Test ve 15 maddelik Göreceli Yoksunluk Likert ölçeği.',
+    summary: '10 soruluk görsel/senaryo tabanlı Ön Test ve 8 maddelik Göreceli Yoksunluk Likert ölçeği.',
     moduleId: 'modul-0',
   },
   '/modul-1': {
@@ -188,7 +188,7 @@ export const UPCOMING_ROUTES_META = {
   '/mezuniyet': {
     title: 'Dijital Ehliyet Mezuniyet ve Karne Merkezi',
     phase: 'Faz 3 Ölçme & Sertifika',
-    summary: '20 soruluk eşdeğer Son Test, Öncesi/Sonrası gelişim grafiği ve PNG/PDF Dijital Ehliyet indirme ekranı.',
+    summary: '10 soruluk eşdeğer Son Test, Öncesi/Sonrası gelişim grafiği ve PNG/PDF Dijital Ehliyet indirme ekranı.',
     moduleId: null,
   },
   '/rehber-ai': {
@@ -200,7 +200,7 @@ export const UPCOMING_ROUTES_META = {
   '/admin': {
     title: 'Araştırmacı ve Öğretmen Analiz Paneli',
     phase: 'Faz 3 Analiz & SPSS/CSV',
-    summary: 'Deney ve Kontrol gruplarının anonim ön test–son test gelişim grafikleri ve SPSS/Jamovi uyumlu 4 ayrı CSV dışa aktarma merkezi.',
+    summary: 'Deney ve Kontrol gruplarının anonim ön test–son test gelişim grafikleri ve SPSS/Jamovi uyumlu 5 ayrı CSV dışa aktarma merkezi.',
     moduleId: null,
   },
 };

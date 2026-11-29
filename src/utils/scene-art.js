@@ -397,48 +397,41 @@ export function getModule5FeedSceneDataUrl(cardId) {
     'm5-feed-1': `
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 420">
         <defs>
-          <linearGradient id="m5bg1" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%" stop-color="#bae6fd"/>
-            <stop offset="100%" stop-color="#e0f2fe"/>
+          <linearGradient id="m5sepia" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#d6c5ad"/>
+            <stop offset="100%" stop-color="#a8947a"/>
           </linearGradient>
         </defs>
-        <rect width="800" height="420" fill="url(#m5bg1)"/>
-        <!-- Karadeniz Yaylası Yeşil Tepeler -->
-        <path d="M0 245 Q210 155 430 235 T800 215 V420 H0 Z" fill="#15803d"/>
-        <path d="M0 295 Q280 250 560 305 T800 280 V420 H0 Z" fill="#166534"/>
-        <!-- Yağmur Bulutları -->
-        <g fill="#ffffff" opacity="0.9">
-          <circle cx="170" cy="85" r="32"/><circle cx="205" cy="78" r="38"/><circle cx="242" cy="88" r="28"/>
-        </g>
-        <!-- Ahşap Yayla Evi -->
-        <rect x="130" y="210" width="130" height="82" fill="#78350f"/>
-        <polygon points="118,210 195,155 272,210" fill="#451a03"/>
-        <rect x="178" y="242" width="32" height="50" fill="#fde68a"/>
-        <!-- ANAKRONİZM / COĞRAFYA HATASI: Yağmurlu Karadeniz yaylasında dev çöl kaktüsü -->
-        <g transform="translate(520,175)">
-          <rect x="30" y="20" width="28" height="150" rx="14" fill="#65a30d" stroke="#365314" stroke-width="3"/>
-          <path d="M30 85 H8 Q-4 85 -4 72 V45" fill="none" stroke="#65a30d" stroke-width="18" stroke-linecap="round"/>
-          <path d="M58 68 H82 Q94 68 94 54 V30" fill="none" stroke="#65a30d" stroke-width="18" stroke-linecap="round"/>
-        </g>
-        <rect x="24" y="20" width="290" height="30" rx="8" fill="#0f172a" opacity="0.78"/>
-        <text x="169" y="40" font-family="sans-serif" font-size="12" font-weight="bold" fill="#fde047" text-anchor="middle">Sözde "Karadeniz Yayla Arşiv Karesi"</text>
+        <rect width="800" height="420" fill="url(#m5sepia)"/>
+        <rect y="305" width="800" height="115" fill="#78634a"/>
+        <!-- 1920'ler Taş Meydan Binası (Sepya) -->
+        <rect x="115" y="135" width="570" height="170" fill="#6b5842" stroke="#453728" stroke-width="3"/>
+        <path d="M350 305 V225 A50 50 0 0 1 450 225 V305 Z" fill="#3a2d1f"/>
+        <rect x="165" y="175" width="55" height="70" fill="#453728"/>
+        <rect x="245" y="175" width="55" height="70" fill="#453728"/>
+        <rect x="500" y="175" width="55" height="70" fill="#453728"/>
+        <rect x="580" y="175" width="55" height="70" fill="#453728"/>
+        <!-- ANAKRONİZM: 1920'ler meydanında modern parlak LED tabela -->
+        <rect x="265" y="82" width="270" height="48" rx="8" fill="#090d16" stroke="#ef4444" stroke-width="3"/>
+        <text x="400" y="112" font-family="monospace" font-size="20" font-weight="bold" fill="#ff4d4d" text-anchor="middle">LED İNDİRİM • %50</text>
+        <rect x="24" y="20" width="280" height="30" rx="8" fill="#0f172a" opacity="0.82"/>
+        <text x="164" y="40" font-family="sans-serif" font-size="12" font-weight="bold" fill="#fde047" text-anchor="middle">Sözde "1920'ler Meydan Arşivi"</text>
       </svg>
     `,
     'm5-feed-2': `
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 420">
         <rect width="800" height="420" fill="#f8fafc"/>
         <rect x="28" y="28" width="744" height="364" rx="16" fill="#ffffff" stroke="#cbd5e1" stroke-width="2"/>
-        <rect x="52" y="50" width="235" height="28" rx="8" fill="#0d9488"/>
-        <text x="169" y="69" font-family="sans-serif" font-size="12" font-weight="bold" fill="#ffffff" text-anchor="middle">DOĞA GÖZLEM BÜLTENİ • RESMÎ</text>
-        <!-- Sade ve doğal kuş göç rotası grafiği -->
+        <rect x="52" y="50" width="275" height="28" rx="8" fill="#0d9488"/>
+        <text x="189" y="69" font-family="sans-serif" font-size="12" font-weight="bold" fill="#ffffff" text-anchor="middle">METEOROLOJİ &amp; DOĞA BÜLTENİ • RESMÎ</text>
         <line x1="80" y1="310" x2="720" y2="310" stroke="#94a3b8" stroke-width="2"/>
         <line x1="80" y1="120" x2="80" y2="310" stroke="#94a3b8" stroke-width="2"/>
         <path d="M110 275 L250 225 L390 190 L530 165 L680 140" fill="none" stroke="#1d4ed8" stroke-width="4"/>
         <circle cx="110" cy="275" r="7" fill="#0d9488"/><circle cx="250" cy="225" r="7" fill="#0d9488"/>
         <circle cx="390" cy="190" r="7" fill="#0d9488"/><circle cx="530" cy="165" r="7" fill="#0d9488"/>
         <circle cx="680" cy="140" r="7" fill="#0d9488"/>
-        <text x="400" y="112" font-family="sans-serif" font-size="18" font-weight="bold" fill="#0f172a" text-anchor="middle">Sonbahar Leylek Göçü Sayım Grafiği (2022–2026)</text>
-        <text x="400" y="352" font-family="sans-serif" font-size="13" fill="#475569" text-anchor="middle">Kaynak: Doğa Koruma ve Milli Parklar Genel Müdürlüğü Yıllık Gözlem Raporu</text>
+        <text x="400" y="112" font-family="sans-serif" font-size="18" font-weight="bold" fill="#0f172a" text-anchor="middle">Mevsimlik Yağış ve Doğa Gözlem Grafiği</text>
+        <text x="400" y="352" font-family="sans-serif" font-size="13" fill="#475569" text-anchor="middle">Kaynak: Resmî Meteoroloji ve Doğa Gözlem İstasyonları Verisi</text>
       </svg>
     `,
     'm5-feed-3': `
@@ -451,13 +444,14 @@ export function getModule5FeedSceneDataUrl(cardId) {
         </defs>
         <rect width="800" height="420" fill="url(#m5cold)"/>
         <rect y="300" width="800" height="120" fill="#0f172a"/>
-        <!-- Karanlık tekinsiz ışıkla çerçevelenmiş sıradan okul bahçesi -->
+        <!-- Okul bahçesi ve koşu yapan öğrenci silueti (karanlık tekinsiz filtre) -->
         <rect x="210" y="135" width="380" height="165" fill="#1e293b" stroke="#334155" stroke-width="3"/>
-        <rect x="360" y="210" width="80" height="90" fill="#090d16"/>
+        <circle cx="330" cy="232" r="14" fill="#c7d2fe"/>
+        <path d="M330 248 L315 280 L300 300 M330 255 L350 282 L365 298 M325 256 L355 245" stroke="#c7d2fe" stroke-width="7" stroke-linecap="round"/>
         <circle cx="140" cy="105" r="24" fill="#6366f1"/>
         <circle cx="140" cy="105" r="85" fill="#4f46e5" opacity="0.3"/>
-        <rect x="24" y="20" width="280" height="30" rx="8" fill="#4338ca"/>
-        <text x="164" y="40" font-family="sans-serif" font-size="12" font-weight="bold" fill="#e0e7ff" text-anchor="middle">AĞIR SOĞUK / TEKİNSİZ IŞIK FİLTRESİ</text>
+        <rect x="24" y="20" width="320" height="30" rx="8" fill="#4338ca"/>
+        <text x="184" y="40" font-family="sans-serif" font-size="12" font-weight="bold" fill="#e0e7ff" text-anchor="middle">TEKİNSİZ KARANLIK IŞIK • ÖNYARGILI BAŞLIK</text>
       </svg>
     `,
     'm5-feed-4': `
@@ -469,28 +463,28 @@ export function getModule5FeedSceneDataUrl(cardId) {
           </linearGradient>
         </defs>
         <rect width="800" height="420" fill="url(#m5hook)"/>
-        <rect x="65" y="46" width="670" height="328" rx="22" fill="#0f172a" opacity="0.72" stroke="#facc15" stroke-width="4"/>
-        <rect x="275" y="75" width="250" height="34" rx="10" fill="#ef4444"/>
-        <text x="400" y="97" font-family="sans-serif" font-size="14" font-weight="bold" fill="#ffffff" text-anchor="middle">ACİL UYARI • 00:02 SN</text>
-        <text x="400" y="185" font-family="sans-serif" font-size="34" font-weight="bold" fill="#fde047" text-anchor="middle">ŞOK GERÇEK! GİZLİYORLAR!</text>
-        <text x="400" y="242" font-family="sans-serif" font-size="20" font-weight="bold" fill="#ffffff" text-anchor="middle">HEMEN 5 ARKADAŞINA GÖNDER!</text>
-        <text x="400" y="315" font-family="sans-serif" font-size="14" fill="#fca5a5" text-anchor="middle">Kaynak veya Resmî Duyuru Bağlantısı Yok</text>
+        <rect x="55" y="46" width="690" height="328" rx="22" fill="#0f172a" opacity="0.78" stroke="#facc15" stroke-width="4"/>
+        <rect x="265" y="75" width="270" height="34" rx="10" fill="#ef4444"/>
+        <text x="400" y="97" font-family="sans-serif" font-size="14" font-weight="bold" fill="#ffffff" text-anchor="middle">ACİL İZLE • 5 SANİYELİK KURAL</text>
+        <text x="400" y="185" font-family="sans-serif" font-size="28" font-weight="bold" fill="#fde047" text-anchor="middle">HİÇ DERS ÇALIŞMADAN BİRİNCİ OL!</text>
+        <text x="400" y="242" font-family="sans-serif" font-size="18" font-weight="bold" fill="#ffffff" text-anchor="middle">VAKİT KAYBETMEDEN 5 ARKADAŞINA AT!</text>
+        <text x="400" y="315" font-family="sans-serif" font-size="14" fill="#fca5a5" text-anchor="middle">Kaynak veya Resmî Eğitim Duyurusu Yok</text>
       </svg>
     `,
     'm5-feed-5': `
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 420">
         <rect width="800" height="420" fill="#f1f5f9"/>
-        <!-- Doğal, sade, filtresiz öğrenci çalışma defteri ve kitap -->
+        <!-- Doğal, sade, filtresiz ortaokul kütüphanesi kitap okuma etkinliği -->
         <rect x="90" y="65" width="620" height="290" rx="18" fill="#d6c2a5" stroke="#a88f6c" stroke-width="3"/>
         <rect x="145" y="105" width="235" height="210" rx="8" fill="#ffffff" stroke="#cbd5e1" stroke-width="2"/>
         <line x1="170" y1="150" x2="350" y2="150" stroke="#94a3b8" stroke-width="3"/>
         <line x1="170" y1="185" x2="340" y2="185" stroke="#cbd5e1" stroke-width="3"/>
         <line x1="170" y1="220" x2="320" y2="220" stroke="#cbd5e1" stroke-width="3"/>
         <rect x="420" y="120" width="220" height="175" rx="8" fill="#1e3a8a"/>
-        <text x="530" y="200" font-family="sans-serif" font-size="18" font-weight="bold" fill="#ffffff" text-anchor="middle">Fen Bilimleri</text>
-        <text x="530" y="228" font-family="sans-serif" font-size="14" fill="#bfdbfe" text-anchor="middle">Okuma Notları</text>
-        <rect x="24" y="20" width="270" height="30" rx="8" fill="#0f766e"/>
-        <text x="159" y="40" font-family="sans-serif" font-size="12" font-weight="bold" fill="#ffffff" text-anchor="middle">DOĞAL GÜN IŞIĞI • FİLTRESİZ</text>
+        <text x="530" y="198" font-family="sans-serif" font-size="17" font-weight="bold" fill="#ffffff" text-anchor="middle">Ortaokul Kütüphanesi</text>
+        <text x="530" y="226" font-family="sans-serif" font-size="13" fill="#bfdbfe" text-anchor="middle">Kitap Okuma Etkinliği</text>
+        <rect x="24" y="20" width="275" height="30" rx="8" fill="#0f766e"/>
+        <text x="161" y="40" font-family="sans-serif" font-size="12" font-weight="bold" fill="#ffffff" text-anchor="middle">DOĞAL GÜN IŞIĞI • FİLTRESİZ</text>
       </svg>
     `,
     'm5-feed-6': `
@@ -502,15 +496,15 @@ export function getModule5FeedSceneDataUrl(cardId) {
           </linearGradient>
         </defs>
         <rect width="800" height="420" fill="url(#m5lux)"/>
-        <rect x="65" y="60" width="670" height="300" rx="20" fill="#ffffff" opacity="0.88"/>
-        <!-- 5 Ekranlı Kusursuz Vitrin Odası -->
+        <rect x="65" y="60" width="670" height="300" rx="20" fill="#ffffff" opacity="0.9"/>
+        <!-- Ultra Lüks Filtreli Masa -->
         <rect x="115" y="130" width="105" height="80" rx="8" fill="#0f172a" stroke="#38bdf8" stroke-width="3"/>
         <rect x="232" y="115" width="105" height="95" rx="8" fill="#0f172a" stroke="#38bdf8" stroke-width="3"/>
         <rect x="349" y="110" width="115" height="100" rx="8" fill="#0f172a" stroke="#38bdf8" stroke-width="3"/>
         <rect x="476" y="115" width="105" height="95" rx="8" fill="#0f172a" stroke="#38bdf8" stroke-width="3"/>
         <rect x="593" y="130" width="95" height="80" rx="8" fill="#0f172a" stroke="#38bdf8" stroke-width="3"/>
-        <rect x="115" y="245" width="570" height="58" rx="10" fill="#b45309"/>
-        <text x="400" y="280" font-family="sans-serif" font-size="17" font-weight="bold" fill="#fef08a" text-anchor="middle">BU 5 EKRAN OLMADAN ASLA BAŞARILI OLAMAZSIN!</text>
+        <rect x="95" y="245" width="610" height="58" rx="10" fill="#b45309"/>
+        <text x="400" y="280" font-family="sans-serif" font-size="16" font-weight="bold" fill="#fef08a" text-anchor="middle">MASAN BÖYLE DEĞİLSE BU 10 PAHALI ÜRÜNÜ HEMEN AL!</text>
       </svg>
     `,
   };

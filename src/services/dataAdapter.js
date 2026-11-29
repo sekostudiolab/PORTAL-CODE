@@ -3,12 +3,12 @@ import { PROMPT_LOGBOOK_ENTRIES } from '../data/promptLogbookData';
 import { RANKS } from '../data/contentConfig';
 
 const STORAGE_KEYS = {
-  STUDENTS: 'de101_students_v1',
-  ASSESSMENTS: 'de101_assessments_v2',
-  INTERACTIONS: 'de101_interactions_v2',
+  STUDENTS: 'de101_students_v3',
+  ASSESSMENTS: 'de101_assessments_v3',
+  INTERACTIONS: 'de101_interactions_v3',
   PORTAL_SETTINGS: 'de101_portal_settings_v1',
   AI_LOGS: 'de101_ai_logs_v1',
-  DRIVING_ETHICS: 'de101_driving_ethics_v2',
+  DRIVING_ETHICS: 'de101_driving_ethics_v3',
 };
 
 const DEFAULT_SETTINGS = {
@@ -58,8 +58,8 @@ function buildSeedStudents() {
       xp: 750,
       badges: ['kanit-gozu', 'baglam-dedektifi', 'uc-saniye-kalkani'],
       completed_modules: ['modul-0', 'modul-1', 'modul-2', 'modul-3'],
-      glare_profile: { gorselSuphe: 78, baglamKontrolu: 74, ucSaniyeFreni: 72, kanitUretimi: 55 },
-      baseline_profile: { gorselSuphe: 32, baglamKontrolu: 30, ucSaniyeFreni: 28, kanitUretimi: 26 },
+      glare_profile: { modul1: 100, modul2: 100, modul3: 100, modul4: 50, modul5: 50, gorselSuphe: 100, baglamKontrolu: 100, ucSaniyeFreni: 100, kanitUretimi: 50 },
+      baseline_profile: { modul1: 50, modul2: 50, modul3: 50, modul4: 50, modul5: 50, gorselSuphe: 50, baglamKontrolu: 50, ucSaniyeFreni: 50, kanitUretimi: 50 },
     },
     {
       detective_code: 'DK-D102',
@@ -67,8 +67,8 @@ function buildSeedStudents() {
       xp: 1250,
       badges: ['kanit-gozu', 'baglam-dedektifi', 'uc-saniye-kalkani', 'hakikat-kaziyicisi', 'bilissel-mimar'],
       completed_modules: ['modul-0', 'modul-1', 'modul-2', 'modul-3', 'modul-4', 'modul-5'],
-      glare_profile: { gorselSuphe: 92, baglamKontrolu: 88, ucSaniyeFreni: 86, kanitUretimi: 90 },
-      baseline_profile: { gorselSuphe: 38, baglamKontrolu: 34, ucSaniyeFreni: 30, kanitUretimi: 32 },
+      glare_profile: { modul1: 100, modul2: 100, modul3: 100, modul4: 100, modul5: 100, gorselSuphe: 100, baglamKontrolu: 100, ucSaniyeFreni: 100, kanitUretimi: 100 },
+      baseline_profile: { modul1: 50, modul2: 50, modul3: 50, modul4: 50, modul5: 50, gorselSuphe: 50, baglamKontrolu: 50, ucSaniyeFreni: 50, kanitUretimi: 50 },
     },
     {
       detective_code: 'DK-D103',
@@ -76,8 +76,8 @@ function buildSeedStudents() {
       xp: 250,
       badges: ['kanit-gozu'],
       completed_modules: ['modul-0', 'modul-1'],
-      glare_profile: { gorselSuphe: 64, baglamKontrolu: 42, ucSaniyeFreni: 38, kanitUretimi: 35 },
-      baseline_profile: { gorselSuphe: 28, baglamKontrolu: 32, ucSaniyeFreni: 25, kanitUretimi: 30 },
+      glare_profile: { modul1: 100, modul2: 50, modul3: 0, modul4: 50, modul5: 50, gorselSuphe: 100, baglamKontrolu: 50, ucSaniyeFreni: 0, kanitUretimi: 50 },
+      baseline_profile: { modul1: 50, modul2: 50, modul3: 0, modul4: 50, modul5: 50, gorselSuphe: 50, baglamKontrolu: 50, ucSaniyeFreni: 0, kanitUretimi: 50 },
     },
     {
       detective_code: 'DK-D104',
@@ -85,8 +85,8 @@ function buildSeedStudents() {
       xp: 500,
       badges: ['kanit-gozu', 'baglam-dedektifi'],
       completed_modules: ['modul-0', 'modul-1', 'modul-2'],
-      glare_profile: { gorselSuphe: 74, baglamKontrolu: 70, ucSaniyeFreni: 48, kanitUretimi: 44 },
-      baseline_profile: { gorselSuphe: 36, baglamKontrolu: 33, ucSaniyeFreni: 35, kanitUretimi: 31 },
+      glare_profile: { modul1: 100, modul2: 100, modul3: 50, modul4: 50, modul5: 50, gorselSuphe: 100, baglamKontrolu: 100, ucSaniyeFreni: 50, kanitUretimi: 50 },
+      baseline_profile: { modul1: 50, modul2: 50, modul3: 50, modul4: 50, modul5: 50, gorselSuphe: 50, baglamKontrolu: 50, ucSaniyeFreni: 50, kanitUretimi: 50 },
     },
     {
       detective_code: 'DK-D105',
@@ -94,8 +94,8 @@ function buildSeedStudents() {
       xp: 0,
       badges: [],
       completed_modules: ['modul-0'],
-      glare_profile: { gorselSuphe: 40, baglamKontrolu: 36, ucSaniyeFreni: 34, kanitUretimi: 32 },
-      baseline_profile: { gorselSuphe: 40, baglamKontrolu: 36, ucSaniyeFreni: 34, kanitUretimi: 32 },
+      glare_profile: { modul1: 50, modul2: 50, modul3: 50, modul4: 50, modul5: 50, gorselSuphe: 50, baglamKontrolu: 50, ucSaniyeFreni: 50, kanitUretimi: 50 },
+      baseline_profile: { modul1: 50, modul2: 50, modul3: 50, modul4: 50, modul5: 50, gorselSuphe: 50, baglamKontrolu: 50, ucSaniyeFreni: 50, kanitUretimi: 50 },
     },
   ].map((s) => ({
     ...s,
@@ -109,11 +109,11 @@ function buildSeedStudents() {
   }));
 
   const kontrolSamples = [
-    { detective_code: 'DK-K201', grade: 6, pre: { gorselSuphe: 34, baglamKontrolu: 31, ucSaniyeFreni: 29, kanitUretimi: 28 }, completed_modules: ['modul-0'], xp: 0 },
-    { detective_code: 'DK-K202', grade: 7, pre: { gorselSuphe: 38, baglamKontrolu: 36, ucSaniyeFreni: 33, kanitUretimi: 30 }, completed_modules: ['modul-0'], xp: 0 },
-    { detective_code: 'DK-K203', grade: 6, pre: { gorselSuphe: 29, baglamKontrolu: 27, ucSaniyeFreni: 26, kanitUretimi: 25 }, completed_modules: ['modul-0'], xp: 0 },
-    { detective_code: 'DK-K204', grade: 8, pre: { gorselSuphe: 42, baglamKontrolu: 39, ucSaniyeFreni: 35, kanitUretimi: 34 }, completed_modules: ['modul-0'], xp: 0 },
-    { detective_code: 'DK-K205', grade: 7, pre: { gorselSuphe: 31, baglamKontrolu: 30, ucSaniyeFreni: 28, kanitUretimi: 27 }, completed_modules: [], xp: 0 },
+    { detective_code: 'DK-K201', grade: 6, pre: { modul1: 50, modul2: 50, modul3: 50, modul4: 50, modul5: 50, gorselSuphe: 50, baglamKontrolu: 50, ucSaniyeFreni: 50, kanitUretimi: 50 }, completed_modules: ['modul-0'], xp: 0 },
+    { detective_code: 'DK-K202', grade: 7, pre: { modul1: 50, modul2: 0, modul3: 50, modul4: 50, modul5: 50, gorselSuphe: 50, baglamKontrolu: 0, ucSaniyeFreni: 50, kanitUretimi: 50 }, completed_modules: ['modul-0'], xp: 0 },
+    { detective_code: 'DK-K203', grade: 6, pre: { modul1: 50, modul2: 50, modul3: 0, modul4: 50, modul5: 50, gorselSuphe: 50, baglamKontrolu: 50, ucSaniyeFreni: 0, kanitUretimi: 50 }, completed_modules: ['modul-0'], xp: 0 },
+    { detective_code: 'DK-K204', grade: 8, pre: { modul1: 50, modul2: 50, modul3: 50, modul4: 50, modul5: 0, gorselSuphe: 50, baglamKontrolu: 50, ucSaniyeFreni: 50, kanitUretimi: 25 }, completed_modules: ['modul-0'], xp: 0 },
+    { detective_code: 'DK-K205', grade: 7, pre: { modul1: 50, modul2: 50, modul3: 0, modul4: 50, modul5: 50, gorselSuphe: 50, baglamKontrolu: 50, ucSaniyeFreni: 0, kanitUretimi: 50 }, completed_modules: [], xp: 0 },
   ].map((s) => ({
     detective_code: s.detective_code,
     pin_hash: defaultPinHash,
@@ -143,8 +143,8 @@ function buildSeedStudents() {
       rank_title: calculateRankFromXp(1000),
       badges: ['kanit-gozu', 'baglam-dedektifi', 'uc-saniye-kalkani', 'hakikat-kaziyicisi'],
       completed_modules: ['modul-0', 'modul-1', 'modul-2', 'modul-3', 'modul-4'],
-      glare_profile: { gorselSuphe: 88, baglamKontrolu: 84, ucSaniyeFreni: 82, kanitUretimi: 76 },
-      baseline_profile: { gorselSuphe: 34, baglamKontrolu: 30, ucSaniyeFreni: 28, kanitUretimi: 26 },
+      glare_profile: { modul1: 100, modul2: 100, modul3: 100, modul4: 50, modul5: 50, gorselSuphe: 100, baglamKontrolu: 100, ucSaniyeFreni: 100, kanitUretimi: 50 },
+      baseline_profile: { modul1: 50, modul2: 50, modul3: 50, modul4: 50, modul5: 50, gorselSuphe: 50, baglamKontrolu: 50, ucSaniyeFreni: 50, kanitUretimi: 50 },
       created_at: now,
       updated_at: now,
     },
@@ -159,8 +159,8 @@ function buildSeedStudents() {
       rank_title: '15 Yaş Öncesi Dijital Ehliyet Sahibi',
       badges: ['kanit-gozu', 'baglam-dedektifi', 'uc-saniye-kalkani', 'hakikat-kaziyicisi', 'bilissel-mimar'],
       completed_modules: ['modul-0', 'modul-1', 'modul-2', 'modul-3', 'modul-4', 'modul-5'],
-      glare_profile: { gorselSuphe: 95, baglamKontrolu: 95, ucSaniyeFreni: 95, kanitUretimi: 95 },
-      baseline_profile: { gorselSuphe: 50, baglamKontrolu: 50, ucSaniyeFreni: 50, kanitUretimi: 50 },
+      glare_profile: { modul1: 100, modul2: 100, modul3: 100, modul4: 100, modul5: 100, gorselSuphe: 100, baglamKontrolu: 100, ucSaniyeFreni: 100, kanitUretimi: 100 },
+      baseline_profile: { modul1: 50, modul2: 50, modul3: 50, modul4: 50, modul5: 50, gorselSuphe: 50, baglamKontrolu: 50, ucSaniyeFreni: 50, kanitUretimi: 50 },
       created_at: now,
       updated_at: now,
     },
@@ -172,20 +172,173 @@ function buildSeedStudents() {
 function buildSeedAssessments() {
   const now = new Date().toISOString();
   return [
-    { id: 'asm-1', detective_code: 'DK-D101', test_type: 'on_test', total_score: 45, max_score: 100, subscores: { tarihCografya: 40, piksel: 40, videoSafsata: 60, kusursuzluk: 40, avg_reaction_time_ms: 4850 }, duration_seconds: 540, created_at: now },
-    { id: 'asm-2', detective_code: 'DK-D101', test_type: 'son_test', total_score: 85, max_score: 100, subscores: { tarihCografya: 80, piksel: 80, videoSafsata: 100, kusursuzluk: 80, avg_reaction_time_ms: 3420 }, duration_seconds: 440, created_at: now },
-    { id: 'asm-3', detective_code: 'DK-D102', test_type: 'on_test', total_score: 50, max_score: 100, subscores: { tarihCografya: 60, piksel: 40, videoSafsata: 40, kusursuzluk: 60, avg_reaction_time_ms: 5120 }, duration_seconds: 510, created_at: now },
-    { id: 'asm-4', detective_code: 'DK-D102', test_type: 'son_test', total_score: 95, max_score: 100, subscores: { tarihCografya: 100, piksel: 100, videoSafsata: 80, kusursuzluk: 100, avg_reaction_time_ms: 3180 }, duration_seconds: 420, created_at: now },
-    { id: 'asm-5', detective_code: 'DK-D103', test_type: 'on_test', total_score: 40, max_score: 100, subscores: { tarihCografya: 40, piksel: 40, videoSafsata: 40, kusursuzluk: 40, avg_reaction_time_ms: 5600 }, duration_seconds: 580, created_at: now },
-    { id: 'asm-6', detective_code: 'DK-K201', test_type: 'on_test', total_score: 45, max_score: 100, subscores: { tarihCografya: 40, piksel: 40, videoSafsata: 60, kusursuzluk: 40, avg_reaction_time_ms: 5200 }, duration_seconds: 570, created_at: now },
-    { id: 'asm-7', detective_code: 'DK-K201', test_type: 'son_test', total_score: 50, max_score: 100, subscores: { tarihCografya: 40, piksel: 60, videoSafsata: 60, kusursuzluk: 40, avg_reaction_time_ms: 5050 }, duration_seconds: 545, created_at: now },
-    { id: 'asm-8', detective_code: 'DK-K202', test_type: 'on_test', total_score: 40, max_score: 100, subscores: { tarihCografya: 40, piksel: 40, videoSafsata: 40, kusursuzluk: 40, avg_reaction_time_ms: 5340 }, duration_seconds: 560, created_at: now },
-    { id: 'asm-9', detective_code: 'DK-K202', test_type: 'son_test', total_score: 45, max_score: 100, subscores: { tarihCografya: 40, piksel: 40, videoSafsata: 60, kusursuzluk: 40, avg_reaction_time_ms: 5180 }, duration_seconds: 535, created_at: now },
-    { id: 'asm-10', detective_code: 'DK-JURI', test_type: 'on_test', total_score: 45, max_score: 100, subscores: { tarihCografya: 40, piksel: 40, videoSafsata: 60, kusursuzluk: 40, avg_reaction_time_ms: 4720 }, duration_seconds: 495, created_at: now },
-    { id: 'asm-11', detective_code: 'DK-D101', test_type: 'likert_olcek', total_score: 56, max_score: 75, subscores: { relative_deprivation_avg: 3.73 }, answers: {}, duration_seconds: 180, created_at: now },
-    { id: 'asm-12', detective_code: 'DK-D102', test_type: 'likert_son', total_score: 29, max_score: 75, subscores: { relative_deprivation_avg: 1.93 }, answers: {}, duration_seconds: 150, created_at: now },
-    { id: 'asm-13', detective_code: 'DK-K201', test_type: 'likert_olcek', total_score: 54, max_score: 75, subscores: { relative_deprivation_avg: 3.6 }, answers: {}, duration_seconds: 190, created_at: now },
-    { id: 'asm-14', detective_code: 'DK-K201', test_type: 'likert_son', total_score: 52, max_score: 75, subscores: { relative_deprivation_avg: 3.47 }, answers: {}, duration_seconds: 185, created_at: now },
+    {
+      id: 'asm-1',
+      detective_code: 'DK-D101',
+      test_type: 'on_test',
+      total_score: 50,
+      max_score: 100,
+      subscores: { modul1: 50, modul2: 50, modul3: 50, modul4: 50, modul5: 50, avg_reaction_time_ms: 4850 },
+      duration_seconds: 410,
+      created_at: now,
+    },
+    {
+      id: 'asm-2',
+      detective_code: 'DK-D101',
+      test_type: 'son_test',
+      total_score: 90,
+      max_score: 100,
+      subscores: { modul1: 100, modul2: 100, modul3: 100, modul4: 50, modul5: 100, avg_reaction_time_ms: 3420 },
+      duration_seconds: 320,
+      created_at: now,
+    },
+    {
+      id: 'asm-3',
+      detective_code: 'DK-D102',
+      test_type: 'on_test',
+      total_score: 50,
+      max_score: 100,
+      subscores: { modul1: 50, modul2: 50, modul3: 50, modul4: 50, modul5: 50, avg_reaction_time_ms: 5120 },
+      duration_seconds: 395,
+      created_at: now,
+    },
+    {
+      id: 'asm-4',
+      detective_code: 'DK-D102',
+      test_type: 'son_test',
+      total_score: 100,
+      max_score: 100,
+      subscores: { modul1: 100, modul2: 100, modul3: 100, modul4: 100, modul5: 100, avg_reaction_time_ms: 3180 },
+      duration_seconds: 295,
+      created_at: now,
+    },
+    {
+      id: 'asm-5',
+      detective_code: 'DK-D103',
+      test_type: 'on_test',
+      total_score: 40,
+      max_score: 100,
+      subscores: { modul1: 50, modul2: 50, modul3: 0, modul4: 50, modul5: 50, avg_reaction_time_ms: 5600 },
+      duration_seconds: 430,
+      created_at: now,
+    },
+    {
+      id: 'asm-6',
+      detective_code: 'DK-K201',
+      test_type: 'on_test',
+      total_score: 50,
+      max_score: 100,
+      subscores: { modul1: 50, modul2: 50, modul3: 50, modul4: 50, modul5: 50, avg_reaction_time_ms: 5200 },
+      duration_seconds: 425,
+      created_at: now,
+    },
+    {
+      id: 'asm-7',
+      detective_code: 'DK-K201',
+      test_type: 'son_test',
+      total_score: 50,
+      max_score: 100,
+      subscores: { modul1: 50, modul2: 50, modul3: 50, modul4: 50, modul5: 50, avg_reaction_time_ms: 5050 },
+      duration_seconds: 410,
+      created_at: now,
+    },
+    {
+      id: 'asm-8',
+      detective_code: 'DK-K202',
+      test_type: 'on_test',
+      total_score: 40,
+      max_score: 100,
+      subscores: { modul1: 50, modul2: 0, modul3: 50, modul4: 50, modul5: 50, avg_reaction_time_ms: 5340 },
+      duration_seconds: 440,
+      created_at: now,
+    },
+    {
+      id: 'asm-9',
+      detective_code: 'DK-K202',
+      test_type: 'son_test',
+      total_score: 50,
+      max_score: 100,
+      subscores: { modul1: 50, modul2: 50, modul3: 50, modul4: 50, modul5: 50, avg_reaction_time_ms: 5180 },
+      duration_seconds: 415,
+      created_at: now,
+    },
+    {
+      id: 'asm-10',
+      detective_code: 'DK-JURI',
+      test_type: 'on_test',
+      total_score: 50,
+      max_score: 100,
+      subscores: { modul1: 50, modul2: 50, modul3: 50, modul4: 50, modul5: 50, avg_reaction_time_ms: 4720 },
+      duration_seconds: 380,
+      created_at: now,
+    },
+    // 8 Maddelik Likert (M1-M6 düz, M7-M8 ters puan: 6 - raw; aralık 8-40)
+    {
+      id: 'asm-11',
+      detective_code: 'DK-D101',
+      test_type: 'likert_olcek',
+      total_score: 30,
+      max_score: 40,
+      subscores: { relative_deprivation_avg: 3.75 },
+      answers: { M1: 4, M2: 4, M3: 3, M4: 4, M5: 4, M6: 3, M7: 2, M8: 2 },
+      duration_seconds: 120,
+      created_at: now,
+    },
+    {
+      id: 'asm-12',
+      detective_code: 'DK-D101',
+      test_type: 'likert_son',
+      total_score: 15,
+      max_score: 40,
+      subscores: { relative_deprivation_avg: 1.88 },
+      answers: { M1: 2, M2: 2, M3: 2, M4: 2, M5: 2, M6: 2, M7: 5, M8: 4 },
+      duration_seconds: 110,
+      created_at: now,
+    },
+    {
+      id: 'asm-13',
+      detective_code: 'DK-D102',
+      test_type: 'likert_olcek',
+      total_score: 28,
+      max_score: 40,
+      subscores: { relative_deprivation_avg: 3.5 },
+      answers: { M1: 4, M2: 4, M3: 3, M4: 3, M5: 4, M6: 3, M7: 2, M8: 3 },
+      duration_seconds: 115,
+      created_at: now,
+    },
+    {
+      id: 'asm-14',
+      detective_code: 'DK-D102',
+      test_type: 'likert_son',
+      total_score: 12,
+      max_score: 40,
+      subscores: { relative_deprivation_avg: 1.5 },
+      answers: { M1: 1, M2: 2, M3: 1, M4: 2, M5: 2, M6: 1, M7: 5, M8: 4 },
+      duration_seconds: 95,
+      created_at: now,
+    },
+    {
+      id: 'asm-15',
+      detective_code: 'DK-K201',
+      test_type: 'likert_olcek',
+      total_score: 29,
+      max_score: 40,
+      subscores: { relative_deprivation_avg: 3.63 },
+      answers: { M1: 4, M2: 4, M3: 4, M4: 3, M5: 4, M6: 3, M7: 2, M8: 3 },
+      duration_seconds: 130,
+      created_at: now,
+    },
+    {
+      id: 'asm-16',
+      detective_code: 'DK-K201',
+      test_type: 'likert_son',
+      total_score: 28,
+      max_score: 40,
+      subscores: { relative_deprivation_avg: 3.5 },
+      answers: { M1: 4, M2: 3, M3: 4, M4: 3, M5: 4, M6: 3, M7: 2, M8: 3 },
+      duration_seconds: 125,
+      created_at: now,
+    },
   ];
 }
 
@@ -645,9 +798,17 @@ export async function getAssessmentResults(detectiveCode = null) {
 
 export async function saveModuleInteraction(interaction) {
   ensureSeeded();
+  const inferredModuleNo =
+    interaction.module_no ??
+    (interaction.module_id?.startsWith('modul-')
+      ? Number(interaction.module_id.replace('modul-', '')) || null
+      : null);
+
   const entry = {
     id: `int-${Date.now()}`,
     created_at: new Date().toISOString(),
+    module_no: inferredModuleNo,
+    item_id: interaction.item_id || interaction.payload?.caseId || interaction.interaction_type || 'item',
     ...interaction,
   };
   const list = readLocal(STORAGE_KEYS.INTERACTIONS, []);
@@ -655,13 +816,20 @@ export async function saveModuleInteraction(interaction) {
 
   if (isSupabaseConfigured && navigator.onLine) {
     try {
-      await supabase.from('module_interactions').insert({
+      const dbRow = {
         detective_code: entry.detective_code,
         module_id: entry.module_id,
         interaction_type: entry.interaction_type,
         score: entry.score || 0,
         payload: entry.payload || {},
-      });
+      };
+      if (entry.module_no >= 1 && entry.module_no <= 5) {
+        dbRow.module_no = entry.module_no;
+      }
+      if (entry.item_id) {
+        dbRow.item_id = entry.item_id;
+      }
+      await supabase.from('module_interactions').insert(dbRow);
     } catch {
       // Yerel yedek
     }
@@ -707,13 +875,13 @@ export async function saveDrivingEthicsLog(logData) {
   await saveModuleInteraction({
     detective_code: entry.detective_code,
     module_id: 'modul-5',
+    module_no: 5,
+    item_id: 'modul5_final_exam',
     interaction_type: 'driving_ethics_exam',
     score: Math.round(entry.total_percent || 0),
     payload: {
       feed_true_positive: entry.feed_true_positive,
       feed_false_positive: entry.feed_false_positive,
-      feed_total_manipulative: entry.feed_total_manipulative,
-      feed_total_real: entry.feed_total_real,
       feed_reaction_time_ms: entry.feed_reaction_time_ms,
       ethics_decision_score: entry.ethics_decision_score,
       value_filter_usage: entry.value_filter_usage,

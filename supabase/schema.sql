@@ -22,11 +22,11 @@ CREATE TABLE IF NOT EXISTS public.students (
   updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
 
--- 2. Ön Test, Son Test ve Bilişsel Bağışıklık Ölçek Sonuçları
+-- 2. Ön Test, Son Test ve Göreceli Yoksunluk Likert Ölçeği Sonuçları
 CREATE TABLE IF NOT EXISTS public.assessment_results (
   id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
   detective_code TEXT NOT NULL REFERENCES public.students(detective_code) ON DELETE CASCADE,
-  test_type TEXT NOT NULL CHECK (test_type IN ('on_test', 'son_test', 'likert_olcek')),
+  test_type TEXT NOT NULL CHECK (test_type IN ('on_test', 'son_test', 'likert_olcek', 'likert_son')),
   total_score NUMERIC(6, 2) NOT NULL DEFAULT 0,
   max_score NUMERIC(6, 2) NOT NULL DEFAULT 100,
   subscores JSONB NOT NULL DEFAULT '{}'::jsonb,
@@ -35,29 +35,21 @@ CREATE TABLE IF NOT EXISTS public.assessment_results (
   created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
 
--- 3. Modül İçi Etkileşim Kayıtları (Otopsi Tıklamaları, 3S Frenleri vb.)
+-- 3. Modül İçi Etkileşim Kayıtları (Modül 1-4 Otopsi Eylemleri ve Modül 5 Dijital Direksiyon Final Sınavı)
 CREATE TABLE IF NOT EXISTS public.module_interactions (
   id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
   detective_code TEXT NOT NULL REFERENCES public.students(detective_code) ON DELETE CASCADE,
   module_id TEXT NOT NULL,
+  module_no INTEGER CHECK (module_no BETWEEN 1 AND 5),
+  item_id TEXT,
   interaction_type TEXT NOT NULL,
   score INTEGER NOT NULL DEFAULT 0,
   payload JSONB NOT NULL DEFAULT '{}'::jsonb,
   created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
 
--- 4. Modül 5: Öğrenci Bilişsel Kalkan Doğrulama Kartları (Vibe Card Vitrin)
-CREATE TABLE IF NOT EXISTS public.vibe_cards (
-  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
-  detective_code TEXT NOT NULL REFERENCES public.students(detective_code) ON DELETE CASCADE,
-  title TEXT NOT NULL,
-  target_trap TEXT NOT NULL,
-  verification_steps JSONB NOT NULL DEFAULT '[]'::jsonb,
-  prompt_used TEXT NOT NULL,
-  values_tag TEXT NOT NULL DEFAULT 'Dürüstlük',
-  approved_for_showcase BOOLEAN NOT NULL DEFAULT TRUE,
-  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
-);
+-- V2 Mimarisinde eski öğrenci kart oluşturma / onay akışı kaldırılmıştır;
+-- Modül 5 etkileşimleri module_interactions (module_no = 5) ve driving_ethics_logs içinde tutulur.
 
 -- 5. Geliştirici Öğrenci İstem Günlüğü (Prompt Logbook)
 CREATE TABLE IF NOT EXISTS public.prompt_logbook (
@@ -103,14 +95,12 @@ CREATE TABLE IF NOT EXISTS public.driving_ethics_logs (
 CREATE INDEX IF NOT EXISTS idx_students_detective_code ON public.students(detective_code);
 CREATE INDEX IF NOT EXISTS idx_assessment_detective_test ON public.assessment_results(detective_code, test_type);
 CREATE INDEX IF NOT EXISTS idx_interactions_detective_module ON public.module_interactions(detective_code, module_id);
-CREATE INDEX IF NOT EXISTS idx_vibe_cards_detective ON public.vibe_cards(detective_code);
 CREATE INDEX IF NOT EXISTS idx_driving_ethics_detective ON public.driving_ethics_logs(detective_code);
 
 -- Satır Düzeyinde Güvenlik (RLS)
 ALTER TABLE public.students ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.assessment_results ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.module_interactions ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public.vibe_cards ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.prompt_logbook ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.ai_chat_logs ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.driving_ethics_logs ENABLE ROW LEVEL SECURITY;
@@ -125,9 +115,6 @@ CREATE POLICY "Ölçüm sonuçları ekleme" ON public.assessment_results FOR INS
 
 CREATE POLICY "Modül etkileşimleri okuma" ON public.module_interactions FOR SELECT USING (true);
 CREATE POLICY "Modül etkileşimleri ekleme" ON public.module_interactions FOR INSERT WITH CHECK (true);
-
-CREATE POLICY "Doğrulama kartları okuma" ON public.vibe_cards FOR SELECT USING (true);
-CREATE POLICY "Doğrulama kartları ekleme" ON public.vibe_cards FOR INSERT WITH CHECK (true);
 
 CREATE POLICY "İstem günlüğü herkese açık okuma" ON public.prompt_logbook FOR SELECT USING (true);
 

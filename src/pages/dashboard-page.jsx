@@ -54,24 +54,29 @@ function DashboardContent() {
 
   const chartData = [
     {
-      axis: 'Görsel Şüphe',
-      Baslangic: baselineProfile.gorselSuphe ?? 25,
-      Guncel: currentProfile.gorselSuphe ?? 25,
+      axis: 'Tarih/Coğrafya',
+      Baslangic: baselineProfile.modul1 ?? baselineProfile.gorselSuphe ?? 25,
+      Guncel: currentProfile.modul1 ?? currentProfile.gorselSuphe ?? 25,
     },
     {
-      axis: 'Bağlam Kontrolü',
-      Baslangic: baselineProfile.baglamKontrolu ?? 25,
-      Guncel: currentProfile.baglamKontrolu ?? 25,
+      axis: 'Piksel Önyargısı',
+      Baslangic: baselineProfile.modul2 ?? baselineProfile.baglamKontrolu ?? 25,
+      Guncel: currentProfile.modul2 ?? currentProfile.baglamKontrolu ?? 25,
     },
     {
-      axis: '3 Saniye Freni',
-      Baslangic: baselineProfile.ucSaniyeFreni ?? 25,
-      Guncel: currentProfile.ucSaniyeFreni ?? 25,
+      axis: '3S Kancası',
+      Baslangic: baselineProfile.modul3 ?? baselineProfile.ucSaniyeFreni ?? 25,
+      Guncel: currentProfile.modul3 ?? currentProfile.ucSaniyeFreni ?? 25,
     },
     {
-      axis: 'Kanıt Üretimi',
-      Baslangic: baselineProfile.kanitUretimi ?? 25,
-      Guncel: currentProfile.kanitUretimi ?? 25,
+      axis: 'Kusursuzluk',
+      Baslangic: baselineProfile.modul4 ?? baselineProfile.kanitUretimi ?? 25,
+      Guncel: currentProfile.modul4 ?? currentProfile.kanitUretimi ?? 25,
+    },
+    {
+      axis: 'Direksiyon & Etik',
+      Baslangic: baselineProfile.modul5 ?? baselineProfile.kanitUretimi ?? 25,
+      Guncel: currentProfile.modul5 ?? currentProfile.kanitUretimi ?? 25,
     },
   ];
 

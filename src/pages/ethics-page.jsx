@@ -3,44 +3,44 @@ import { CheckCircle2, ChevronDown, Lock, ShieldCheck, XCircle } from 'lucide-re
 
 const FAQ_ITEMS = [
   {
-    q: '1. Bu portala girerken neden adımı, soyadımı veya e-postamı yazmıyorum?',
-    a: 'Çünkü 10–14 yaş arası öğrencilerin gizliliğini %100 korumak en önemli kuralımızdır. Gerçek kimlik bilgisi yerine sistem sana sadece DK-D106 gibi anonim bir Dedektif Kodu verir.',
+    q: '1. Neden Dijital Ehliyet 101?',
+    a: 'Trafiğe çıkmadan önce sürücü adaylarının trafik işaretlerini ve fren kurallarını öğrenmesi gibi, gençlerin de karmaşık dijital ekosisteme adım atmadan önce sentetik görselleri tanıma, bilişsel fren yapma ve değer süzgecinden geçirme becerisi kazanması gerekir.',
   },
   {
-    q: '2. "Algoritmik Göz Kamaşması" tam olarak ne demektir?',
-    a: 'Bilgisayar yazılımlarının aşırı parlak, kusursuz ve büyüleyici görüntüler göstererek beynimizin "Acaba bu gerçek mi?" diye soru sormasını geçici olarak yavaşlatmasına denir.',
+    q: '2. 15 yaş yasağı varken neden bu eğitim? (Çifte Kalkan)',
+    a: 'Türkiye’de 15 yaş altı çocukların sosyal medya hesabı açması yasaklanmış ve girişler e-Devlet kimlik doğrulamasına bağlanmıştır (1. Dışsal Kalkan). Ancak çocuklar dolaylı ekran maruziyeti yaşamakta ve 15. yaşta "15 Yaş Uçurumu" ile karşılaşmaktadır. Dijital Ehliyet 101, öğrencinin zihnini ve değer sistemini içeriden güçlendiren önleyici bir 2. Kalkan (Çifte Kalkan Modeli) sunar.',
   },
   {
-    q: '3. "Bilişsel Darbe" ve "Bilişsel Sıkışma" ne anlama gelir?',
-    a: 'Kısa dikey video akışlarındaki ani ses, hızlı geçiş ve şok başlıkların beynimizin düşünme masasına bir anda yük bindirmesine Bilişsel Darbe; bu yük yüzünden doğruyu kontrol edemememize Bilişsel Sıkışma denir.',
+    q: '3. Gerçek adım kaydediliyor mu?',
+    a: 'Hayır. Hiçbir ekranda ad, soyad, e-posta, telefon numarası, T.C. kimlik numarası, okul adı veya fotoğraf istenmez. Sistem yalnızca anonim bir Dedektif Kodu (ör. DK-D106) ve öğrencinin belirlediği 4 haneli PIN ile çalışır.',
   },
   {
-    q: '4. "Çifte Kalkan Modeli" ve 15 yaş altı sosyal medya düzenlemesi nasıl birlikte çalışır?',
-    a: 'Türkiye’de yürürlüğe giren 15 yaş altı sosyal medya hesabı açma yasağı ve e-Devlet kimlik doğrulaması çocuğumuzu dışarıdan koruyan 1. Kalkandır. Dijital Ehliyet 101 ise çocuğun 15 yaşına gelmeden önce sentetik medyayı tanımasını ve 3 Değer Filtresiyle karar vermesini sağlayan 2. İçsel Bilişsel Kalkandır.',
+    q: '4. Katılım zorunlu mu?',
+    a: 'Hayır. Araştırma ve eğitim uygulaması tamamen gönüllülük esasına dayanır; ayrıca 18 yaş altı tüm katılımcılar için imzalı Veli Onam Formu ve Öğrenci Gönüllü Katılım Formu alınır. İsteyen öğrenci hiçbir gerekçe göstermeden çalışmadan ayrılabilir.',
   },
   {
-    q: '5. Kontrol grubundaki öğrenciler neden ilk başta Modül 1–5’i göremiyor?',
-    a: 'Bilimsel araştırmada eğitim alan grup ile almayan grubun gelişimini adil biçimde karşılaştırabilmek için kontrol grubu önce Ön Testi tamamlar. Son test biter bitmez bekleme listesi adaletiyle tüm modüller kontrol grubuna da açılır.',
+    q: '5. Kontrol grubu oyunlardan yararlanacak mı? (Telafi Eğitimi)',
+    a: 'Evet. Bilimsel deney-kontrol karşılaştırması için 20 kontrol grubu öğrencisi başlangıçta Ön Testi ve süreç sonunda Son Testi tamamlar. Son Test hemen ardından bekleme listesi etik adaletiyle tüm etkileşimli modüller (telafi eğitimi) kontrol grubuna da açılır.',
   },
   {
-    q: '6. Dedektif Kodumu veya 4 haneli PIN’imi kaybedersem ne olur?',
-    a: 'Kayıt olurken indirdiğin PNG/PDF Dedektif Kimlik Kartından kodunu tekrar görebilirsin. Anonimlik nedeniyle şifre sıfırlama e-postası gönderilmez; gerekirse öğretmeninden yeni kod alabilirsin.',
+    q: '6. Yapay Zekâ Bilişsel Rehberi cevapları söyler mi?',
+    a: 'Hayır. Rehberimiz Sokratik yöntemle programlanmıştır; Modül 0–5 ve Son Test sorularının doğru şıkkını asla doğrudan söylemez. Bunun yerine ışık/gölge yönü, 3S Protokolü ve 3 Değer Filtresi hakkında yönlendirici sorular sorar.',
   },
   {
-    q: '7. 25 dakika hareketsizlikte otomatik çıkış neden var?',
-    a: 'Okul bilişim sınıflarında aynı bilgisayarı senden sonra başka bir arkadaşın kullanabilir. 25 dakika işlem yapmadığında sistem verilerini korumak için oturumunu otomatik kapatır.',
+    q: '7. Ortak okul bilgisayarında güvenlik nasıl sağlanır?',
+    a: 'Ortak bilişim sınıfı bilgisayarlarında önceki öğrencinin oturumunun açık kalmaması için sistem 25 dakika hareketsizlik sonrasında otomatik çıkış yapar. Tüm veriler yalnızca ilgili Dedektif Kodu altında saklanır.',
   },
   {
-    q: '8. Okul internetinde (MEB Fatih ağı) dış içerikler yavaş açılırsa ders aksar mı?',
-    a: 'Hayır. Etkileşimli Web 2.0 içerik yuvaları 6 saniye içinde açılmazsa otomatik olarak portalın içindeki çevrimdışı yerel bilgi kartlarına geçer.',
+    q: '8. Okul interneti (MEB Fatih ağı) filtresinde dış araçlar açılmazsa ders aksar mı?',
+    a: 'Hayır. Tüm etkileşimli Web 2.0 tasarım araçları ve vaka görselleri sıfır dış bağımlılık ilkesiyle yerel SVG/Canvas sahnelerine ve 6 saniyelik otomatik çevrimdışı bilgi kartlarına sahiptir.',
   },
   {
-    q: '9. Araştırmadan istediğim zaman ayrılabilir miyim?',
-    a: 'Evet. Katılım tamamen gönüllülük esasına dayanır. Hiçbir gerekçe göstermeden ve hiçbir ders notu kaybı yaşamadan istediğin an çalışmadan çekilebilirsin.',
+    q: '9. Portalı kim geliştirdi?',
+    a: 'Portal, proje ekibindeki 3 ortaokul öğrencisi tarafından danışman rehberliğinde Vibe Kodlama, etkileşimli Web 2.0 tasarım araçları ve Şeffaf İstem Günlüğü yöntemiyle geliştirilmiştir. Vibe Kodlama, araştırmadaki 40 öğrencinin yaptığı bir etkinlik değil; portalın geliştirme metodolojisidir.',
   },
   {
-    q: '10. Bilimsel veriler nasıl ve kimlerle paylaşılır?',
-    a: 'Yalnızca anonim Dedektif Kodu bazlı test puanları ve modül etkileşim sayıları istatistiksel analiz için kullanılır. Hiçbir kişi, okul veya kimlik bilgisi raporlanmaz.',
+    q: '10. Başka öğretmen ve veliler bu portalı kullanabilir mi?',
+    a: 'Evet. Eğitim Merkezi dersleri, 14 kavramlı 11 yaş sözlüğü, yazdırılabilir A5 cep kartları ve Veli/Öğretmen Rehberi tüm eğitim paydaşlarının ücretsiz incelemesine ve kullanımına açıktır.',
   },
 ];
 
@@ -49,18 +49,42 @@ export default function EthicsPage() {
 
   return (
     <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-10 space-y-10">
-      <section className="rounded-3xl bg-lab-navy text-white p-6 sm:p-10">
-        <div className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-teal-300">
-          <Lock className="w-4 h-4" />
-          KVKK, Çocuk Gizliliği ve TÜBİTAK Etik İlkeleri
+      <section className="rounded-3xl bg-lab-navy text-white p-6 sm:p-10 space-y-5">
+        <div>
+          <div className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-teal-300">
+            <Lock className="w-4 h-4" />
+            KVKK, Çocuk Gizliliği ve TÜBİTAK 2204-B Etik İlkeleri
+          </div>
+          <h1 className="mt-2 font-display font-extrabold text-2xl sm:text-4xl">
+            Etik İlkeler, Gizlilik ve Sıkça Sorulan Sorular
+          </h1>
+          <p className="mt-2 text-sm sm:text-base text-slate-300 max-w-4xl leading-relaxed">
+            Türkiye’de 15 yaş altı çocukların sosyal medya hesabı açması yasaklanmış ve girişler e-Devlet kimlik
+            doğrulamasına bağlanmıştır. Bu yasal düzenleme dışsal bir koruma kalkanı (1. Kalkan) sunarken; Dijital
+            Ehliyet 101 portalı, ilgili kanunun çıkmasına yol açan dijital tehlikelere karşı öğrencinin zihnini ve değer
+            sistemini içeriden güçlendiren önleyici bir eğitim kalkanı (2. Kalkan / Çifte Kalkan Modeli) olarak
+            geliştirilmiştir.
+          </p>
         </div>
-        <h1 className="mt-2 font-display font-extrabold text-2xl sm:text-4xl">
-          Etik İlkeler, Gizlilik ve Sıkça Sorulan Sorular
-        </h1>
-        <p className="mt-2 text-sm sm:text-base text-slate-300 max-w-3xl leading-relaxed">
-          Dijital Ehliyet 101, Türkiye’deki 15 yaş altı sosyal medya düzenlemesini tamamlayan Çifte Kalkan Modeli
-          çerçevesinde "tasarımda mahremiyet" (privacy by design) ilkesiyle geliştirilmiştir; kişisel veri toplamaz.
-        </p>
+
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 pt-1">
+          <div className="rounded-2xl bg-white/10 border border-white/15 p-4 text-xs">
+            <strong className="text-teal-300 block mb-1">Araştırma Örneklemi</strong>
+            <span className="text-slate-200">40 Öğrenci (20 Deney + 20 Kontrol; 8 nitel görüşme)</span>
+          </div>
+          <div className="rounded-2xl bg-white/10 border border-white/15 p-4 text-xs">
+            <strong className="text-amber-300 block mb-1">Resmî Kurum İzni</strong>
+            <span className="text-slate-200">MEB Araştırma Uygulama İzni ile sınıf içi uygulama</span>
+          </div>
+          <div className="rounded-2xl bg-white/10 border border-white/15 p-4 text-xs">
+            <strong className="text-sky-300 block mb-1">Gönüllü Onam Belgeleri</strong>
+            <span className="text-slate-200">18 Yaş Altı İmzalı Veli Onam + Öğrenci Gönüllü Katılım Formu</span>
+          </div>
+          <div className="rounded-2xl bg-white/10 border border-white/15 p-4 text-xs">
+            <strong className="text-emerald-300 block mb-1">KVKK & Anonimlik Beyanı</strong>
+            <span className="text-slate-200">Tasarımda mahremiyet: Yalnızca Dedektif Kodu + 4 haneli PIN</span>
+          </div>
+        </div>
       </section>
 
       {/* Toplanan vs Toplanmayan Veriler */}
@@ -73,8 +97,8 @@ export default function EthicsPage() {
           <ul className="space-y-2 text-sm text-slate-700">
             <li>• Sistem tarafından üretilen anonim Dedektif Kodu (ör. DK-D104)</li>
             <li>• Sınıf düzeyi (6, 7 veya 8) ve grup bilgisi (Deney / Kontrol)</li>
-            <li>• Ön test, son test ve modül etkileşim puanları (XP, rozetler)</li>
-            <li>• Gönüllü katılım ve veli bilgilendirme onay bayrağı</li>
+            <li>• 10+10 Ön/Son test, 8 maddelik Likert ve Modül 1–5 etkileşim puanları</li>
+            <li>• İmzalı veli onamı ve öğrenci gönüllü katılım onay bayrağı</li>
           </ul>
         </div>
 

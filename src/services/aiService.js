@@ -79,17 +79,23 @@ function buildSmartDemoReply(message, mode) {
     return 'Sokratik 3S Koçun burada! Şüpheli içeriği doğrudan doğru ya da yanlış ilan etmek yerine test edelim: Bu içerikte sana acele ettiren bir duygu var mı ve bu iddiayı doğrulayan iki bağımsız kaynak bulabilir misin?';
   }
 
-  // Mod 3: deger_kocu (3 Değer Filtresi ve Etik Karar Koçu)
-  if (text.includes('şaka') || text.includes('izinsiz') || text.includes('fotoğraf') || text.includes('mahrem')) {
-    return 'Burada önce 2. filtre olan Saygı ve Mahremiyet Filtresini çalıştıralım: Arkadaşının izni olmadan görüntüsünü paylaşmak ya da üzerinde yapay şaka yapmak onu okulda nasıl hissettirir? Sence bunu engellemek için nasıl bir nazik cümle kurabilirsin?';
+  // Mod 3: etik_koc (3 Değer Filtresi ve Dijital Direksiyon Koçu)
+  if (mode === 'etik_koc') {
+    if (text.includes('şaka') || text.includes('izinsiz') || text.includes('fotoğraf') || text.includes('mahrem')) {
+      return 'Burada önce 2. filtre olan Saygı & Mahremiyet Filtresini çalıştıralım: Arkadaşının izni olmadan görüntüsünü paylaşmak ya da üzerinde yapay şaka yapmak onu okulda nasıl hissettirir? Sence bunu engellemek için nasıl bir nazik cümle kurabilirsin?';
+    }
+    if (text.includes('kıyas') || text.includes('oda') || text.includes('alay') || text.includes('masa') || text.includes('lüks')) {
+      return 'Kıyaslama ve alay durumlarında Mütevazılık, Saygı ve Sorumluluk filtreleri devreye girer: Parlak kareler yalnızca seçilmiş kısa kadrajlardır. Arkadaşının gerçek emeğini desteklemek ve kendini korumak için sence hangi yapıcı adımı atabilirsin?';
+    }
+    if (text.includes('söylenti') || text.includes('tatil') || text.includes('grup') || text.includes('zincir')) {
+      return 'Sınıf grubuna gelen söylentilerde hem Doğruluk hem Sorumluluk Filtresini sormalıyız: 1) Resmî kurum duyurusu var mı? 2) Doğrulamadan iletirsem kaç arkadaşım mağdur olabilir? Önce hangi resmî kaynağı kontrol etmek gerekir?';
+    }
+    if (text.includes('direksiyon') || text.includes('paranoya') || text.includes('yanlış alarm') || text.includes('güvenilir')) {
+      return 'Dijital Direksiyon Koçun burada! Her şeye "kesin yalan" demek (Dijital Paranoya) doğru bir sürüş değildir: Doğal ışık, sade nesnel dil ve resmî kurum kaynağı birlikte varsa akışa güvenle devam edebilirsin. İncelediğin paylaşımda bu üç işaretten hangisi var?';
+    }
+    return '3 Değer Filtresi ve Dijital Direksiyon Koçun burada! Karşılaştığın durumu birlikte şu üç süzgeçten geçirelim: 1) Doğruluk (kanıtı var mı?), 2) Saygı & Mahremiyet (kimseyi incitir mi?), 3) Sorumluluk (sınıfımda/toplumda sonucu ne olur?). Sen bu üç sorudan hangisine "dikkat" yanıtını veriyorsun?';
   }
-  if (text.includes('kıyas') || text.includes('oda') || text.includes('alay') || text.includes('masa') || text.includes('lüks')) {
-    return 'Kıyaslama ve alay durumlarında Mütevazılık, Saygı ve Sorumluluk filtreleri devreye girer: Parlak vitrinler yalnızca seçilmiş kısa kadrajlardır. Arkadaşının gerçek emeğini desteklemek ve kendini korumak için sence hangi yapıcı adımı atabilirsin?';
-  }
-  if (text.includes('söylenti') || text.includes('tatil') || text.includes('grup') || text.includes('zincir')) {
-    return 'Sınıf grubuna gelen söylentilerde hem Doğruluk hem Sorumluluk Filtresini sormalıyız: 1) Resmî kurum duyurusu var mı? 2) Doğrulamadan iletirsem kaç arkadaşım mağdur olabilir? Önce hangi resmî kaynağı kontrol etmek gerekir?';
-  }
-  return '3 Değer Filtresi ve Etik Karar Koçun burada! Karşılaştığın ikilemi birlikte şu üç süzgeçten geçirelim: 1) Doğruluk (kanıtı var mı?), 2) Saygı/Mahremiyet (kimseyi incitir mi?), 3) Sorumluluk (sınıfımda/toplumda sonucu ne olur?). Sen bu üç sorudan hangisine "hayır" veya "dikkat" yanıtını veriyorsun?';
+  return 'Harika bir soru! Dijital Ehliyet 101’de Çifte Kalkan (15 yaş yasal düzenlemesi + bilişsel kalkan) ve 3 Değer Filtresiyle kanıt arayabilirsin. Hangi adımı inceleyelim?';
 }
 
 export async function askSocraticGuide({ message, mode = 'kavram', detectiveCode = 'GUEST', history = [] }) {

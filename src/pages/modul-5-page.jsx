@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowRight, Award, Car, CheckCircle2, GraduationCap, Lock } from 'lucide-react';
 import AuthGuard from '../components/layout/auth-guard';
-import DigitalDrivingSimulator from '../components/modul5/DigitalDrivingSimulator';
+import DigitalDrivingExam from '../components/modul5/DigitalDrivingExam';
 import { MODULES } from '../data/contentConfig';
 import { useAuth } from '../context/AuthContext';
 
@@ -148,7 +148,7 @@ function Module5Content() {
         </div>
       )}
 
-      <DigitalDrivingSimulator detectiveCode={user.detective_code} onPass={handlePass} />
+      <DigitalDrivingExam detectiveCode={user.detective_code} onPass={handlePass} />
     </div>
   );
 }

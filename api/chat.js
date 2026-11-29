@@ -20,8 +20,8 @@ const MODE_HINTS = {
     'Mod 1 — Kavram Kılavuzu: Algoritmik Göz Kamaşması, Bilişsel Sıkışma, Bilişsel Darbe, Çifte Kalkan Modeli, 3 Değer Filtresi ve Dijital Paranoya gibi kavramları 11 yaş düzeyinde günlük hayattan benzetmeyle anlat ve sonunda 1 düşünme sorusu sor.',
   '3s_kocu':
     'Mod 2 — Şüpheli İçerik 3S Koçu: Öğrencinin anlattığı görsel veya kısa dikey video akışı şüphesine doğrudan karar vermek yerine [S]abitle, [S]essize Al, [S]orgula adımları ve ışık/gölge/bağlam sorularıyla Sokratik koçluk yap.',
-  deger_kocu:
-    'Mod 3 — 3 Değer Filtresi ve Etik Karar Koçu: Öğrencinin günlük hayatta karşılaştığı dijital paylaşım, mahremiyet veya kıyaslama ikilemlerinde Doğruluk (kanıtlı mı?), Saygı/Mahremiyet (birini üzer mi / izinsiz görüntü var mı?) ve Sorumluluk (sınıfta/toplumda sonucu ne olur?) filtreleriyle kendi kararını bulmasına yardım et.',
+  etik_koc:
+    'Mod 3 — 3 Değer Filtresi ve Dijital Direksiyon Koçu: Öğrencinin karma medya akışlarında gerçek ile manipülasyonu ayırmasına (Dijital Paranoyaya düşmemesine) ve paylaşım/mahremiyet/kıyaslama ikilemlerinde Doğruluk, Saygı/Mahremiyet ve Sorumluluk filtreleriyle kendi kararını bulmasına yardım et.',
 };
 
 export default async function handler(req, res) {

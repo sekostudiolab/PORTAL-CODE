@@ -31,7 +31,13 @@ import {
   YAxis,
 } from 'recharts';
 import AuthGuard from '../components/layout/auth-guard';
-import { ASSESSMENT_META, ASSESSMENT_SUBSCALES, LIKERT_ITEMS, POST_TEST_ITEMS } from '../data/assessmentItems';
+import {
+  ASSESSMENT_META,
+  ASSESSMENT_SUBSCALES,
+  LIKERT_ITEMS,
+  POST_TEST_ITEMS,
+  scoreLikertAnswers,
+} from '../data/assessmentItems';
 import { BADGES } from '../data/contentConfig';
 import { getAssessmentResults, saveAssessmentResult, saveModuleInteraction } from '../services/dataAdapter';
 import { useAuth } from '../context/AuthContext';
@@ -50,7 +56,7 @@ function MezuniyetContent() {
 
   const [preResult, setPreResult] = useState(null);
   const [postResult, setPostResult] = useState(null);
-  const [likertPostAvg, setLikertPostAvg] = useState(null);
+  const [likertPostSummary, setLikertPostSummary] = useState(null);
 
   const questionStartRef = useRef(performance.now());
   const testStartRef = useRef(performance.now());
@@ -64,8 +70,12 @@ function MezuniyetContent() {
       const lSon = [...results].reverse().find((r) => r.test_type === 'likert_son') || null;
       setPreResult(onTest);
       setPostResult(sonTest);
-      if (lSon?.subscores?.relative_deprivation_avg) {
-        setLikertPostAvg(lSon.subscores.relative_deprivation_avg);
+      if (lSon) {
+        setLikertPostSummary({
+          total: lSon.total_score,
+          max: lSon.max_score || 40,
+          average: lSon.subscores?.relative_deprivation_avg,
+        });
       }
     }
     loadHistory();
@@ -135,17 +145,18 @@ function MezuniyetContent() {
     try {
       const totalDurationSec = Math.max(10, Math.round((performance.now() - testStartRef.current) / 1000));
       const correctCount = postAnswers.filter((a) => a.isCorrect).length;
-      const totalScore = correctCount * 5;
+      const totalScore = correctCount * ASSESSMENT_META.pointsPerQuestion;
 
       const domainTotals = {
-        tarihCografya: 0,
-        piksel: 0,
-        videoSafsata: 0,
-        kusursuzluk: 0,
+        modul1: 0,
+        modul2: 0,
+        modul3: 0,
+        modul4: 0,
+        modul5: 0,
       };
       postAnswers.forEach((ans) => {
         if (ans.isCorrect && domainTotals[ans.domain] !== undefined) {
-          domainTotals[ans.domain] += 20;
+          domainTotals[ans.domain] += 50; // 2 soru -> her doğru %50 (20 puan / %100 ölçeği)
         }
       });
 
@@ -153,12 +164,8 @@ function MezuniyetContent() {
         postAnswers.reduce((sum, a) => sum + a.reaction_time_ms, 0) / Math.max(1, postAnswers.length)
       );
 
-      let likertSum = 0;
-      LIKERT_ITEMS.forEach((item) => {
-        const raw = Number(likertAnswers[item.id] || 3);
-        likertSum += item.reverse ? 6 - raw : raw;
-      });
-      const likertAverage = Number((likertSum / LIKERT_ITEMS.length).toFixed(2));
+      const { scoredMap: likertScored, total: likertSum, max: likertMax, average: likertAverage } =
+        scoreLikertAnswers(likertAnswers);
 
       const savedPost = await saveAssessmentResult({
         detective_code: user.detective_code,
@@ -177,8 +184,11 @@ function MezuniyetContent() {
         detective_code: user.detective_code,
         test_type: 'likert_son',
         total_score: likertSum,
-        max_score: LIKERT_ITEMS.length * 5,
-        subscores: { relative_deprivation_avg: likertAverage },
+        max_score: likertMax,
+        subscores: {
+          relative_deprivation_avg: likertAverage,
+          scored_items: likertScored,
+        },
         answers: likertAnswers,
         duration_seconds: totalDurationSec,
       });
@@ -186,20 +196,32 @@ function MezuniyetContent() {
       await saveModuleInteraction({
         detective_code: user.detective_code,
         module_id: 'son-test',
+        module_no: 5,
+        item_id: 'son_test_graduation',
         interaction_type: 'graduation_completed',
         score: totalScore,
-        payload: { avg_reaction_time_ms: avgReactionMs, likert_son_avg: likertAverage, domainTotals },
+        payload: {
+          avg_reaction_time_ms: avgReactionMs,
+          likert_son_total: likertSum,
+          likert_son_avg: likertAverage,
+          domainTotals,
+        },
       });
 
       await completeModule('son-test', 0, null, {
-        gorselSuphe: Math.max(40, domainTotals.tarihCografya),
-        baglamKontrolu: Math.max(40, domainTotals.piksel),
-        ucSaniyeFreni: Math.max(40, domainTotals.videoSafsata),
-        kanitUretimi: Math.max(40, domainTotals.kusursuzluk),
+        modul1: Math.max(40, domainTotals.modul1),
+        modul2: Math.max(40, domainTotals.modul2),
+        modul3: Math.max(40, domainTotals.modul3),
+        modul4: Math.max(40, domainTotals.modul4),
+        modul5: Math.max(40, domainTotals.modul5),
+        gorselSuphe: Math.max(40, domainTotals.modul1),
+        baglamKontrolu: Math.max(40, domainTotals.modul2),
+        ucSaniyeFreni: Math.max(40, domainTotals.modul3),
+        kanitUretimi: Math.max(40, Math.round((domainTotals.modul4 + domainTotals.modul5) / 2)),
       });
 
       setPostResult(savedPost);
-      setLikertPostAvg(likertAverage);
+      setLikertPostSummary({ total: likertSum, max: likertMax, average: likertAverage });
       setStage('certificate');
     } finally {
       setSaving(false);
@@ -208,12 +230,12 @@ function MezuniyetContent() {
 
   // Jüri Demo veya mevcut sonuç önizlemesi için örnek/mevcut Son Test
   const effectivePre = preResult || {
-    total_score: 45,
-    subscores: { tarihCografya: 40, piksel: 40, videoSafsata: 60, kusursuzluk: 40, avg_reaction_time_ms: 4800 },
+    total_score: 50,
+    subscores: { modul1: 50, modul2: 50, modul3: 50, modul4: 50, modul5: 50, avg_reaction_time_ms: 4800 },
   };
   const effectivePost = postResult || {
     total_score: 90,
-    subscores: { tarihCografya: 100, piksel: 80, videoSafsata: 100, kusursuzluk: 80, avg_reaction_time_ms: 3250 },
+    subscores: { modul1: 100, modul2: 100, modul3: 100, modul4: 50, modul5: 100, avg_reaction_time_ms: 3250 },
   };
 
   const comparisonData = useMemo(() => {
@@ -267,7 +289,7 @@ function MezuniyetContent() {
             15 Yaş Öncesi Dijital Ehliyet Sınavı ve Sertifika
           </h1>
           <p className="mt-1 text-xs sm:text-sm text-slate-300">
-            20 soruluk eşdeğer Son Test ve 15 maddelik algı ölçeğini tamamlayarak gelişim grafiğini ve resmî Dijital Ehliyetini al.
+            10 soruluk eşdeğer Son Test ve 8 maddelik algı ölçeğini tamamlayarak gelişim grafiğini ve resmî Dijital Ehliyetini al.
           </p>
         </div>
         <div className="rounded-2xl bg-white/10 border border-white/15 px-4 py-2.5 text-xs">
@@ -281,17 +303,17 @@ function MezuniyetContent() {
         <div className="rounded-3xl bg-white border border-slate-200 p-6 sm:p-8 lab-card-shadow space-y-6">
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
             <div className="rounded-2xl bg-blue-50 border border-blue-200 p-4">
-              <span className="font-mono text-xs font-bold text-shield-blue">20 Eşdeğer Soru</span>
+              <span className="font-mono text-xs font-bold text-shield-blue">10 Eşdeğer Soru (100 Puan)</span>
               <h2 className="mt-1 font-display font-bold text-base text-slate-900">Son Test Bataryası</h2>
               <p className="mt-1 text-xs text-slate-600">
-                Ön Testten farklı senaryolarla aynı 4 beceri alanını (5×4 = 20 soru) ölçer.
+                Ön Testten farklı senaryolarla 5 bilişsel ve değer alanını (2×5 = 10 soru) ölçer.
               </p>
             </div>
             <div className="rounded-2xl bg-teal-50 border border-teal-200 p-4">
               <span className="font-mono text-xs font-bold text-immune-teal">Öncesi / Sonrası</span>
               <h2 className="mt-1 font-display font-bold text-base text-slate-900">Kişisel Gelişim Grafiği</h2>
               <p className="mt-1 text-xs text-slate-600">
-                İlk günkü Ön Test puanın ile Son Test puanın yan yana karşılaştırılır.
+                İlk günkü Ön Test puanın ile Son Test puanın 5 boyutta yan yana karşılaştırılır.
               </p>
             </div>
             <div className="rounded-2xl bg-amber-50 border border-amber-200 p-4">
@@ -320,13 +342,13 @@ function MezuniyetContent() {
               className="ml-auto inline-flex items-center gap-2 rounded-xl bg-shield-blue text-white px-6 py-3 text-sm font-bold hover:bg-blue-800 transition"
             >
               <Play className="w-4 h-4" />
-              20 Soruluk Son Testi Başlat
+              10 Soruluk Son Testi Başlat
             </button>
           </div>
         </div>
       )}
 
-      {/* BÖLÜM 1: 20 SORULUK SON TEST */}
+      {/* BÖLÜM 1: 10 SORULUK SON TEST */}
       {stage === 'posttest' && currentQuestion && (
         <div className="rounded-3xl bg-white border border-slate-200 p-6 sm:p-8 lab-card-shadow space-y-6">
           <div className="flex items-center justify-between gap-3">
@@ -345,9 +367,14 @@ function MezuniyetContent() {
             />
           </div>
 
-          <div>
+          <div className="space-y-3">
             <h2 className="font-display font-bold text-xl text-slate-900">{currentQuestion.title}</h2>
-            <p className="mt-2 text-sm sm:text-base text-slate-700 leading-relaxed">{currentQuestion.vignette}</p>
+            {currentQuestion.mediaNote && (
+              <div className="rounded-2xl bg-slate-50 border border-slate-200 px-4 py-3 text-xs sm:text-sm text-slate-700 leading-relaxed">
+                {currentQuestion.mediaNote}
+              </div>
+            )}
+            <p className="text-sm sm:text-base font-medium text-slate-900 leading-relaxed">{currentQuestion.vignette}</p>
           </div>
 
           <div className="space-y-2.5">
@@ -392,14 +419,14 @@ function MezuniyetContent() {
         </div>
       )}
 
-      {/* BÖLÜM 2: 15 MADDELİK SON TEST LİKERT ÖLÇEĞİ */}
+      {/* BÖLÜM 2: 8 MADDELİK SON TEST LİKERT ÖLÇEĞİ */}
       {stage === 'likert' && (
         <div className="rounded-3xl bg-white border border-slate-200 p-6 sm:p-8 lab-card-shadow space-y-6">
           <div className="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-slate-200">
             <div>
               <span className="text-xs font-bold uppercase tracking-wider text-immune-teal">Son Ölçüm • Bölüm 2 / 2</span>
               <h2 className="font-display font-extrabold text-xl text-slate-900">
-                Göreceli Yoksunluk Son Ölçeği (15 Madde)
+                Göreceli Yoksunluk Son Ölçeği (8 Madde)
               </h2>
             </div>
             <span className="font-mono text-sm font-bold text-shield-blue">
@@ -476,8 +503,10 @@ function MezuniyetContent() {
               <span className="mt-1 font-mono text-3xl font-extrabold block">
                 {scoreDelta >= 0 ? `+${scoreDelta}` : scoreDelta} Puan
               </span>
-              {likertPostAvg && (
-                <span className="text-xs opacity-90 block mt-1">Son Yoksunluk Ort: {likertPostAvg} / 5</span>
+              {likertPostSummary && (
+                <span className="text-xs opacity-90 block mt-1">
+                  Son Yoksunluk: {likertPostSummary.total}/{likertPostSummary.max} (Ort: {likertPostSummary.average}/5)
+                </span>
               )}
             </div>
           </div>

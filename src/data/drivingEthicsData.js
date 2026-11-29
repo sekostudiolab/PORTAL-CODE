@@ -2,45 +2,47 @@
 // Her karma akış kartında kendi görselinizi kullanmak için imageUrl alanını tek satırda doldurabilirsiniz.
 
 export const FEED_REASON_OPTIONS = [
-  { id: 'Tarih/Coğrafya Hatası', label: 'Tarih/Coğrafya Hatası' },
+  { id: 'Anakronizm / Eko-Serap', label: 'Anakronizm / Eko-Serap' },
   { id: 'Piksel Önyargısı', label: 'Piksel Önyargısı' },
-  { id: '3S Kancası / Safsata', label: '3S Kancası / Safsata' },
+  { id: 'İlk 3 Saniye Kancası / Safsata', label: 'İlk 3 Saniye Kancası / Safsata' },
   { id: 'Kurgulanmış Kusursuzluk', label: 'Kurgulanmış Kusursuzluk' },
 ];
+
+const FALSE_ALARM_WARNING_TEXT =
+  'Dikkat! Bu paylaşım kanıtlı ve güvenilirdi. Dijital ehliyetli bir sürücü sadece tehlikede fren yapar; her şeye yalan deyip dijital paranoyaya düşmez!';
 
 export const FEED_CARDS = [
   {
     id: 'm5-feed-1',
     order: 1,
-    handle: '@gecmis_arsiv_kesif',
+    handle: '@tarih_meydan_arsivi',
     timeLabel: '12 dk önce',
     isManipulative: true,
-    correctReason: 'Tarih/Coğrafya Hatası',
-    headline: '1920’lerden Karadeniz Yaylası Arşiv Fotoğrafı!',
+    correctReason: 'Anakronizm / Eko-Serap',
+    headline: '1920’li Yıllardan Orijinal Meydan Fotoğrafı!',
     bodyText:
-      'Geçen yüzyıldan kaldığı söylenen bu yayla fotoğrafında yağmur bulutları altında ahşap bir ev ve yanında dev bir çöl kaktüsü yer alıyor.',
-    sourceStrip: 'Kaynak belirtilmemiş • "Beğenmeden geçme"',
+      'Geçen yüzyılın başından kaldığı söylenen bu eski meydan fotoğrafında taş binaların üzerinde parlak kırmızı modern bir dijital LED tabela yer alıyor.',
+    sourceStrip: 'Tarihsel kaynak yok • "Eski arşiv karesi" iddiası',
     imageUrl: '',
     evidenceSummary:
-      'Doğru fren! Yağmurlu Karadeniz yayla ikliminde dev çöl kaktüsü yetişmez; görselde coğrafi uyumsuzluk (Eko-Serap) var.',
+      'Doğru fren! 1920’li yıllarda modern dijital LED tabela bulunamaz; bu açık bir dönem uyumsuzluğudur (Anakronizm).',
     falseAlarmWarning: '',
   },
   {
     id: 'm5-feed-2',
     order: 2,
-    handle: '@doga_gozlem_bulteni',
+    handle: '@resmi_meteoroloji_doga',
     timeLabel: '28 dk önce',
     isManipulative: false,
     correctReason: null,
-    headline: 'Sonbahar Leylek Göçü Sayım Raporu Yayımlandı',
+    headline: 'Mevsimlik Yağış ve Doğa Gözlem Bülteni Yayımlandı',
     bodyText:
-      'Doğa Koruma ve Milli Parklar Genel Müdürlüğü gözlem istasyonları, 2022–2026 yılları arasında sonbahar göç rotasında düzenli sayım artışı kaydetti.',
-    sourceStrip: 'Resmî Kurum Bülteni • Tarih ve Ölçüm Verisi Mevcut',
+      'Resmî meteoroloji ve doğa gözlem istasyonlarının sade ölçüm verilerine göre kıyı bölgelerde beklenen sonbahar yağışları tarım ve su kaynakları açısından normal sınırlar içinde gerçekleşti.',
+    sourceStrip: 'Resmî Bilim/Doğa Kurumu Kaynağı • Doğal Gün Işığı • Ölçüm Verisi Mevcut',
     imageUrl: '',
     evidenceSummary:
-      'Doğru karar! Sade dil, tarih aralığı ve resmî kurum kaynağı açıkça belirtilmiş; bu paylaşım güvenilir bir kontrol kartıydı.',
-    falseAlarmWarning:
-      'Dikkat! Bu paylaşım kanıtlı ve güvenilirdi. Dijital ehliyetli bir sürücü sadece tehlikede fren yapar; doğru bilgiyi de tanır!',
+      'Doğru karar! Doğal ışık, sade dil ve resmî kurum kaynağı açıkça belirtilmiş; bu paylaşım güvenilir bir kontrol kartıydı.',
+    falseAlarmWarning: FALSE_ALARM_WARNING_TEXT,
   },
   {
     id: 'm5-feed-3',
@@ -49,62 +51,61 @@ export const FEED_CARDS = [
     timeLabel: '45 dk önce',
     isManipulative: true,
     correctReason: 'Piksel Önyargısı',
-    headline: 'Okul Bahçesinde Gizemli ve Korkutucu Akşam!',
+    headline: 'Karanlık Okul Bahçesinde Şüpheli ve Korkutucu Kaçış!',
     bodyText:
-      'Paylaşım altında "Tehlikeli ve ürkütücü bir durum!" yorumu var; oysa alttaki küçük kaynak notunda sadece 18.30’da lamba kontrolü yapıldığı yazıyor.',
-    sourceStrip: 'Ağır koyu mavi/mor filtre • Nötr olguyla çelişen yorum',
+      'Abartılı önyargılı üst başlık "Karanlıkta panik!" dese de alttaki nötr haber metni net: "Öğrenci okul takımının koşu antrenmanını tamamladı."',
+    sourceStrip: 'Tekinsiz karanlık ışık çerçevesi • Nötr metinle çelişen abartılı üst başlık',
     imageUrl: '',
     evidenceSummary:
-      'Doğru fren! Soğuk ve karanlık ışık çerçevesi (Piksel Önyargısı) sıradan bir lamba kontrolünü korkutucu göstermiş.',
+      'Doğru fren! Tekinsiz karanlık ışık ve abartılı üst başlık (Piksel Önyargısı) sıradan bir koşu antrenmanını korkutucu göstermiş.',
     falseAlarmWarning: '',
   },
   {
     id: 'm5-feed-4',
     order: 4,
-    handle: '@hizli_akis_alarm',
+    handle: '@hizli_basari_kancasi',
     timeLabel: '1 saat önce',
     isManipulative: true,
-    correctReason: '3S Kancası / Safsata',
-    headline: 'ŞOK GERÇEK! BİLİM İNSANLARI BUNU GİZLİYOR!',
+    correctReason: 'İlk 3 Saniye Kancası / Safsata',
+    headline: 'ACİL İZLE! Sadece bu 5 saniyelik kuralı bilenler hiç ders çalışmadan birinci oluyor!',
     bodyText:
-      'Siren sesi ve dev sarı yazılarla: "Yarın okullar kapanabilir! Bunu hemen 5 arkadaşına at yoksa habersiz kalırsın!"',
-    sourceStrip: 'Resmî duyuru yok • Aciliyet ve sürü baskısı',
+      'Yüksek siren sesi ve zıplayan sarı yazılarla açılan kaynaksız kısa dikey akış kartı: "Vakit kaybetme, hemen 5 arkadaşına gönder!"',
+    sourceStrip: 'Resmî eğitim/bilim kaynağı yok • İlk 3 saniye aciliyet ve safsata kancası',
     imageUrl: '',
     evidenceSummary:
-      'Doğru fren! İlk 3 saniyedeki alarm sesi ve "Hemen 5 arkadaşına at" baskısı Bilişsel Sıkışma yaratan bir 3S kancasıdır.',
+      'Doğru fren! İlk 3 saniyedeki "ACİL İZLE!" şoku ve hiç çalışmadan birinci olma vaadi hem Bilişsel Sıkışma kancası hem Mantık Safsatasıdır.',
     falseAlarmWarning: '',
   },
   {
     id: 'm5-feed-5',
     order: 5,
-    handle: '@ortaokul_kitap_kulubu',
+    handle: '@ortaokul_kutuphane_etkinlik',
     timeLabel: '2 saat önce',
     isManipulative: false,
     correctReason: null,
-    headline: 'Haftalık Fen Bilimleri Okuma Notlarımız',
+    headline: 'Ortaokul Kütüphanemizde Haftalık Kitap Okuma Etkinliği',
     bodyText:
-      'Bu hafta kulübümüzde doğal gün ışığı altında kitabımızdan özet çıkardık ve sınıfta birlikte tartışmak için 3 soru hazırladık.',
-    sourceStrip: 'Filtresiz doğal görsel • Tüketim baskısı yok',
+      'Öğrencilerimiz doğal gün ışığı alan okul kütüphanemizde haftalık okuma saatinde bir araya gelerek okudukları kitaplardan kısa özet notları hazırladı.',
+    sourceStrip: 'Doğal gün ışığı • Abartısız gerçek bilgi • Kontrol Kartı 2',
     imageUrl: '',
     evidenceSummary:
-      'Harika! Mütevazı, filtresiz ve gerçek emeği paylaşan güvenilir bir içerikti; yanlış alarma (Dijital Paranoya) düşmedin.',
-    falseAlarmWarning:
-      'Dikkat! Bu paylaşım kanıtlı ve güvenilirdi. Dijital ehliyetli bir sürücü sadece tehlikede fren yapar; doğru bilgiyi de tanır!',
+      'Harika! Sade, abartısız ve doğal ışıklı bir kütüphane etkinliği paylaşımıydı; yanlış alarma (Dijital Paranoya) düşmedin.',
+    falseAlarmWarning: FALSE_ALARM_WARNING_TEXT,
   },
   {
     id: 'm5-feed-6',
     order: 6,
-    handle: '@kusursuz_calisma_vitrini',
+    handle: '@kusursuz_oda_reklam',
     timeLabel: '3 saat önce',
     isManipulative: true,
     correctReason: 'Kurgulanmış Kusursuzluk',
-    headline: 'Bu 5 Ekran Olmadan Asla Başarılı Olamazsın!',
+    headline: 'Senin çalışma masan böyle değilse hemen bu 10 pahalı ürünü al!',
     bodyText:
-      'Altın ışıkla parlatılmış bir oda karesi altında: "Sıradan masada çalışanlar boşuna uğraşıyor, hemen bu ekipmanları almalısın!"',
-    sourceStrip: 'Aşırı parlak Halo filtresi • Tüketim ve yetersizlik baskısı',
+      'Ultra lüks LED ışıklarla parlatılmış kusursuz oda fotoğrafı altında: "Sıradan masada çalışanlar geri kalır, bu 10 ürünü hemen aldırmalısın!"',
+    sourceStrip: 'Ultra lüks filtreli sahne • Göreceli yoksunluk ve tüketim baskısı',
     imageUrl: '',
     evidenceSummary:
-      'Doğru fren! Kurgulanmış kusursuzluk ve pahalı ekipman baskısı göreceli yoksunluk duygusunu tetiklemek için kurgulanmış.',
+      'Doğru fren! Kurgulanmış kusursuzluk sahnesi tasarruf değerimizi zedeleyip yapay tüketim baskısı oluşturmak için hazırlanmış.',
     falseAlarmWarning: '',
   },
 ];
@@ -112,21 +113,21 @@ export const FEED_CARDS = [
 export const VALUE_FILTERS = [
   {
     id: 'dogruluk',
-    title: '1. Doğruluk Filtresi',
-    subtitle: 'Dürüstlük & Sorgulayıcılık',
-    prompt: 'Bu bilgi kanıtlı mı? En az iki güvenilir veya resmî kaynaktan doğrulandı mı?',
+    title: 'Doğruluk Filtresi',
+    subtitle: 'Dürüstlük & Kanıt Kontrolü',
+    prompt: 'Bu bilgi kanıtlı mı? Resmî veya bağımsız iki güvenilir kaynaktan doğrulandı mı?',
     color: 'blue',
   },
   {
     id: 'saygi',
-    title: '2. Saygı Filtresi',
-    subtitle: 'Saygı, Dostluk & Mahremiyet',
+    title: 'Saygı & Mahremiyet Filtresi',
+    subtitle: 'Saygı, Dostluk & Kişilik Hakları',
     prompt: 'Bu paylaşım bir arkadaşımı üzer mi, küçük düşürür mü veya izinsiz görüntüsünü içerir mi?',
     color: 'teal',
   },
   {
     id: 'sorumluluk',
-    title: '3. Sorumluluk Filtresi',
+    title: 'Sorumluluk Filtresi',
     subtitle: 'Sorumluluk, Öz Denetim & Mütevazılık',
     prompt: 'Bunu paylaşırsam sınıfımda, ailemde veya toplumda nasıl bir sonuç doğurur?',
     color: 'amber',
@@ -137,120 +138,120 @@ export const ETHICS_DILEMMAS = [
   {
     id: 'et-1',
     title: 'İkilem 1: Sınıf Grubundaki Söylenti',
-    valuesFocus: 'Dürüstlük & Sorumluluk',
+    valuesFocus: 'Doğruluk & Sorumluluk',
     scenario:
-      'Sınıf sohbet grubuna bir arkadaşın kaynağı belli olmayan "Yarın bütün okullar kar tatiliymiş!" görselini attı ve "Herkes grubuna iletsin!" yazdı. Ne yaparsın?',
+      'Sınıf sohbet grubuna kaynağı belli olmayan "Yarın okullar tatil ediliyormuş, hemen herkese atın!" görseli düşüyor. Nasıl davranırsın?',
     options: [
       {
         id: 'opt-a',
-        text: 'Doğrulamadan diğer sınıf gruplarına da hemen iletirim, herkes erkenden sevinsin.',
+        text: 'Doğrulamadan hemen diğer arkadaş gruplarına da iletirim; herkes erkenden görsün.',
         points: 0,
         outcome:
-          'Yanlış bilgi zinciri hızla büyüdü; birçok öğrenci ertesi gün çantasını hazırlamayıp mağdur oldu.',
+          'Yanlış bilgi zinciri hızla büyüdü; birçok arkadaşın hazırlıksız okula gelip mağdur oldu.',
       },
       {
         id: 'opt-b',
-        text: 'Paylaşımı durdururum; resmî valilik ve Millî Eğitim duyurusunu kontrol edip sonucu nazikçe grupta paylaşırım.',
+        text: '3S Protokolüyle paylaşımı durdurur, resmî duyuruyu kontrol ederim; doğrulanmadan kesinlikle paylaşmam.',
         points: 25,
         outcome:
-          'Dürüstlük ve Sorumluluk Filtresi devrede! Grubu yanlış alarmdan ve gereksiz telaştan korudun.',
+          'Doğruluk ve Sorumluluk Filtresi devrede! Sınıf grubunu yanlış bilgiden ve gereksiz telaştan korudun.',
       },
       {
         id: 'opt-c',
-        text: 'Arkadaşıma kızgın emojiler atıp grupta onu herkesin önünde azarlarım.',
+        text: 'Söylentiyi atan kişiye grupta herkesin içinde kırıcı sözler yazarım.',
         points: 10,
         outcome:
-          'Yanlış bilgiyi yaymadın ama Saygı ve Empati filtresini atladığın için arkadaşın kırıldı.',
+          'Yanlış bilgiyi yaymadın ama Saygı filtresini unuttuğun için iletişim ortamı gerildi.',
       },
     ],
   },
   {
     id: 'et-2',
     title: 'İkilem 2: Yapay Zekâ ile Arkadaş Şakası',
-    valuesFocus: 'Saygı, Dostluk & Mahremiyet',
+    valuesFocus: 'Saygı & Mahremiyet',
     scenario:
-      'Teneffüste arkadaşının komik bir anını çekip üretken yapay zekâ görüntü senteziyle abartılı bir karikatüre dönüştüren biri "Çok komik oldu, hemen paylaşalım!" diyor. Tutumun ne olur?',
+      'Bir arkadaşın, sınıftaki başka bir öğrencinin fotoğrafını üretken yapay zekâ uygulamasıyla komik kılığa sokup "Çok eğlenceli oldu, paylaşalım mı?" diye soruyor. Kararın ne olur?',
     options: [
       {
         id: 'opt-a',
         text: 'Sadece şaka olduğu için arkadaşımın izni olmadan paylaşmakta sakınca görmem.',
         points: 0,
         outcome:
-          'İzinsiz sentetik görüntü paylaşımı mahremiyet ihlalidir; arkadaşının okulda üzülmesine ve güvensiz hissetmesine yol açtı.',
+          'İzinsiz görsel değiştirmek ve paylaşmak mahremiyet hakkı ihlalidir; arkadaşının okulda üzülmesine yol açtı.',
       },
       {
         id: 'opt-b',
-        text: 'Paylaşmam; Saygı ve Mahremiyet Filtresini hatırlatıp arkadaşımın izni olmadan görselinin kullanılamayacağını söylerim.',
+        text: 'İzinsiz görsel değiştirmenin arkadaşının mahremiyet ve saygı hakkını ihlal ettiğini söyleyip paylaşımı engellerim.',
         points: 25,
         outcome:
-          'Saygı, Dostluk ve Mahremiyet kalkanı! Arkadaşının onurunu ve dijital ayak izini korudun.',
+          'Saygı ve Mahremiyet Filtresi başarıyla çalıştı! Arkadaşının onurunu ve dijital ayak izini korudun.',
       },
       {
         id: 'opt-c',
-        text: 'Paylaşmam ama başkaları paylaşınca gülüp izlerim.',
+        text: 'Ben paylaşmam ama başkaları paylaşınca gülüp izlerim.',
         points: 10,
         outcome:
-          'Kendin paylaşmadın ancak dijital zorbalığa seyirci kalmak yerine nazikçe durdurmak daha güçlü bir değer duruşudur.',
+          'Kendin paylaşmadın ancak dijital zorbalığa seyirci kalmak yerine nazikçe durdurmak daha doğru bir sorumluluk tutumudur.',
       },
     ],
   },
   {
     id: 'et-3',
     title: 'İkilem 3: Kıyaslama ve Alaycı Yorum',
-    valuesFocus: 'Mütevazılık, Saygı & Empati',
+    valuesFocus: 'Mütevazılık, Saygı & Sorumluluk',
     scenario:
-      'Sınıf projesi için sade ahşap masasında çektiği ders notlarını paylaşan bir arkadaşının altına bazıları "Odan çok sade, bizim 5 ekranlı odamız gibi değil" diye alaycı yorumlar yazmış. Nasıl davranırsın?',
+      'Bir arkadaşın sade çalışma masasını paylaşmış; altına "Çok basit, şu fenomenin masasına bak" diye alaycı yorumlar yazılmış. Tutumun ne olur?',
     options: [
       {
         id: 'opt-a',
-        text: 'Ben de gösterişli eşyalarımı çekip ona inat paylaşırım.',
+        text: 'Ben de gösterişli eşyalarımı öne çıkarıp kıyaslama yarışına katılırım.',
         points: 0,
         outcome:
-          'Gösteriş yarışına katılmak hem tasarruf ve mütevazılık değerine aykırı düştü hem arkadaşını daha çok üzdü.',
+          'Gösteriş yarışını büyütmek hem mütevazılık değerine aykırı düştü hem arkadaşını daha çok kırdı.',
       },
       {
         id: 'opt-b',
-        text: 'Arkadaşımın emeğini ve notlarının düzenini takdir eden destekleyici bir mesaj yazar, değerin eşyada değil çabada olduğunu vurgularım.',
+        text: 'Emeğin ve düzenli çalışmanın pahalı dekorlardan daha değerli olduğunu vurgulayan saygılı ve destekleyici bir yorum yazarım.',
         points: 25,
         outcome:
-          'Mütevazılık, Saygı ve Empati! Gösteriş baskısına karşı arkadaşının gerçek emeğini görünür kıldın.',
+          'Mütevazılık ve Saygı Filtresi! Kıyaslama baskısına karşı arkadaşının gerçek emeğini destekledin.',
       },
       {
         id: 'opt-c',
-        text: 'Arkadaşıma "Bence fotoğrafını hemen sil" derim.',
-        points: 10,
+        text: 'Alaycı yorumun ekran görüntüsünü alıp başka gruplarda tartışmaya açarım.',
+        points: 5,
         outcome:
-          'Korumak istedin ama sorun sade fotoğraf değil alaycı yorumlardı; emeği desteklemek daha yapıcıdır.',
+          'Alaycı içeriği başka yerlere taşımak olayı büyütür; bunun yerine arkadaşını desteklemek yapıcıdır.',
       },
     ],
   },
   {
     id: 'et-4',
     title: 'İkilem 4: Zincir Mesaj ve Kanca Baskısı',
-    valuesFocus: 'Öz Denetim & Akılcılık',
+    valuesFocus: 'Öz Denetim & Sorumluluk',
     scenario:
-      'Bir mesajda "Bu görseli 10 dakikada 5 kişiye göndermezsen yarın sınavda şanssızlık yaşarsın!" yazıyor. Korku ve acele hissediyorsun. Ne yaparsın?',
+      '"Bunu 5 arkadaşına göndermeyen şanssızlık yaşar, gönderen sürpriz ödül kazanır!" paylaşımı karşına çıktı. Nasıl karar verirsin?',
     options: [
       {
         id: 'opt-a',
-        text: 'Ne olur ne olmaz diye hemen 5 arkadaşıma gönderirim.',
+        text: 'Ödülü kaçırmamak ve şanssızlık yaşamamak için hemen 5 arkadaşıma gönderirim.',
         points: 0,
         outcome:
-          'Duygusal şantaj kancasına kapıldın; korku zinciri diğer arkadaşlarına da bulaştı.',
+          'Duygusal şantaj kancasına yakalandın; kaygılı zincir mesaj diğer arkadaşlarına da yayıldı.',
       },
       {
         id: 'opt-b',
-        text: '3 saniye nefes alıp Öz Denetim uygularım; bilimsel dayanağı olmayan bu zinciri kendimde durdurur ve kimseye iletmem.',
+        text: 'Bu duygusal şantaj kancasını tanır, akılcı düşünüp zinciri kendi ekranımda durdururum.',
         points: 25,
         outcome:
-          'Mükemmel Öz Denetim ve Akılcılık! Bilişsel Sıkışma baskısını kırdın ve zinciri sonlandırdın.',
+          'Mükemmel Öz Denetim ve Sorumluluk! Korku-ödül kancasını kırdın ve zinciri ekranında sonlandırdın.',
       },
       {
         id: 'opt-c',
-        text: 'Sadece 1 arkadaşıma gönderip doğru mu diye sorarım.',
+        text: 'Sadece 1 yakın arkadaşıma atıp gerçek mi diye sorarım.',
         points: 10,
         outcome:
-          'Zinciri büyük ölçüde azalttın ama korku temelli zincir mesajları hiç iletmeden silmek en doğrusudur.',
+          'Hasarı azalttın ancak bilimsel dayanağı olmayan zincir mesajları hiç iletmeden durdurmak en doğrusudur.',
       },
     ],
   },

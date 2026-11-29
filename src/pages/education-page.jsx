@@ -1,6 +1,8 @@
 import React, { useMemo, useState } from 'react';
+import { Link } from 'react-router-dom';
 import { jsPDF } from 'jspdf';
 import {
+  ArrowRight,
   BookOpen,
   CheckCircle2,
   Download,
@@ -27,6 +29,7 @@ export default function EducationPage() {
       const textMatch =
         !q ||
         item.term.toLowerCase().includes(q) ||
+        (item.easyTurkish || '').toLowerCase().includes(q) ||
         item.simpleDefinition.toLowerCase().includes(q) ||
         item.example.toLowerCase().includes(q);
       return catMatch && textMatch;
@@ -40,20 +43,21 @@ export default function EducationPage() {
   };
 
   const handleDownloadGuidePdf = (guide) => {
-    const doc = new jsPDF({ unit: 'mm', format: 'a4' });
-    doc.setFontSize(16);
-    doc.text(guide.title, 15, 20);
+    const doc = new jsPDF({ unit: 'mm', format: 'a5', orientation: guide.layout === 'two_column' ? 'landscape' : 'portrait' });
+    const pageWidth = doc.internal.pageSize.getWidth();
+    doc.setFontSize(13);
+    doc.text(guide.title, 12, 16, { maxWidth: pageWidth - 24 });
+    doc.setFontSize(9);
+    doc.text(`${guide.badge} | ${guide.audience} | Dijital Ehliyet 101`, 12, 26);
     doc.setFontSize(10);
-    doc.text(`Hedef: ${guide.audience} | Dijital Ehliyet 101`, 15, 28);
-    doc.setFontSize(11);
-    const summaryLines = doc.splitTextToSize(guide.summary, 180);
-    doc.text(summaryLines, 15, 38);
+    const summaryLines = doc.splitTextToSize(guide.summary, pageWidth - 24);
+    doc.text(summaryLines, 12, 34);
 
-    let y = 54;
+    let y = 38 + summaryLines.length * 5;
     guide.checklist.forEach((item, idx) => {
-      const lines = doc.splitTextToSize(`${idx + 1}. ${item}`, 175);
-      doc.text(lines, 18, y);
-      y += lines.length * 6 + 4;
+      const lines = doc.splitTextToSize(`${idx + 1}. ${item}`, pageWidth - 26);
+      doc.text(lines, 13, y);
+      y += lines.length * 5 + 3;
     });
     doc.save(`${guide.id}.pdf`);
   };
@@ -183,23 +187,47 @@ export default function EducationPage() {
           ) : (
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               {filteredGlossary.map((item) => (
-                <div key={item.id} className="rounded-2xl bg-white border border-slate-200 p-5 lab-card-shadow space-y-2.5">
-                  <div className="flex items-center justify-between gap-2">
-                    <h3 className="font-display font-bold text-base text-slate-900">{item.term}</h3>
-                    <span className="rounded-full bg-blue-50 text-shield-blue px-2.5 py-0.5 text-[11px] font-bold shrink-0">
-                      {item.category}
-                    </span>
+                <div
+                  key={item.id}
+                  className="rounded-2xl bg-white border border-slate-200 p-5 lab-card-shadow flex flex-col justify-between gap-3"
+                >
+                  <div className="space-y-2.5">
+                    <div className="flex items-start justify-between gap-2">
+                      <div>
+                        <h3 className="font-display font-bold text-base text-slate-900">{item.term}</h3>
+                        {item.easyTurkish && (
+                          <span className="text-xs font-semibold text-immune-teal block">
+                            ({item.easyTurkish})
+                          </span>
+                        )}
+                      </div>
+                      <span className="rounded-full bg-blue-50 text-shield-blue px-2.5 py-0.5 text-[11px] font-bold shrink-0">
+                        {item.category}
+                      </span>
+                    </div>
+                    <p className="text-sm text-slate-700 leading-relaxed">{item.simpleDefinition}</p>
+                    <div className="rounded-xl bg-slate-50 border border-slate-200 p-3 text-xs text-slate-700">
+                      <strong>Örnek:</strong> {item.example}
+                    </div>
+                    <div className="rounded-xl bg-teal-50 border border-teal-200 p-3 text-xs text-teal-900 flex items-start gap-2">
+                      <ShieldCheck className="w-4 h-4 text-immune-teal shrink-0 mt-0.5" />
+                      <span>
+                        <strong>Dedektif İpucu:</strong> {item.shieldTip}
+                      </span>
+                    </div>
                   </div>
-                  <p className="text-sm text-slate-700 leading-relaxed">{item.simpleDefinition}</p>
-                  <div className="rounded-xl bg-slate-50 border border-slate-200 p-3 text-xs text-slate-700">
-                    <strong>Örnek:</strong> {item.example}
-                  </div>
-                  <div className="rounded-xl bg-teal-50 border border-teal-200 p-3 text-xs text-teal-900 flex items-start gap-2">
-                    <ShieldCheck className="w-4 h-4 text-immune-teal shrink-0 mt-0.5" />
-                    <span>
-                      <strong>Dedektif İpucu:</strong> {item.shieldTip}
-                    </span>
-                  </div>
+
+                  {item.relatedModuleRoute && (
+                    <div className="pt-2 border-t border-slate-100 flex justify-end">
+                      <Link
+                        to={item.relatedModuleRoute}
+                        className="inline-flex items-center gap-1.5 text-xs font-bold text-shield-blue hover:text-blue-800 transition"
+                      >
+                        {item.relatedModuleLabel || 'İlgili Modüle Git'}
+                        <ArrowRight className="w-3.5 h-3.5" />
+                      </Link>
+                    </div>
+                  )}
                 </div>
               ))}
             </div>
@@ -229,7 +257,7 @@ export default function EducationPage() {
             ))}
           </div>
 
-          <div className="print-area rounded-3xl bg-white border-2 border-slate-200 p-6 sm:p-8 lab-card-shadow">
+          <div className="print-area max-w-4xl mx-auto rounded-3xl bg-white border-2 border-slate-300 p-6 sm:p-8 lab-card-shadow">
             <div className="flex flex-wrap items-start justify-between gap-4 pb-5 border-b border-slate-200">
               <div>
                 <span className="inline-flex items-center gap-1.5 text-xs font-bold text-immune-teal uppercase tracking-wider">
@@ -254,27 +282,100 @@ export default function EducationPage() {
                   className="inline-flex items-center gap-1.5 rounded-xl border border-slate-300 bg-white text-slate-800 px-4 py-2 text-xs font-bold hover:bg-slate-50 transition"
                 >
                   <Download className="w-4 h-4" />
-                  PDF İndir
+                  PDF Kaydet
                 </button>
               </div>
             </div>
 
-            <ul className="mt-6 space-y-3">
-              {activeGuide.checklist.map((item, idx) => (
-                <li
-                  key={item}
-                  className="rounded-xl border border-slate-200 bg-slate-50 p-4 flex items-start gap-3 text-sm text-slate-800"
-                >
-                  <span className="w-6 h-6 rounded-lg bg-shield-blue text-white font-mono text-xs font-bold flex items-center justify-center shrink-0">
-                    {idx + 1}
-                  </span>
-                  <span>{item}</span>
-                </li>
-              ))}
-            </ul>
+            {activeGuide.layout === 'traffic_light' && Array.isArray(activeGuide.trafficLights) ? (
+              <div className="mt-6 space-y-5">
+                <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                  {activeGuide.trafficLights.map((light) => {
+                    const colorCls =
+                      light.color === 'red'
+                        ? 'border-rose-300 bg-rose-50 text-rose-950'
+                        : light.color === 'amber'
+                          ? 'border-amber-300 bg-amber-50 text-amber-950'
+                          : 'border-emerald-300 bg-emerald-50 text-emerald-950';
+                    const badgeCls =
+                      light.color === 'red'
+                        ? 'bg-rose-600 text-white'
+                        : light.color === 'amber'
+                          ? 'bg-amber-500 text-slate-950'
+                          : 'bg-emerald-600 text-white';
+                    return (
+                      <div key={light.code} className={`rounded-2xl border-2 p-4 space-y-2 ${colorCls}`}>
+                        <span className={`inline-block rounded-lg px-2.5 py-1 font-mono text-xs font-extrabold ${badgeCls}`}>
+                          {light.code}
+                        </span>
+                        <h3 className="font-display font-bold text-sm">{light.title}</h3>
+                        <p className="text-xs leading-relaxed opacity-90">{light.description}</p>
+                      </div>
+                    );
+                  })}
+                </div>
+
+                {Array.isArray(activeGuide.detectiveQuestions) && (
+                  <div className="rounded-2xl bg-slate-50 border border-slate-200 p-5 space-y-2.5">
+                    <span className="text-xs font-bold uppercase tracking-wider text-shield-blue block">
+                      [S]ORGULA Adımı: 3 Dedektif Sorusu
+                    </span>
+                    <ul className="space-y-2 text-xs sm:text-sm text-slate-800">
+                      {activeGuide.detectiveQuestions.map((dq) => (
+                        <li key={dq}>{dq}</li>
+                      ))}
+                    </ul>
+                  </div>
+                )}
+              </div>
+            ) : activeGuide.layout === 'two_column' && activeGuide.leftColumn && activeGuide.rightColumn ? (
+              <div className="mt-6 grid grid-cols-1 md:grid-cols-2 gap-5">
+                <div className="rounded-2xl border-2 border-teal-200 bg-teal-50/50 p-5 space-y-3">
+                  <h3 className="font-display font-extrabold text-sm text-teal-950 uppercase tracking-wider">
+                    {activeGuide.leftColumn.heading}
+                  </h3>
+                  <div className="space-y-2.5">
+                    {activeGuide.leftColumn.items.map((colItem) => (
+                      <div key={colItem.title} className="rounded-xl bg-white border border-teal-200 p-3">
+                        <strong className="text-xs sm:text-sm text-slate-900 block">{colItem.title}</strong>
+                        <p className="mt-0.5 text-xs text-slate-600 leading-relaxed">{colItem.text}</p>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+
+                <div className="rounded-2xl border-2 border-blue-200 bg-blue-50/50 p-5 space-y-3">
+                  <h3 className="font-display font-extrabold text-sm text-blue-950 uppercase tracking-wider">
+                    {activeGuide.rightColumn.heading}
+                  </h3>
+                  <div className="space-y-2.5">
+                    {activeGuide.rightColumn.items.map((colItem) => (
+                      <div key={colItem.title} className="rounded-xl bg-white border border-blue-200 p-3">
+                        <strong className="text-xs sm:text-sm text-slate-900 block">{colItem.title}</strong>
+                        <p className="mt-0.5 text-xs text-slate-600 leading-relaxed">{colItem.text}</p>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              </div>
+            ) : (
+              <ul className="mt-6 space-y-3">
+                {activeGuide.checklist.map((item, idx) => (
+                  <li
+                    key={item}
+                    className="rounded-xl border border-slate-200 bg-slate-50 p-4 flex items-start gap-3 text-sm text-slate-800"
+                  >
+                    <span className="w-6 h-6 rounded-lg bg-shield-blue text-white font-mono text-xs font-bold flex items-center justify-center shrink-0">
+                      {idx + 1}
+                    </span>
+                    <span>{item}</span>
+                  </li>
+                ))}
+              </ul>
+            )}
 
             <p className="mt-6 pt-4 border-t border-slate-200 text-xs text-slate-500">
-              Hedef Kitle: {activeGuide.audience} • Bu kart okul panosuna asılabilir veya çalışma masasında kullanılabilir.
+              Hedef Kitle: {activeGuide.audience} • Temiz A5 Cep / Pano Kartı Görünümü
             </p>
           </div>
         </div>

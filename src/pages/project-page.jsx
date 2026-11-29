@@ -53,7 +53,7 @@ const SUB_PROBLEMS = [
 const PROJECT_TIMELINE = [
   {
     week: '1. Hafta',
-    scope: 'Anonim Kayıt + Modül 0 (Ön Test & 15 Likert) + Modül 1 (Büyüteç)',
+    scope: 'Anonim Kayıt + Modül 0 (10 Ön Test & 8 Likert) + Modül 1 (Büyüteç)',
     detail: 'Çifte Kalkan Modeli tanıtımı, başlangıç karar süresi ölçümü ve Tarih/Coğrafya sentetik ipuçları.',
   },
   {
@@ -110,10 +110,12 @@ export default function ProjectPage() {
           Dijital Ehliyet 101: Çifte Kalkan Modeli ve Proje Ekibi Geliştirme Günlüğü
         </h1>
         <p className="text-sm sm:text-base text-slate-300 max-w-3xl leading-relaxed">
-          Türkiye’de yürürlüğe giren <strong className="text-white">15 yaş altı çocukların sosyal medya hesabı açma
-          yasağı ve e-Devlet kimlik doğrulama düzenlemesi</strong>, çocukları koruyan güçlü bir 1. Dışsal Yasal Kalkan
-          oluşturmuştur. Bu araştırma ise bu yasayı tamamlayan 2. İçsel Kalkanı sunar: öğrenciler{' '}
-          <strong className="text-amber-300">Algoritmik Göz Kamaşması</strong> ve{' '}
+          Türkiye’de 15 yaş altı çocukların sosyal medya hesabı açması yasaklanmış ve girişler e-Devlet kimlik
+          doğrulamasına bağlanmıştır. Bu yasal düzenleme dışsal bir koruma kalkanı (1. Kalkan) sunarken;{' '}
+          <strong className="text-white">Dijital Ehliyet 101 portalı</strong>, ilgili kanunun çıkmasına yol açan
+          dijital tehlikelere karşı öğrencinin zihnini ve değer sistemini içeriden güçlendiren önleyici bir eğitim
+          kalkanı (<strong className="text-teal-300">2. Kalkan / Çifte Kalkan Modeli</strong>) olarak geliştirilmiştir.
+          Öğrenciler <strong className="text-amber-300">Algoritmik Göz Kamaşması</strong> ve{' '}
           <strong className="text-rose-300">Bilişsel Darbe / Bilişsel Sıkışma</strong> mekanizmalarına bizzat otopsi
           yaparak <strong className="text-teal-300">3 Değer Filtresi</strong> ve kalıcı{' '}
           <strong className="text-teal-300">Bilişsel Bağışıklık</strong> kazanır.
@@ -121,10 +123,10 @@ export default function ProjectPage() {
 
         <div className="grid grid-cols-1 md:grid-cols-3 gap-4 pt-2">
           <div className="rounded-2xl bg-white/5 border border-white/10 p-4">
-            <h2 className="font-display font-bold text-sm text-teal-300">Çifte Kalkan & Araştırma Deseni</h2>
+            <h2 className="font-display font-bold text-sm text-teal-300">Örneklem ve Araştırma Deseni</h2>
             <p className="mt-1.5 text-xs text-slate-300 leading-relaxed">
-              Ön test – Son test kontrol gruplu yarı deneysel desen. Kontrol grubu bilimsel ölçüm sonrası bekleme
-              listesi adaletiyle tüm modüllere erişir.
+              <strong>40 öğrenci (20 Deney + 20 Kontrol; 8 nitel görüşme)</strong> ile ön test – son test kontrol
+              gruplu yarı deneysel desen. Kontrol grubu son test sonrası bekleme listesi adaletiyle modüllere erişir.
             </p>
           </div>
           <div className="rounded-2xl bg-white/5 border border-white/10 p-4">
@@ -137,8 +139,8 @@ export default function ProjectPage() {
           <div className="rounded-2xl bg-white/5 border border-white/10 p-4">
             <h2 className="font-display font-bold text-sm text-sky-300">Vibe Coding Sınırı</h2>
             <p className="mt-1.5 text-xs text-slate-300 leading-relaxed">
-              Vibe Coding 60 deney öğrencisinin etkinliği değildir; yalnızca proje ekibindeki 3 öğrencinin bu portalı
-              ve etkileşimli simülasyonları geliştirme yöntemidir.
+              Vibe Coding 40 deney ve kontrol öğrencisinin öğreneceği bir etkinlik değildir; yalnızca proje ekibindeki 3
+              ortaokul öğrencisinin danışman rehberliğinde portalı ve etkileşimli oyunları geliştirme yöntemidir.
             </p>
           </div>
         </div>
@@ -205,9 +207,10 @@ export default function ProjectPage() {
         <div className="rounded-2xl bg-teal-50 border border-teal-200 p-4 text-xs sm:text-sm text-teal-950 flex items-start gap-2.5">
           <ShieldCheck className="w-5 h-5 text-immune-teal shrink-0 mt-0.5" />
           <span>
-            <strong>Metodoloji Açıklaması:</strong> Aşağıdaki kayıtlar 60 deney öğrencisinin çözdüğü modül etkinliği
-            değildir; yalnızca proje geliştirme ekibindeki 3 ortaokul öğrencisinin (Öğrenci 1, 2, 3) bu portalı ve
-            etkileşimli otopsi oyunlarını <strong>Vibe Coding</strong> yöntemiyle nasıl tasarlayıp denetlediğini belgeler.
+            <strong>Metodoloji Açıklaması:</strong> Aşağıdaki kayıtlar araştırmadaki 40 öğrencinin çözdüğü modül
+            etkinliği değildir; yalnızca proje ekibindeki 3 ortaokul öğrencisinin (Öğrenci 1, 2, 3) danışman
+            rehberliğinde bu portalı ve etkileşimli otopsi oyunlarını <strong>Vibe Coding</strong> yöntemiyle nasıl
+            tasarlayıp denetlediğini belgeler.
           </span>
         </div>
 

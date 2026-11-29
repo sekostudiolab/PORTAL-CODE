@@ -12,16 +12,19 @@
 - **Tematik Alan:** Medya Okuryazarlığı (Destekleyici: Siber Psikoloji, Oyun ve Oyunlaştırma, Yapay Zekâ)
 - **Hedef Kitle:** 10-14 yaş arası ortaokul öğrencileri (6, 7 ve 8. sınıflar)
 - **Yasal Bağlam ve Çifte Kalkan Modeli:**
-  Türkiye'de yürürlüğe giren **15 yaş altı çocukların sosyal medya hesabı açma yasağı ve e-Devlet kimlik doğrulama düzenlemesi**, çocukları zararlı algoritmik akışlardan koruyan hayati bir adım atmıştır. Ancak yasal düzenleme tek başına öğrencinin zihinsel savunma becerilerini inşa etmez; çocuk 15. yaş gününde sentetik medya ekosistemiyle karşılaştığında zihinsel hazırlığa (**15 Yaş Öncesi Dijital Ehliyet**) ihtiyaç duyar. Bu nedenle portal **Çifte Kalkan Modeli** üzerine kurulmuştur:
-  1. **1. Kalkan (Dışsal Yasal Kalkan):** Türkiye'de yürürlüğe giren 15 yaş altı çocukların sosyal medya hesabı açma yasağı ve e-Devlet kimlik/yaş doğrulama düzenlemesi.
-  2. **2. Kalkan (İçsel Bilişsel ve Değer Temelli Kalkan — Dijital Ehliyet 101):** Öğrencinin güvenli, oyunlaştırılmış bir laboratuvarda sentetik illüzyonlara bizzat "otopsi" yapması ve **3 Değer Filtresi** (Doğruluk, Empati, Sorumluluk) ile kalıcı **Bilişsel Bağışıklık** kazanması.
+  Türkiye’de 15 yaş altı çocukların sosyal medya hesabı açması yasaklanmış ve girişler e-Devlet kimlik doğrulamasına bağlanmıştır. Bu yasal düzenleme dışsal bir koruma kalkanı (1. Kalkan) sunarken; **Dijital Ehliyet 101 portalı**, ilgili kanunun çıkmasına yol açan dijital tehlikelere karşı öğrencinin zihnini ve değer sistemini içeriden güçlendiren önleyici bir eğitim kalkanı (**2. Kalkan / Çifte Kalkan Modeli**) olarak geliştirilmiştir:
+  1. **1. Kalkan (Dışsal Yasal Kalkan):** Türkiye'de 15 yaş altı çocukların sosyal medya hesabı açma yasağı ve e-Devlet kimlik/yaş doğrulama düzenlemesi.
+  2. **2. Kalkan (İçsel Bilişsel ve Değer Temelli Kalkan — Dijital Ehliyet 101):** Öğrencinin güvenli, oyunlaştırılmış bir laboratuvarda sentetik illüzyonlara bizzat "otopsi" yapması ve **3 Değer Filtresi** (Doğruluk, Saygı/Mahremiyet, Sorumluluk) ile kalıcı **Bilişsel Bağışıklık** kazanması.
+- **Araştırma Deseni ve Örneklem:** Ön test – Son test kontrol gruplu yarı deneysel desen; **40 öğrenci (20 Deney + 20 Kontrol; 8 nitel görüşme)**. Kontrol grubuna Son Test sonrası bekleme listesi adaletiyle telafi eğitimi açılır.
+- **Ölçme Araçları:** **10 soruluk Ön Test + 10 soruluk Eşdeğer Son Test** (her soru 10 puan = 100 tam puan; 5 boyutlu karne) ve **8 maddelik 5'li Likert Göreceli Yoksunluk ve Kıyaslama Ölçeği** (M1–M6 düz, M7–M8 ters: `6 - puan`; toplam puan aralığı `8–40`).
+- **Eğitim Merkezi:** 4 temel kavram dersi, **14 kavramlı 11 yaş sözlüğü**, 4 yazdırılabilir/PDF A5 korunma cep kartı ve `/etik` sayfasında 10 maddelik SSS.
 - **Kuramsal İkili Mekanizma:**
   1. **Algoritmik Göz Kamaşması (Duyusal Tetikleyici):** Hiper-estetik yapay zekâ görsellerinin, ışık/doku çerçevelemelerinin (Halo etkisi) ve kusursuzluk filtrelerinin öğrencinin görsel algısını büyüleyerek kanıt sorgulama refleksini köreltmesi.
-  2. **Bilişsel Darbe ve Bilişsel Sıkışma (Zihinsel Sonuç):** Kısa dikey videolardaki ilk 3 saniye kancalarının (görsel şok, ritmik ses, kinetik kelimeler, korku/öfke çerçevelemesi) çalışma belleğine ani baskı (bilişsel darbe) uygulayarak bilgi işleme kanalını daraltması (bilişsel sıkışma) ve eleştirel düşünme/öz-değer filtrelerini geçici olarak devre dışı bırakması.
+  2. **Bilişsel Darbe ve Bilişsel Sıkışma (Zihinsel Sonuç):** Kısa dikey video akışlarındaki ilk 3 saniye kancalarının (görsel şok, ritmik/acil ses, zıplayan kinetik kelimeler, korku/öfke çerçevelemesi) çalışma belleğine ani baskı (bilişsel darbe) uygulayarak bilgi işleme kanalını daraltması (bilişsel sıkışma) ve eleştirel düşünme/öz-değer filtrelerini geçici olarak devre dışı bırakması.
   3. **Dijital Paranoya (Yanlış Alarm) Dengesi:** Her gerçek içeriğe de körü körüne "sahte" demeden; gerçek ile manipülasyonu kanıt ve **3 Değer Filtresi** ile dengeli biçimde ayırabilme becerisi.
 - **Vibe Coding Tanımı ve Sınırı:**
-  - **Vibe Coding**, 60 deney öğrencisinin öğreneceği veya uygulayacağı bir etkinlik **DEĞİLDİR**.
-  - Vibe Coding yalnızca proje ekibindeki **3 ortaokul öğrencisinin** (`Öğrenci 1`, `Öğrenci 2`, `Öğrenci 3`) bu portalı ve içindeki etkileşimli otopsi oyunlarını geliştirme metodolojisidir ve şeffaflık amacıyla yalnızca `/proje` sayfasındaki **Geliştirici Öğrenci İstem Günlüğü**nde belgelenir.
+  - **Vibe Coding**, araştırmadaki **40 öğrencinin (20 Deney + 20 Kontrol)** öğreneceği veya uygulayacağı bir etkinlik **DEĞİLDİR**.
+  - Vibe Coding yalnızca proje ekibindeki **3 ortaokul öğrencisinin** (`Öğrenci 1`, `Öğrenci 2`, `Öğrenci 3`) danışman rehberliğinde bu portalı ve içindeki etkileşimli otopsi oyunlarını geliştirme metodolojisidir ve şeffaflık amacıyla yalnızca `/proje` sayfasındaki **Geliştirici Öğrenci İstem Günlüğü**nde belgelenir.
 
 ### 1.2. Modül 5 ve Rozet/Rütbe Güncellemesi (V2)
 - **Modül 5 (Model 2C):** **Modül 5: Dijital Direksiyon ve Etik Karar Simülasyonu** — Öğrencinin gerçek ile manipülasyonu karma bir akışta ayırt ettiği, **Dijital Paranoya (Yanlış Alarm)** tuzağına düşmeden **3 Değer Filtresi** ile etik karar verdiği final sürüş simülasyonu.
@@ -77,21 +80,22 @@ dijital-ehliyet-101/
 │   │   ├── modul2/                 # TripleContextSlider (Üçlü Bağlam Perdesi)
 │   │   ├── modul3/                 # ThreeSSimulator (Dikey Video + 3S Paneli)
 │   │   ├── modul4/                 # ScratchRealityCanvas (HTML5 Kazı-Kazan Tuvali)
-│   │   └── modul5/                 # Modül 5 (Model 2C) Dijital Direksiyon Simülasyonu
+│   │   └── modul5/                 # DigitalDrivingExam.jsx (Model 2C) Dijital Direksiyon Simülasyonu
 │   ├── context/
 │   │   └── AuthContext.jsx         # Oturum, Rol, Demo Modu ve 25 dk otomatik çıkış
 │   ├── data/
 │   │   ├── contentConfig.js        # Tüm modül soruları, koordinatlar, rütbe/rozet tanımları
-│   │   ├── assessmentItems.js      # 20 Ön Test + 20 Eşdeğer Son Test + 15 Likert Ölçek maddesi
-│   │   ├── glossaryData.js         # 11 yaş düzeyinde kavram sözlüğü (Çifte Kalkan, 3 Değer Filtresi, Dijital Paranoya dahil)
-│   │   ├── educationData.js        # Eğitim dersleri, indirilebilir kontrol listeleri, APA kaynaklar
+│   │   ├── assessmentItems.js      # 10 Ön Test + 10 Eşdeğer Son Test + 8 Likert (M7-M8 ters, 8-40)
+│   │   ├── drivingEthicsData.js    # Modül 5 (Model 2C) 6 karma akış kartı + 4 etik ikilem
+│   │   ├── glossaryData.js         # 14 kavramlı 11 yaş sözlüğü (4 kategori, ilgili modül linkli)
+│   │   ├── educationData.js        # 4 eğitim dersi, 4 yazdırılabilir A5 cep kartı, APA 7 kaynakça
 │   │   └── promptLogbookData.js    # Proje ekibinin (Öğrenci 1/2/3) Vibe Coding İstem Günlüğü
 │   ├── services/
 │   │   ├── dataAdapter.js          # Hibrit Veri Motoru (Supabase <-> LocalStorage otomatik geçiş)
 │   │   ├── supabaseClient.js       # Supabase istemci başlatıcı
-│   │   ├── csvExporter.js          # SPSS/Jamovi/Excel uyumlu 4 ayrı CSV dışa aktarıcı
-│   │   └── aiService.js            # /api/chat istemcisi + çevrimdışı/demo simülasyon yedeği
-│   ├── pages/                      # Aktif sayfalar (/vitrin kaldırılmıştır)
+│   │   ├── csvExporter.js          # SPSS/Jamovi/Excel uyumlu 5 ayrı UTF-8 BOM CSV dışa aktarıcı
+│   │   └── aiService.js            # /api/chat istemcisi + çevrimdışı/demo simülasyon (kavram, 3s_kocu, etik_koc)
+│   ├── pages/                      # Aktif 15 rota (/vitrin kaldırılmıştır)
 │   ├── App.jsx
 │   ├── main.jsx
 │   └── index.css

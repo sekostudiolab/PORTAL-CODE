@@ -37,15 +37,15 @@ const AI_MODES = [
     ],
   },
   {
-    id: 'deger_kocu',
-    title: '3 Değer Filtresi ve Etik Karar Koçu',
+    id: 'etik_koc',
+    title: '3 Değer Filtresi ve Dijital Direksiyon Koçu',
     icon: Wand2,
     description:
-      'Dijital paylaşım, mahremiyet veya kıyaslama ikilemlerinde Doğruluk, Saygı/Mahremiyet ve Sorumluluk filtreleriyle kendi kararını bul.',
+      'Dijital direksiyon kararlarında (gerçek–manipülasyon ayrımı) ve paylaşım, mahremiyet veya kıyaslama ikilemlerinde 3 Değer Filtresiyle kendi kararını bul.',
     starters: [
       'Arkadaşımın fotoğrafını yapay zekâyla komikleştirip grupta paylaşmak istiyorlar, ne yapmalıyım?',
       'Sınıf grubunda kaynaksız tatil söylentisi yayılıyor, 3 Değer Filtresini nasıl uygularım?',
-      'Parlak çalışma odası paylaşımlarına bakınca kıyaslama baskısı hissediyorum, nasıl düşünmeliyim?',
+      'Güvenilir bir habere yanlışlıkla "sahte" dememek için Dijital Direksiyonda nelere bakmalıyım?',
     ],
   },
 ];

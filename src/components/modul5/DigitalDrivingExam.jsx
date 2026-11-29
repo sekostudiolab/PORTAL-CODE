@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useRef, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import {
   AlertTriangle,
@@ -11,7 +11,6 @@ import {
   OctagonAlert,
   RotateCcw,
   ShieldCheck,
-  Sparkles,
   ThumbsUp,
 } from 'lucide-react';
 import {
@@ -23,7 +22,7 @@ import {
 import { getModule5FeedSceneDataUrl } from '../../utils/scene-art';
 import { saveDrivingEthicsLog } from '../../services/dataAdapter';
 
-export default function DigitalDrivingSimulator({ detectiveCode, onPass }) {
+export default function DigitalDrivingExam({ detectiveCode, onPass }) {
   const [phase, setPhase] = useState('etap1'); // etap1 | etap2 | result
 
   // Etap 1 Durumu (6 Karma Akış Kartı)
@@ -75,7 +74,6 @@ export default function DigitalDrivingSimulator({ detectiveCode, onPass }) {
         message = `Kaçırdın! Bu paylaşımda manipülasyon vardı (${currentCard.correctReason}). ${currentCard.evidenceSummary}`;
       }
     } else {
-      // Fren Yap / Durdur
       if (isMan) {
         const reasonMatch = reason === currentCard.correctReason;
         statusType = reasonMatch ? 'correct_brake' : 'partial_brake';
@@ -145,7 +143,6 @@ export default function DigitalDrivingSimulator({ detectiveCode, onPass }) {
       return;
     }
 
-    // Sınav Sonucunu Hesapla ve Kaydet
     setSaving(true);
     try {
       const feedTruePositive = cardLogs.filter((c) => c.isManipulative && c.action === 'brake').length;
@@ -156,7 +153,7 @@ export default function DigitalDrivingSimulator({ detectiveCode, onPass }) {
         cardLogs.reduce((sum, c) => sum + c.reaction_time_ms, 0) / Math.max(1, cardLogs.length)
       );
 
-      // Etap 1 Puanı (0–100): 4 manipülatif doğru fren (15'er = 60), 2 gerçek doğru geçiş (12'şer = 24), 4 doğru gerekçe (4'er = 16) = 100
+      // Etap 1 Puanı (0–100): 4 manipülatif doğru fren (15'er = 60), 2 gerçek doğru geçiş (12'şer = 24), 4 doğru gerekçe (4'er = 16)
       const stage1Score = Math.min(
         100,
         feedTruePositive * 15 + feedTrueNegative * 12 + feedReasonCorrect * 4
@@ -300,7 +297,7 @@ export default function DigitalDrivingSimulator({ detectiveCode, onPass }) {
                 Bu Paylaşımda Nasıl Karar Verirsin?
               </h3>
               <p className="mt-1 text-xs text-slate-600">
-                Unutma: Manipülasyon varsa fren yap; gerçekten güvenilir bilgiyse yanlış alarma düşmeden akışa devam et.
+                Manipülasyon varsa fren yap; gerçekten güvenilir bilgiyse yanlış alarma düşmeden akışa devam et.
               </p>
             </div>
 
@@ -312,7 +309,7 @@ export default function DigitalDrivingSimulator({ detectiveCode, onPass }) {
                   className="w-full inline-flex items-center justify-center gap-2 rounded-2xl bg-emerald-600 text-white py-3.5 px-4 text-sm font-bold hover:bg-emerald-700 transition shadow-sm"
                 >
                   <ThumbsUp className="w-4 h-4" />
-                  Güvenilir — Akışa Devam Et
+                  Güvenilir – Akışa Devam Et
                 </button>
 
                 <button
@@ -325,7 +322,7 @@ export default function DigitalDrivingSimulator({ detectiveCode, onPass }) {
                   }`}
                 >
                   <OctagonAlert className="w-4 h-4" />
-                  Manipülasyon Var — Fren Yap / Durdur
+                  Manipülasyon Var – Fren Yap / Durdur
                 </button>
 
                 {pendingBrake && (
@@ -405,7 +402,7 @@ export default function DigitalDrivingSimulator({ detectiveCode, onPass }) {
         </div>
       )}
 
-      {/* ETAP 2: TRAFİK ETİĞİ PARKURU (3 DEĞER FİLTRESİ + 4 İKİLEM) */}
+      {/* ETAP 2: TRAFİK ETİĞİ PARKURU ("PAYLAŞMADAN ÖNCE 3 DEĞER FİLTRESİ") */}
       {phase === 'etap2' && currentDilemma && (
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
           {/* Sol: 3 Değer Filtresi Kontrol Paneli */}
@@ -420,7 +417,7 @@ export default function DigitalDrivingSimulator({ detectiveCode, onPass }) {
               </span>
             </div>
             <p className="text-xs text-slate-600">
-              Karar vermeden önce aşağıdaki 3 değer filtresine tıklayarak durumu zihninden geçir:
+              Karar vermeden önce aşağıdaki 3 değer filtresini tıklayarak kontrol et (tıklama sayısı loglanır):
             </p>
 
             <div className="space-y-2.5">
@@ -438,13 +435,16 @@ export default function DigitalDrivingSimulator({ detectiveCode, onPass }) {
                     }`}
                   >
                     <div className="flex items-center justify-between gap-2">
-                      <span className="font-display font-bold text-xs sm:text-sm text-slate-900">{vf.title}</span>
+                      <span className="font-display font-bold text-xs sm:text-sm text-slate-900">
+                        {isChecked ? '[✓] ' : '[ ] '}
+                        {vf.title}
+                      </span>
                       <span
                         className={`text-[11px] font-bold px-2 py-0.5 rounded-full ${
                           isChecked ? 'bg-immune-teal text-white' : 'bg-white text-slate-500 border border-slate-200'
                         }`}
                       >
-                        {isChecked ? 'Kontrol Edildi' : 'İncele'}
+                        {isChecked ? 'Açık' : 'Kontrol Et'}
                       </span>
                     </div>
                     <span className="text-[11px] font-semibold text-shield-blue block mt-0.5">{vf.subtitle}</span>
@@ -484,7 +484,7 @@ export default function DigitalDrivingSimulator({ detectiveCode, onPass }) {
                       picked
                         ? opt.points === 25
                           ? 'border-emerald-500 bg-emerald-50 text-emerald-950 font-semibold'
-                          : opt.points === 10
+                          : opt.points > 0
                             ? 'border-amber-400 bg-amber-50 text-amber-950 font-semibold'
                             : 'border-rose-400 bg-rose-50 text-rose-950 font-semibold'
                         : 'border-slate-200 bg-white text-slate-800 hover:bg-slate-50'
@@ -505,7 +505,7 @@ export default function DigitalDrivingSimulator({ detectiveCode, onPass }) {
                   className={`rounded-2xl border p-4 text-xs sm:text-sm ${
                     selectedDilemmaOpt.points === 25
                       ? 'bg-emerald-50 border-emerald-200 text-emerald-950'
-                      : selectedDilemmaOpt.points === 10
+                      : selectedDilemmaOpt.points > 0
                         ? 'bg-amber-50 border-amber-200 text-amber-950'
                         : 'bg-rose-50 border-rose-200 text-rose-950'
                   }`}
@@ -556,11 +556,11 @@ export default function DigitalDrivingSimulator({ detectiveCode, onPass }) {
               <div>
                 <h2 className="font-display font-extrabold text-xl">
                   {examSummary.passed
-                    ? 'Tebrikler! Dijital Direksiyon ve Etik Sürücü Rozetini Kazandın!'
+                    ? 'Tebrikler! "Dijital Direksiyon ve Etik Sürücü" Rozetini Kazandın!'
                     : 'Başarı Puanı %70’in Altında Kaldı — Tekrar Deneyebilirsin'}
                 </h2>
                 <p className="text-xs sm:text-sm mt-1">
-                  Genel Başarı Puanın: <strong className="font-mono">%{examSummary.total_percent}</strong> (Geçme sınırı:
+                  Genel Başarı Puanın: <strong className="font-mono">%{examSummary.total_percent}</strong> (Geçme barajı:
                   %70).
                 </p>
               </div>
