@@ -1,0 +1,363 @@
+import React, { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
+import { MODULES, RANKS } from '../data/contentConfig';
+import {
+  ensureSeeded,
+  getStorageMode,
+  getStudentByCode,
+  loginStudent,
+  registerStudent,
+  updateStudentProgress,
+} from '../services/dataAdapter';
+
+const SESSION_KEY = 'de101_active_session_v1';
+const IDLE_TIMEOUT_MS = 25 * 60 * 1000; // 25 dakika hareketsizlik otomatik çıkışı
+const IDLE_WARNING_MS = 24 * 60 * 1000; // 24. dakikada uyarı
+
+const AuthContext = createContext(null);
+
+export function calculateRank(xp = 0) {
+  let currentRank = RANKS[0];
+  let nextRank = RANKS[1] || null;
+  for (let i = 0; i < RANKS.length; i += 1) {
+    if (xp >= RANKS[i].minXp) {
+      currentRank = RANKS[i];
+      nextRank = RANKS[i + 1] || null;
+    }
+  }
+  const prevMin = currentRank.minXp;
+  const nextMin = nextRank ? nextRank.minXp : currentRank.minXp;
+  const progressPercent = nextRank
+    ? Math.min(100, Math.max(0, Math.round(((xp - prevMin) / (nextMin - prevMin)) * 100)))
+    : 100;
+  return {
+    currentRank,
+    nextRank,
+    progressPercent,
+    xpToNext: nextRank ? Math.max(0, nextRank.minXp - xp) : 0,
+  };
+}
+
+export function AuthProvider({ children }) {
+  const [user, setUser] = useState(null);
+  const [loading, setLoading] = useState(true);
+  const [sessionNotice, setSessionNotice] = useState('');
+  const [idleWarning, setIdleWarning] = useState(false);
+  const [storageInfo, setStorageInfo] = useState(() => getStorageMode());
+
+  const idleTimerRef = useRef(null);
+  const warningTimerRef = useRef(null);
+
+  const clearTimers = useCallback(() => {
+    if (idleTimerRef.current) clearTimeout(idleTimerRef.current);
+    if (warningTimerRef.current) clearTimeout(warningTimerRef.current);
+  }, []);
+
+  const logout = useCallback(
+    (reason = 'manual') => {
+      clearTimers();
+      window.sessionStorage.removeItem(SESSION_KEY);
+      setUser(null);
+      setIdleWarning(false);
+      if (reason === 'idle_timeout') {
+        setSessionNotice(
+          'Ortak bilgisayar güvenliği için 25 dakika işlem yapılmadığı için oturumun otomatik olarak kapatıldı.'
+        );
+      } else if (reason === 'manual') {
+        setSessionNotice('Güvenli çıkış tamamlandı. Verilerin koruma altında.');
+      }
+    },
+    [clearTimers]
+  );
+
+  const resetIdleTimers = useCallback(() => {
+    if (!user) return;
+    clearTimers();
+    setIdleWarning(false);
+
+    warningTimerRef.current = setTimeout(() => {
+      setIdleWarning(true);
+    }, IDLE_WARNING_MS);
+
+    idleTimerRef.current = setTimeout(() => {
+      logout('idle_timeout');
+    }, IDLE_TIMEOUT_MS);
+  }, [user, clearTimers, logout]);
+
+  // İlk açılışta tohumlama ve aktif sessionStorage oturumunu geri yükleme
+  useEffect(() => {
+    let mounted = true;
+    async function bootstrap() {
+      ensureSeeded();
+      try {
+        const raw = window.sessionStorage.getItem(SESSION_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed?.detective_code) {
+            const fresh = await getStudentByCode(parsed.detective_code);
+            if (mounted && fresh) {
+              setUser(fresh);
+            } else if (mounted) {
+              setUser(parsed);
+            }
+          }
+        }
+      } catch {
+        window.sessionStorage.removeItem(SESSION_KEY);
+      } finally {
+        if (mounted) setLoading(false);
+      }
+    }
+    bootstrap();
+
+    const handleOnlineChange = () => setStorageInfo(getStorageMode());
+    window.addEventListener('online', handleOnlineChange);
+    window.addEventListener('offline', handleOnlineChange);
+    return () => {
+      mounted = false;
+      window.removeEventListener('online', handleOnlineChange);
+      window.removeEventListener('offline', handleOnlineChange);
+    };
+  }, []);
+
+  // 25 dk hareketsizlik dinleyicisi
+  useEffect(() => {
+    if (!user) {
+      clearTimers();
+      return undefined;
+    }
+
+    resetIdleTimers();
+    let lastReset = Date.now();
+    const events = ['mousemove', 'keydown', 'click', 'scroll', 'touchstart'];
+    const onActivity = () => {
+      const now = Date.now();
+      if (now - lastReset > 5000) {
+        lastReset = now;
+        resetIdleTimers();
+      }
+    };
+
+    events.forEach((evt) => window.addEventListener(evt, onActivity, { passive: true }));
+    return () => {
+      clearTimers();
+      events.forEach((evt) => window.removeEventListener(evt, onActivity));
+    };
+  }, [user, resetIdleTimers, clearTimers]);
+
+  const persistSessionUser = useCallback((student) => {
+    setUser(student);
+    setSessionNotice('');
+    if (student) {
+      window.sessionStorage.setItem(SESSION_KEY, JSON.stringify(student));
+    } else {
+      window.sessionStorage.removeItem(SESSION_KEY);
+    }
+  }, []);
+
+  const register = useCallback(
+    async ({ grade, inviteCode, pin, consentConfirmed }) => {
+      const created = await registerStudent({ grade, inviteCode, pin, consentConfirmed });
+      persistSessionUser(created);
+      return created;
+    },
+    [persistSessionUser]
+  );
+
+  const login = useCallback(
+    async ({ detectiveCode, pin }) => {
+      const loggedIn = await loginStudent({ detectiveCode, pin });
+      persistSessionUser(loggedIn);
+      return loggedIn;
+    },
+    [persistSessionUser]
+  );
+
+  const enterJuryDemo = useCallback(async () => {
+    const demoUser = await getStudentByCode('DK-JURI');
+    if (demoUser) {
+      persistSessionUser(demoUser);
+      return demoUser;
+    }
+    const fallbackDemo = {
+      detective_code: 'DK-JURI',
+      role: 'jury_demo',
+      grade: 7,
+      group_type: 'demo',
+      consent_confirmed: true,
+      xp: 1000,
+      rank_title: calculateRank(1000).currentRank.title,
+      badges: ['kanit-gozu', 'baglam-dedektifi', 'uc-saniye-kalkani', 'hakikat-kaziyicisi'],
+      completed_modules: ['modul-0', 'modul-1', 'modul-2', 'modul-3', 'modul-4'],
+      glare_profile: { gorselSuphe: 88, baglamKontrolu: 84, ucSaniyeFreni: 82, kanitUretimi: 76 },
+      baseline_profile: { gorselSuphe: 34, baglamKontrolu: 30, ucSaniyeFreni: 28, kanitUretimi: 26 },
+    };
+    persistSessionUser(fallbackDemo);
+    return fallbackDemo;
+  }, [persistSessionUser]);
+
+  const addXp = useCallback(
+    async (amount) => {
+      if (!user || !amount) return user;
+      const newXp = Math.max(0, (user.xp || 0) + amount);
+      const rankTitle = calculateRank(newXp).currentRank.title;
+      const updated = await updateStudentProgress(user.detective_code, {
+        xp: newXp,
+        rank_title: rankTitle,
+      });
+      const nextUser = updated || { ...user, xp: newXp, rank_title: rankTitle };
+      persistSessionUser(nextUser);
+      return nextUser;
+    },
+    [user, persistSessionUser]
+  );
+
+  const awardBadge = useCallback(
+    async (badgeId) => {
+      if (!user || !badgeId) return user;
+      const currentBadges = Array.isArray(user.badges) ? user.badges : [];
+      if (currentBadges.includes(badgeId)) return user;
+      const nextBadges = [...currentBadges, badgeId];
+      const updated = await updateStudentProgress(user.detective_code, { badges: nextBadges });
+      const nextUser = updated || { ...user, badges: nextBadges };
+      persistSessionUser(nextUser);
+      return nextUser;
+    },
+    [user, persistSessionUser]
+  );
+
+  const completeModule = useCallback(
+    async (moduleId, xpReward = 100, badgeId = null, glarePatch = null, extraPatch = null) => {
+      if (!user) return null;
+      const completed = Array.isArray(user.completed_modules) ? user.completed_modules : [];
+      const alreadyDone = completed.includes(moduleId);
+      const nextCompleted = alreadyDone ? completed : [...completed, moduleId];
+      const nextXp = alreadyDone ? user.xp || 0 : (user.xp || 0) + xpReward;
+      const rankTitle = calculateRank(nextXp).currentRank.title;
+      const currentBadges = Array.isArray(user.badges) ? user.badges : [];
+      const nextBadges = badgeId && !currentBadges.includes(badgeId) ? [...currentBadges, badgeId] : currentBadges;
+      const nextProfile = glarePatch ? { ...(user.glare_profile || {}), ...glarePatch } : user.glare_profile;
+
+      const patchPayload = {
+        completed_modules: nextCompleted,
+        xp: nextXp,
+        rank_title: rankTitle,
+        badges: nextBadges,
+        glare_profile: nextProfile,
+        ...(extraPatch || {}),
+      };
+
+      const updated = await updateStudentProgress(user.detective_code, patchPayload);
+      const nextUser = updated || {
+        ...user,
+        ...patchPayload,
+      };
+      persistSessionUser(nextUser);
+      return nextUser;
+    },
+    [user, persistSessionUser]
+  );
+
+  const updateGlareProfile = useCallback(
+    async (glarePatch) => {
+      if (!user) return null;
+      const nextProfile = { ...(user.glare_profile || {}), ...glarePatch };
+      const updated = await updateStudentProgress(user.detective_code, { glare_profile: nextProfile });
+      const nextUser = updated || { ...user, glare_profile: nextProfile };
+      persistSessionUser(nextUser);
+      return nextUser;
+    },
+    [user, persistSessionUser]
+  );
+
+  const role = user?.role || 'guest';
+
+  const getModuleLockStatus = useCallback(
+    (moduleId) => {
+      if (role === 'guest') {
+        return { status: 'auth_required', unlocked: false, reason: 'Devam etmek için Dedektif Kodunla giriş yap.' };
+      }
+      if (role === 'jury_demo' || role === 'admin') {
+        return { status: 'unlocked', unlocked: true, reason: 'Jüri Demo / Yönetici erişimiyle açık.' };
+      }
+      if (role === 'kontrol') {
+        if (moduleId === 'modul-0') {
+          return { status: 'unlocked', unlocked: true, reason: 'Başlangıç ve Son Ölçüm modülü açık.' };
+        }
+        return {
+          status: 'control_waitlist',
+          unlocked: false,
+          reason:
+            'Kontrol grubu öğrencileri önce Ön Testi tamamlar; etkileşimli eğitim modülleri son test sonrasında bekleme listesi adaletiyle açılır.',
+        };
+      }
+      // deney rolü: sıralı kilit mantığı
+      const mod = MODULES.find((m) => m.id === moduleId);
+      if (!mod || !mod.prerequisite) {
+        return { status: 'unlocked', unlocked: true, reason: 'Başlangıç modülü açık.' };
+      }
+      const completed = Array.isArray(user?.completed_modules) ? user.completed_modules : [];
+      if (completed.includes(mod.prerequisite) || completed.includes(moduleId)) {
+        return { status: 'unlocked', unlocked: true, reason: 'Önceki modül tamamlandığı için açık.' };
+      }
+      const prereqMod = MODULES.find((m) => m.id === mod.prerequisite);
+      return {
+        status: 'locked_sequence',
+        unlocked: false,
+        reason: `Bu görevi açmak için önce "${prereqMod?.shortTitle || mod.prerequisite}" modülünü tamamlamalısın.`,
+      };
+    },
+    [role, user]
+  );
+
+  const value = useMemo(
+    () => ({
+      user,
+      role,
+      loading,
+      isAuthenticated: Boolean(user),
+      sessionNotice,
+      clearSessionNotice: () => setSessionNotice(''),
+      idleWarning,
+      dismissIdleWarning: resetIdleTimers,
+      storageInfo,
+      register,
+      login,
+      logout,
+      enterJuryDemo,
+      addXp,
+      awardBadge,
+      completeModule,
+      updateGlareProfile,
+      getModuleLockStatus,
+      rankInfo: calculateRank(user?.xp || 0),
+    }),
+    [
+      user,
+      role,
+      loading,
+      sessionNotice,
+      idleWarning,
+      resetIdleTimers,
+      storageInfo,
+      register,
+      login,
+      logout,
+      enterJuryDemo,
+      addXp,
+      awardBadge,
+      completeModule,
+      updateGlareProfile,
+      getModuleLockStatus,
+    ]
+  );
+
+  return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
+}
+
+export function useAuth() {
+  const ctx = useContext(AuthContext);
+  if (!ctx) {
+    throw new Error('useAuth yalnızca AuthProvider içinde kullanılabilir.');
+  }
+  return ctx;
+}
