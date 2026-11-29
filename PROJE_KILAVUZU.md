@@ -10,7 +10,7 @@
 - **Yarışma ve Kapsam:** TÜBİTAK 2204-B Ortaokul Öğrencileri Araştırma Projeleri Yarışması (2027)
 - **Başvuru Ana Alanı:** Değerler Eğitimi
 - **Tematik Alan:** Medya Okuryazarlığı (Destekleyici: Siber Psikoloji, Oyun ve Oyunlaştırma, Yapay Zekâ)
-- **Hedef Kitle:** 10-14 yaş arası ortaokul öğrencileri (6, 7 ve 8. sınıflar)
+- **Hedef Kitle:** 10-14 yaş arası ortaokul öğrencileri (5, 6, 7 ve 8. sınıflar)
 - **Kuramsal İkili Mekanizma:**
   1. **15 Yaş Uçurumu:** Çocukların 15 yaşına kadar sosyal medyadan yalnızca pasif yasaklarla korunup, 15. yaş gününde hiçbir bilişsel savunma becerisi kazanmadan sentetik medya ekosistemine bırakılması riski.
   2. **Algoritmik Göz Kamaşması (Duyusal Tetikleyici):** Hiper-estetik yapay zekâ görsellerinin, ışık/doku çerçevelemelerinin (Halo etkisi) ve kusursuzluk filtrelerinin öğrencinin görsel algısını büyüleyerek kanıt sorgulama refleksini köreltmesi.
