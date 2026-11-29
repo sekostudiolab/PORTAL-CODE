@@ -1,16 +1,30 @@
 import { supabase, isSupabaseConfigured } from './supabaseClient';
 import { PROMPT_LOGBOOK_ENTRIES } from '../data/promptLogbookData';
 import { RANKS } from '../data/contentConfig';
+import { getModule1SceneDataUrl, getModule2SceneDataUrl, getModule4RealityDataUrl } from '../utils/scene-art';
 
 const STORAGE_KEYS = {
   STUDENTS: 'de101_students_v1',
-  ASSESSMENTS: 'de101_assessments_v1',
-  INTERACTIONS: 'de101_interactions_v1',
-  VIBE_CARDS: 'de101_vibe_cards_v1',
+  ASSESSMENTS: 'de101_assessments_v2',
+  INTERACTIONS: 'de101_interactions_v2',
+  VIBE_CARDS: 'de101_vibe_cards_v2',
+  PORTAL_SETTINGS: 'de101_portal_settings_v1',
+  AI_LOGS: 'de101_ai_logs_v1',
 };
 
-const INVITE_CODE_DENEY = (import.meta.env.VITE_INVITE_CODE_DENEY || 'DENEY2027').trim().toUpperCase();
-const INVITE_CODE_KONTROL = (import.meta.env.VITE_INVITE_CODE_KONTROL || 'KONTROL2027').trim().toUpperCase();
+const DEFAULT_SETTINGS = {
+  inviteCodeDeney: (import.meta.env.VITE_INVITE_CODE_DENEY || 'DENEY2027').trim().toUpperCase(),
+  inviteCodeKontrol: (import.meta.env.VITE_INVITE_CODE_KONTROL || 'KONTROL2027').trim().toUpperCase(),
+  unlockControlAfterPostTest: false,
+  moduleLocks: {
+    'modul-1': true,
+    'modul-2': true,
+    'modul-3': true,
+    'modul-4': true,
+    'modul-5': true,
+    'son-test': true,
+  },
+};
 
 export function hashPin(pin) {
   const normalized = String(pin || '').trim();
@@ -96,10 +110,10 @@ function buildSeedStudents() {
   }));
 
   const kontrolSamples = [
-    { detective_code: 'DK-K201', grade: 6, pre: { gorselSuphe: 34, baglamKontrolu: 31, ucSaniyeFreni: 29, kanitUretimi: 28 }, completed_modules: ['modul-0'], xp: 50 },
-    { detective_code: 'DK-K202', grade: 7, pre: { gorselSuphe: 38, baglamKontrolu: 36, ucSaniyeFreni: 33, kanitUretimi: 30 }, completed_modules: ['modul-0'], xp: 50 },
-    { detective_code: 'DK-K203', grade: 6, pre: { gorselSuphe: 29, baglamKontrolu: 27, ucSaniyeFreni: 26, kanitUretimi: 25 }, completed_modules: ['modul-0'], xp: 50 },
-    { detective_code: 'DK-K204', grade: 8, pre: { gorselSuphe: 42, baglamKontrolu: 39, ucSaniyeFreni: 35, kanitUretimi: 34 }, completed_modules: ['modul-0'], xp: 50 },
+    { detective_code: 'DK-K201', grade: 6, pre: { gorselSuphe: 34, baglamKontrolu: 31, ucSaniyeFreni: 29, kanitUretimi: 28 }, completed_modules: ['modul-0'], xp: 0 },
+    { detective_code: 'DK-K202', grade: 7, pre: { gorselSuphe: 38, baglamKontrolu: 36, ucSaniyeFreni: 33, kanitUretimi: 30 }, completed_modules: ['modul-0'], xp: 0 },
+    { detective_code: 'DK-K203', grade: 6, pre: { gorselSuphe: 29, baglamKontrolu: 27, ucSaniyeFreni: 26, kanitUretimi: 25 }, completed_modules: ['modul-0'], xp: 0 },
+    { detective_code: 'DK-K204', grade: 8, pre: { gorselSuphe: 42, baglamKontrolu: 39, ucSaniyeFreni: 35, kanitUretimi: 34 }, completed_modules: ['modul-0'], xp: 0 },
     { detective_code: 'DK-K205', grade: 7, pre: { gorselSuphe: 31, baglamKontrolu: 30, ucSaniyeFreni: 28, kanitUretimi: 27 }, completed_modules: [], xp: 0 },
   ].map((s) => ({
     detective_code: s.detective_code,
@@ -159,11 +173,71 @@ function buildSeedStudents() {
 function buildSeedAssessments() {
   const now = new Date().toISOString();
   return [
-    { id: 'asm-1', detective_code: 'DK-D101', test_type: 'on_test', total_score: 45, max_score: 100, subscores: { gorselSuphe: 32, baglamKontrolu: 30, ucSaniyeFreni: 28, kanitUretimi: 26 }, duration_seconds: 540, created_at: now },
-    { id: 'asm-2', detective_code: 'DK-D102', test_type: 'on_test', total_score: 50, max_score: 100, subscores: { gorselSuphe: 38, baglamKontrolu: 34, ucSaniyeFreni: 30, kanitUretimi: 32 }, duration_seconds: 510, created_at: now },
-    { id: 'asm-3', detective_code: 'DK-D102', test_type: 'son_test', total_score: 90, max_score: 100, subscores: { gorselSuphe: 92, baglamKontrolu: 88, ucSaniyeFreni: 86, kanitUretimi: 90 }, duration_seconds: 460, created_at: now },
-    { id: 'asm-4', detective_code: 'DK-K201', test_type: 'on_test', total_score: 40, max_score: 100, subscores: { gorselSuphe: 34, baglamKontrolu: 31, ucSaniyeFreni: 29, kanitUretimi: 28 }, duration_seconds: 580, created_at: now },
-    { id: 'asm-5', detective_code: 'DK-JURI', test_type: 'on_test', total_score: 42, max_score: 100, subscores: { gorselSuphe: 34, baglamKontrolu: 30, ucSaniyeFreni: 28, kanitUretimi: 26 }, duration_seconds: 495, created_at: now },
+    { id: 'asm-1', detective_code: 'DK-D101', test_type: 'on_test', total_score: 45, max_score: 100, subscores: { tarihCografya: 40, piksel: 40, videoSafsata: 60, kusursuzluk: 40, avg_reaction_time_ms: 4850 }, duration_seconds: 540, created_at: now },
+    { id: 'asm-2', detective_code: 'DK-D101', test_type: 'son_test', total_score: 85, max_score: 100, subscores: { tarihCografya: 80, piksel: 80, videoSafsata: 100, kusursuzluk: 80, avg_reaction_time_ms: 3420 }, duration_seconds: 440, created_at: now },
+    { id: 'asm-3', detective_code: 'DK-D102', test_type: 'on_test', total_score: 50, max_score: 100, subscores: { tarihCografya: 60, piksel: 40, videoSafsata: 40, kusursuzluk: 60, avg_reaction_time_ms: 5120 }, duration_seconds: 510, created_at: now },
+    { id: 'asm-4', detective_code: 'DK-D102', test_type: 'son_test', total_score: 95, max_score: 100, subscores: { tarihCografya: 100, piksel: 100, videoSafsata: 80, kusursuzluk: 100, avg_reaction_time_ms: 3180 }, duration_seconds: 420, created_at: now },
+    { id: 'asm-5', detective_code: 'DK-D103', test_type: 'on_test', total_score: 40, max_score: 100, subscores: { tarihCografya: 40, piksel: 40, videoSafsata: 40, kusursuzluk: 40, avg_reaction_time_ms: 5600 }, duration_seconds: 580, created_at: now },
+    { id: 'asm-6', detective_code: 'DK-K201', test_type: 'on_test', total_score: 45, max_score: 100, subscores: { tarihCografya: 40, piksel: 40, videoSafsata: 60, kusursuzluk: 40, avg_reaction_time_ms: 5200 }, duration_seconds: 570, created_at: now },
+    { id: 'asm-7', detective_code: 'DK-K201', test_type: 'son_test', total_score: 50, max_score: 100, subscores: { tarihCografya: 40, piksel: 60, videoSafsata: 60, kusursuzluk: 40, avg_reaction_time_ms: 5050 }, duration_seconds: 545, created_at: now },
+    { id: 'asm-8', detective_code: 'DK-K202', test_type: 'on_test', total_score: 40, max_score: 100, subscores: { tarihCografya: 40, piksel: 40, videoSafsata: 40, kusursuzluk: 40, avg_reaction_time_ms: 5340 }, duration_seconds: 560, created_at: now },
+    { id: 'asm-9', detective_code: 'DK-K202', test_type: 'son_test', total_score: 45, max_score: 100, subscores: { tarihCografya: 40, piksel: 40, videoSafsata: 60, kusursuzluk: 40, avg_reaction_time_ms: 5180 }, duration_seconds: 535, created_at: now },
+    { id: 'asm-10', detective_code: 'DK-JURI', test_type: 'on_test', total_score: 45, max_score: 100, subscores: { tarihCografya: 40, piksel: 40, videoSafsata: 60, kusursuzluk: 40, avg_reaction_time_ms: 4720 }, duration_seconds: 495, created_at: now },
+    { id: 'asm-11', detective_code: 'DK-D101', test_type: 'likert_olcek', total_score: 56, max_score: 75, subscores: { relative_deprivation_avg: 3.73 }, answers: {}, duration_seconds: 180, created_at: now },
+    { id: 'asm-12', detective_code: 'DK-D102', test_type: 'likert_son', total_score: 29, max_score: 75, subscores: { relative_deprivation_avg: 1.93 }, answers: {}, duration_seconds: 150, created_at: now },
+    { id: 'asm-13', detective_code: 'DK-K201', test_type: 'likert_olcek', total_score: 54, max_score: 75, subscores: { relative_deprivation_avg: 3.6 }, answers: {}, duration_seconds: 190, created_at: now },
+    { id: 'asm-14', detective_code: 'DK-K201', test_type: 'likert_son', total_score: 52, max_score: 75, subscores: { relative_deprivation_avg: 3.47 }, answers: {}, duration_seconds: 185, created_at: now },
+  ];
+}
+
+function buildSeedInteractions() {
+  const now = new Date().toISOString();
+  return [
+    {
+      id: 'int-seed-1',
+      detective_code: 'DK-D101',
+      module_id: 'modul-2',
+      interaction_type: 'triple_context_stage1',
+      score: 2,
+      payload: { caseId: 'm2-vaka-1', assignedTone: 'cold', selectedAdjectives: ['Gizemli', 'Ürkütücü', 'Düzenli'], biasedCount: 2, falseMemoryErrorCount: 1 },
+      created_at: now,
+    },
+    {
+      id: 'int-seed-2',
+      detective_code: 'DK-D102',
+      module_id: 'modul-2',
+      interaction_type: 'triple_context_stage1',
+      score: 3,
+      payload: { caseId: 'm2-vaka-2', assignedTone: 'warm', selectedAdjectives: ['Büyülü', 'Bilimsel', 'Planlı'], biasedCount: 1, falseMemoryErrorCount: 0 },
+      created_at: now,
+    },
+    {
+      id: 'int-seed-3',
+      detective_code: 'DK-D101',
+      module_id: 'modul-3',
+      interaction_type: '3s_sabitle',
+      score: 1,
+      payload: { caseId: 'm3-vaka-1', freeze_time_s: 2.4, selectedHook: 'Sahte Aciliyet + Siren Sesi + Kırmızı Dev Yazı', hookCorrect: true },
+      created_at: now,
+    },
+    {
+      id: 'int-seed-4',
+      detective_code: 'DK-D102',
+      module_id: 'modul-4',
+      interaction_type: 'scratch_reality_completed',
+      score: 5,
+      payload: { caseId: 'm4-vaka-1', envy_before: 7, envy_after: 2, envy_delta: 5, scratched_percent: 78 },
+      created_at: now,
+    },
+    {
+      id: 'int-seed-5',
+      detective_code: 'DK-D104',
+      module_id: 'modul-4',
+      interaction_type: 'scratch_reality_completed',
+      score: 4,
+      payload: { caseId: 'm4-vaka-2', envy_before: 6, envy_after: 2, envy_delta: 4, scratched_percent: 69 },
+      created_at: now,
+    },
   ];
 }
 
@@ -173,31 +247,119 @@ function buildSeedVibeCards() {
     {
       id: 'vc-1',
       detective_code: 'DK-D102',
-      title: 'Altın Işık Tuzağına Karşı 3 Adım Kalkanı',
-      target_trap: 'Algoritmik Göz Kamaşması (Aşırı Parlak Doğa Görselleri)',
-      verification_steps: [
-        'Gölge yönlerini tek tek kontrol et',
-        'Su yansıması ile gökyüzünü karşılaştır',
-        'Bilimsel doğa ansiklopedisinden mekânı doğrula',
-      ],
-      prompt_used: '11 yaş düzeyinde aşırı parlak sentetik manzaralardaki gölge hatalarını anlatan kalkan kartı üret.',
+      mode: 'vibe_coding',
+      card_type: 'Algoritmik Göz Kamaşması',
+      title: 'Tuz Gölünde Palmiye Tuzağını Yakala',
+      target_trap: 'Algoritmik Göz Kamaşması (Eko-Serap)',
+      prompt_used:
+        '11 yaş düzeyinde kışın Tuz Gölünde tropik palmiye ve kutup ışığı gösteren sentetik görseli test eden 3 şıklı kanıt kartı üret.',
       values_tag: 'Dürüstlük',
-      approved_for_showcase: true,
+      image_a_url: getModule1SceneDataUrl('m1-cog-1'),
+      image_a_label: 'Şüpheli Eko-Serap Görseli',
+      image_b_url: getModule4RealityDataUrl('m4-vaka-2'),
+      image_b_label: 'Gerçek İklim & Kadraj Karşılaştırması',
+      web2_url: '',
+      question: 'Bu görselin sentetik olduğunu kanıtlayan en güçlü coğrafi çelişki nedir?',
+      options: [
+        'Karlı İç Anadolu tuz düzlüğünde tropik palmiye ve öğle vakti kutup ışığı bulunamaz.',
+        'Fotoğrafın köşesinde tarih yazmıyor.',
+        'Suyun rengi çok açık mavi görünüyor.',
+      ],
+      correct_index: 0,
+      evidence_note: 'İklim kuşağı, bitki örtüsü ve enlem bilgisi değişmez doğa ölçütleridir.',
+      verification_steps: [
+        'Bölgenin gerçek iklim ve bitki örtüsünü kontrol et',
+        'Su yansımasının gökyüzü ile tutarlılığına bak',
+      ],
+      status: 'approved',
+      reactions: { harika_kanit: 14, cok_sasirticiydi: 9, dikkatimi_gelistirdi: 11 },
+      rubric: { originality: 4, visualTextFit: 4, scientificAccuracy: 4, interactivity: 4, total: 16 },
       created_at: now,
     },
     {
       id: 'vc-2',
       detective_code: 'DK-D101',
-      title: 'Siren Sesinde Duraklama Freni',
-      target_trap: 'Bilişsel Darbe (İlk 3 Saniye Aciliyet Başlıkları)',
-      verification_steps: [
-        'Videonun sesini kapat ve 3 saniye nefes al',
-        'Aciliyet uyandıran dev kırmızı yazıyı görmezden gel',
-        'Resmî kurum duyurusu olup olmadığına bak',
-      ],
-      prompt_used: 'Kısa dikey video akışlarındaki panik başlıklarına karşı öz-denetim kartı tasarla.',
+      mode: 'vibe_coding',
+      card_type: 'Üçlü Bağlam / Piksel',
+      title: 'Aynı Parka İki Farklı Işık Çerçevesi',
+      target_trap: 'Işık Çerçeveleme ve Sahte Bellek',
+      prompt_used:
+        'Soğuk karanlık ışık ile sıcak altın ışık çerçevesinin aynı park haberini nasıl farklı hissettirdiğini gösteren ikili kart hazırla.',
       values_tag: 'Öz-Denetim',
-      approved_for_showcase: true,
+      image_a_url: getModule2SceneDataUrl('m2-vaka-1', 'cold'),
+      image_a_label: 'Soğuk / Tekinsiz Çerçeve',
+      image_b_url: getModule2SceneDataUrl('m2-vaka-1', 'warm'),
+      image_b_label: 'Sıcak / Halo Işık Çerçevesi',
+      web2_url: '',
+      question: 'İki görsel arasındaki farkı gördüğünde haberi doğrulamak için neye güvenmelisin?',
+      options: [
+        'Renk filtresinin yarattığı ilk heyecana',
+        'Işık tonunu görmezden gelip düz metindeki saat, yer ve katılımcı bilgisine',
+        'Karanlık olan görseli hemen tehlikeli saymaya',
+      ],
+      correct_index: 1,
+      evidence_note: 'Işık sıcaklığı duygumuzu yönetebilir; değişmeyen kanıt somut olgulardır.',
+      verification_steps: ['Işık filtresini yok say', 'Düz metindeki tarih ve sayıları oku'],
+      status: 'approved',
+      reactions: { harika_kanit: 10, cok_sasirticiydi: 12, dikkatimi_gelistirdi: 8 },
+      rubric: { originality: 4, visualTextFit: 4, scientificAccuracy: 4, interactivity: 3, total: 15 },
+      created_at: now,
+    },
+    {
+      id: 'vc-3',
+      detective_code: 'DK-D104',
+      mode: 'vibe_coding',
+      card_type: 'Kusursuzluk İllüzyonu',
+      title: '10 Santimetrelik Masa Vitrinine Kanma',
+      target_trap: 'Kusursuzluk İllüzyonu ve Göreceli Yoksunluk',
+      prompt_used:
+        'Parlak çalışma masası vitriniyle gerçek öğrenci masasını karşılaştıran mütevazılık odaklı doğrulama kartı oluştur.',
+      values_tag: 'Tasarruf',
+      image_a_url: getModule2SceneDataUrl('m2-vaka-4', 'warm'),
+      image_a_label: 'Parlak Vitrin Işığı',
+      image_b_url: getModule4RealityDataUrl('m4-vaka-1'),
+      image_b_label: 'Kadraj Dışı Doğal Gerçeklik',
+      web2_url: '',
+      question: 'Vitrin fotoğraflarını gördüğümüzde kendi çalışma ortamımız için nasıl düşünmeliyiz?',
+      options: [
+        'Aynı ekipmanları almadan başarılı olamayacağımızı düşünmeliyiz.',
+        'Fotoğrafın yalnızca seçilmiş küçük bir köşe olduğunu bilip kendi emeğimize değer vermeliyiz.',
+        'Masamızı hiç temizlememeliyiz.',
+      ],
+      correct_index: 1,
+      evidence_note: 'Gerçek başarı dekorasyonla değil, düzenli emekle ve tasarrufla kazanılır.',
+      verification_steps: ['Kadraj dışını düşün', 'Kendi gerçek çabanı vitrinle kıyaslama'],
+      status: 'approved',
+      reactions: { harika_kanit: 16, cok_sasirticiydi: 7, dikkatimi_gelistirdi: 15 },
+      rubric: { originality: 4, visualTextFit: 3, scientificAccuracy: 4, interactivity: 4, total: 15 },
+      created_at: now,
+    },
+    {
+      id: 'vc-pending-1',
+      detective_code: 'DK-D103',
+      mode: 'vibe_coding',
+      card_type: 'Algoritmik Göz Kamaşması',
+      title: '1920 Meydanında LED Saat Otopsisi',
+      target_trap: 'Anakronizm (Zaman Hatası)',
+      prompt_used: 'Tarihi meydan görselindeki dijital LED saat hatasını soran mini test kartı üret.',
+      values_tag: 'Sorumluluk',
+      image_a_url: getModule1SceneDataUrl('m1-tarih-1'),
+      image_a_label: '1920 İddialı Meydan Sahnesi',
+      image_b_url: getModule1SceneDataUrl('m1-tarih-3'),
+      image_b_label: 'Benzer Zaman Hatası Örneği',
+      web2_url: '',
+      question: 'Bu görselde 1920 yılına ait olamayacak nesne hangisidir?',
+      options: [
+        'Taş kemer üzerindeki kırmızı dijital LED saat',
+        'Meydanın taş zemini',
+        'Dükkânın ahşap kapısı',
+      ],
+      correct_index: 0,
+      evidence_note: 'Dijital LED ekranlar 20. yüzyılın ikinci yarısında yaygınlaşmıştır.',
+      verification_steps: ['Nesnelerin icat tarihini kontrol et'],
+      status: 'pending',
+      reactions: { harika_kanit: 0, cok_sasirticiydi: 0, dikkatimi_gelistirdi: 0 },
+      rubric: null,
       created_at: now,
     },
   ];
@@ -232,12 +394,43 @@ export function ensureSeeded() {
   }
   const existingInteractions = readLocal(STORAGE_KEYS.INTERACTIONS, null);
   if (!existingInteractions) {
-    writeLocal(STORAGE_KEYS.INTERACTIONS, []);
+    writeLocal(STORAGE_KEYS.INTERACTIONS, buildSeedInteractions());
   }
   const existingCards = readLocal(STORAGE_KEYS.VIBE_CARDS, null);
   if (!existingCards) {
     writeLocal(STORAGE_KEYS.VIBE_CARDS, buildSeedVibeCards());
   }
+  const existingSettings = readLocal(STORAGE_KEYS.PORTAL_SETTINGS, null);
+  if (!existingSettings) {
+    writeLocal(STORAGE_KEYS.PORTAL_SETTINGS, DEFAULT_SETTINGS);
+  }
+}
+
+export function getPortalSettings() {
+  ensureSeeded();
+  const stored = readLocal(STORAGE_KEYS.PORTAL_SETTINGS, DEFAULT_SETTINGS);
+  return {
+    ...DEFAULT_SETTINGS,
+    ...stored,
+    moduleLocks: {
+      ...DEFAULT_SETTINGS.moduleLocks,
+      ...(stored?.moduleLocks || {}),
+    },
+  };
+}
+
+export function updatePortalSettings(patch) {
+  const current = getPortalSettings();
+  const next = {
+    ...current,
+    ...patch,
+    moduleLocks: {
+      ...current.moduleLocks,
+      ...(patch?.moduleLocks || {}),
+    },
+  };
+  writeLocal(STORAGE_KEYS.PORTAL_SETTINGS, next);
+  return next;
 }
 
 export function getStorageMode() {
@@ -312,6 +505,7 @@ export async function getStudentByCode(detectiveCode) {
 
 export async function registerStudent({ grade, inviteCode, pin, consentConfirmed }) {
   ensureSeeded();
+  const settings = getPortalSettings();
   const cleanInvite = String(inviteCode || '').trim().toUpperCase();
   const cleanPin = String(pin || '').trim();
   const parsedGrade = Number(grade);
@@ -327,12 +521,14 @@ export async function registerStudent({ grade, inviteCode, pin, consentConfirmed
   }
 
   let groupType = null;
-  if (cleanInvite === INVITE_CODE_DENEY) {
+  if (cleanInvite === settings.inviteCodeDeney) {
     groupType = 'deney';
-  } else if (cleanInvite === INVITE_CODE_KONTROL) {
+  } else if (cleanInvite === settings.inviteCodeKontrol) {
     groupType = 'kontrol';
   } else {
-    throw new Error('Davet kodu geçersiz. Öğretmeninden aldığın Deney (DENEY2027) veya Kontrol (KONTROL2027) kodunu gir.');
+    throw new Error(
+      `Davet kodu geçersiz. Öğretmeninden aldığın Deney (${settings.inviteCodeDeney}) veya Kontrol (${settings.inviteCodeKontrol}) kodunu gir.`
+    );
   }
 
   const localStudents = readLocal(STORAGE_KEYS.STUDENTS, []);
@@ -373,10 +569,7 @@ export async function registerStudent({ grade, inviteCode, pin, consentConfirmed
   if (isSupabaseConfigured && navigator.onLine) {
     try {
       const { baseline_profile: _bp, ...dbPayload } = newStudent;
-      const { error } = await supabase.from('students').insert(dbPayload);
-      if (error) {
-        // Bulut yazımı başarısız olursa yerelde sakla
-      }
+      await supabase.from('students').insert(dbPayload);
     } catch {
       // Sessiz yerel yedek
     }
@@ -528,28 +721,113 @@ export async function getModuleInteractions(detectiveCode = null) {
 
 export async function getVibeCards() {
   ensureSeeded();
+  const localCards = readLocal(STORAGE_KEYS.VIBE_CARDS, []);
   if (isSupabaseConfigured && navigator.onLine) {
     try {
       const { data, error } = await supabase.from('vibe_cards').select('*').order('created_at', { ascending: false });
-      if (!error && Array.isArray(data) && data.length > 0) return data;
+      if (!error && Array.isArray(data) && data.length > 0) {
+        return data.map((c) => ({
+          status: c.approved_for_showcase ? 'approved' : 'pending',
+          reactions: { harika_kanit: 0, cok_sasirticiydi: 0, dikkatimi_gelistirdi: 0 },
+          ...c,
+        }));
+      }
     } catch {
       // Yerel yedek
     }
   }
-  return readLocal(STORAGE_KEYS.VIBE_CARDS, []);
+  return localCards;
 }
 
 export async function saveVibeCard(card) {
   ensureSeeded();
   const entry = {
     id: `vc-${Date.now()}`,
-    approved_for_showcase: true,
+    status: 'pending',
+    approved_for_showcase: false,
+    reactions: { harika_kanit: 0, cok_sasirticiydi: 0, dikkatimi_gelistirdi: 0 },
+    rubric: null,
     created_at: new Date().toISOString(),
     ...card,
   };
   const list = readLocal(STORAGE_KEYS.VIBE_CARDS, []);
   writeLocal(STORAGE_KEYS.VIBE_CARDS, [entry, ...list]);
   return entry;
+}
+
+export async function reviewVibeCard(cardId, { status, rubric = null }) {
+  ensureSeeded();
+  const list = readLocal(STORAGE_KEYS.VIBE_CARDS, []);
+  const next = list.map((c) =>
+    c.id === cardId
+      ? {
+          ...c,
+          status,
+          approved_for_showcase: status === 'approved',
+          rubric: rubric || c.rubric,
+          reviewed_at: new Date().toISOString(),
+        }
+      : c
+  );
+  writeLocal(STORAGE_KEYS.VIBE_CARDS, next);
+  return next.find((c) => c.id === cardId) || null;
+}
+
+const ALLOWED_REACTIONS = ['harika_kanit', 'cok_sasirticiydi', 'dikkatimi_gelistirdi'];
+
+export async function reactToVibeCard(cardId, reactionKey) {
+  if (!ALLOWED_REACTIONS.includes(reactionKey)) return null;
+  ensureSeeded();
+  const list = readLocal(STORAGE_KEYS.VIBE_CARDS, []);
+  const next = list.map((c) => {
+    if (c.id !== cardId) return c;
+    const baseReactions = c.reactions || { harika_kanit: 0, cok_sasirticiydi: 0, dikkatimi_gelistirdi: 0 };
+    return {
+      ...c,
+      reactions: {
+        ...baseReactions,
+        [reactionKey]: (baseReactions[reactionKey] || 0) + 1,
+      },
+    };
+  });
+  writeLocal(STORAGE_KEYS.VIBE_CARDS, next);
+  return next.find((c) => c.id === cardId) || null;
+}
+
+export async function saveAiChatLog(logItem) {
+  ensureSeeded();
+  const entry = {
+    id: `ai-${Date.now()}`,
+    created_at: new Date().toISOString(),
+    ...logItem,
+  };
+  const list = readLocal(STORAGE_KEYS.AI_LOGS, []);
+  writeLocal(STORAGE_KEYS.AI_LOGS, [entry, ...list].slice(0, 200));
+  return entry;
+}
+
+export function exportAllLocalDataJson() {
+  ensureSeeded();
+  return {
+    exportedAt: new Date().toISOString(),
+    students: readLocal(STORAGE_KEYS.STUDENTS, []),
+    assessments: readLocal(STORAGE_KEYS.ASSESSMENTS, []),
+    interactions: readLocal(STORAGE_KEYS.INTERACTIONS, []),
+    vibeCards: readLocal(STORAGE_KEYS.VIBE_CARDS, []),
+    portalSettings: getPortalSettings(),
+  };
+}
+
+export function importAllLocalDataJson(payload) {
+  if (!payload || typeof payload !== 'object') {
+    throw new Error('Geçersiz JSON yedek dosyası.');
+  }
+  if (Array.isArray(payload.students)) writeLocal(STORAGE_KEYS.STUDENTS, payload.students);
+  if (Array.isArray(payload.assessments)) writeLocal(STORAGE_KEYS.ASSESSMENTS, payload.assessments);
+  if (Array.isArray(payload.interactions)) writeLocal(STORAGE_KEYS.INTERACTIONS, payload.interactions);
+  if (Array.isArray(payload.vibeCards)) writeLocal(STORAGE_KEYS.VIBE_CARDS, payload.vibeCards);
+  if (payload.portalSettings) writeLocal(STORAGE_KEYS.PORTAL_SETTINGS, payload.portalSettings);
+  return true;
 }
 
 export async function getPromptLogbook() {

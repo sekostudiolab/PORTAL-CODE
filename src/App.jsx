@@ -16,7 +16,11 @@ import Modul1Page from './pages/modul-1-page';
 import Modul2Page from './pages/modul-2-page';
 import Modul3Page from './pages/modul-3-page';
 import Modul4Page from './pages/modul-4-page';
-import UpcomingModulePage from './pages/upcoming-module-page';
+import Modul5Page from './pages/modul-5-page';
+import VitrinPage from './pages/vitrin-page';
+import MezuniyetPage from './pages/mezuniyet-page';
+import RehberAiPage from './pages/rehber-ai-page';
+import AdminPage from './pages/admin-page';
 
 export default function App() {
   return (
@@ -35,19 +39,17 @@ export default function App() {
               <Route path="/veli-ogretmen" element={<ParentTeacherPage />} />
               <Route path="/etik" element={<EthicsPage />} />
 
-              {/* Faz 2 modül rotaları */}
+              {/* Faz 2 ve Faz 3 tüm modül ve alt sayfa rotaları (16 sayfa aktif) */}
               <Route path="/modul-0" element={<Modul0Page />} />
               <Route path="/modul-1" element={<Modul1Page />} />
               <Route path="/modul-2" element={<Modul2Page />} />
               <Route path="/modul-3" element={<Modul3Page />} />
               <Route path="/modul-4" element={<Modul4Page />} />
-
-              {/* Faz 3 ve Faz 4 alt sayfa rotaları */}
-              <Route path="/modul-5" element={<UpcomingModulePage />} />
-              <Route path="/vitrin" element={<UpcomingModulePage />} />
-              <Route path="/mezuniyet" element={<UpcomingModulePage />} />
-              <Route path="/rehber-ai" element={<UpcomingModulePage />} />
-              <Route path="/admin" element={<UpcomingModulePage />} />
+              <Route path="/modul-5" element={<Modul5Page />} />
+              <Route path="/vitrin" element={<VitrinPage />} />
+              <Route path="/mezuniyet" element={<MezuniyetPage />} />
+              <Route path="/rehber-ai" element={<RehberAiPage />} />
+              <Route path="/admin" element={<AdminPage />} />
 
               <Route path="*" element={<Navigate to="/" replace />} />
             </Routes>

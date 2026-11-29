@@ -2,6 +2,7 @@ import React, { createContext, useCallback, useContext, useEffect, useMemo, useR
 import { MODULES, RANKS } from '../data/contentConfig';
 import {
   ensureSeeded,
+  getPortalSettings,
   getStorageMode,
   getStudentByCode,
   loginStudent,
@@ -43,6 +44,11 @@ export function AuthProvider({ children }) {
   const [sessionNotice, setSessionNotice] = useState('');
   const [idleWarning, setIdleWarning] = useState(false);
   const [storageInfo, setStorageInfo] = useState(() => getStorageMode());
+  const [portalSettings, setPortalSettings] = useState(() => getPortalSettings());
+
+  const refreshPortalSettings = useCallback(() => {
+    setPortalSettings(getPortalSettings());
+  }, []);
 
   const idleTimerRef = useRef(null);
   const warningTimerRef = useRef(null);
@@ -279,9 +285,26 @@ export function AuthProvider({ children }) {
       if (role === 'jury_demo' || role === 'admin') {
         return { status: 'unlocked', unlocked: true, reason: 'Jüri Demo / Yönetici erişimiyle açık.' };
       }
+
+      const locks = portalSettings?.moduleLocks || {};
+      if (moduleId !== 'modul-0' && locks[moduleId] === false) {
+        return {
+          status: 'admin_locked',
+          unlocked: false,
+          reason: 'Bu modül öğretmen/araştırmacı tarafından geçici olarak kilitlenmiştir.',
+        };
+      }
+
       if (role === 'kontrol') {
-        if (moduleId === 'modul-0') {
+        if (moduleId === 'modul-0' || moduleId === 'son-test') {
           return { status: 'unlocked', unlocked: true, reason: 'Başlangıç ve Son Ölçüm modülü açık.' };
+        }
+        if (portalSettings?.unlockControlAfterPostTest) {
+          return {
+            status: 'unlocked',
+            unlocked: true,
+            reason: 'Son Test sonrası bekleme listesi adaleti kapsamında erişim açıldı.',
+          };
         }
         return {
           status: 'control_waitlist',
@@ -291,6 +314,9 @@ export function AuthProvider({ children }) {
         };
       }
       // deney rolü: sıralı kilit mantığı
+      if (moduleId === 'son-test') {
+        return { status: 'unlocked', unlocked: true, reason: 'Son Test ve Mezuniyet ölçümü açık.' };
+      }
       const mod = MODULES.find((m) => m.id === moduleId);
       if (!mod || !mod.prerequisite) {
         return { status: 'unlocked', unlocked: true, reason: 'Başlangıç modülü açık.' };
@@ -306,7 +332,7 @@ export function AuthProvider({ children }) {
         reason: `Bu görevi açmak için önce "${prereqMod?.shortTitle || mod.prerequisite}" modülünü tamamlamalısın.`,
       };
     },
-    [role, user]
+    [role, user, portalSettings]
   );
 
   const value = useMemo(
@@ -320,6 +346,8 @@ export function AuthProvider({ children }) {
       idleWarning,
       dismissIdleWarning: resetIdleTimers,
       storageInfo,
+      portalSettings,
+      refreshPortalSettings,
       register,
       login,
       logout,
@@ -339,6 +367,8 @@ export function AuthProvider({ children }) {
       idleWarning,
       resetIdleTimers,
       storageInfo,
+      portalSettings,
+      refreshPortalSettings,
       register,
       login,
       logout,
