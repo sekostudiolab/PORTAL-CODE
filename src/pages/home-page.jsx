@@ -65,19 +65,19 @@ export default function HomePage() {
               </div>
 
               <h1 className="font-display font-extrabold text-3xl sm:text-5xl tracking-tight leading-tight">
-                Yasaklarla Değil,{' '}
+                Çifte Kalkanla Güçlen:{' '}
                 <span className="text-transparent bg-clip-text bg-gradient-to-r from-teal-300 to-sky-400">
-                  Bilişsel Bağışıklıkla
-                </span>{' '}
-                Güçlen!
+                  15 Yaş Öncesi Dijital Ehliyet
+                </span>
               </h1>
 
               <p className="text-base sm:text-lg text-slate-300 leading-relaxed max-w-2xl">
-                15 yaşına kadar sadece yasaklarla korunup bir anda yapay zekâ içeriklerinin ortasında kalma
-                (<strong className="text-white">15 Yaş Uçurumu</strong>). Çok parlak görsellerin oluşturduğu{' '}
-                <strong className="text-amber-300">Algoritmik Göz Kamaşması</strong> ve hızlı akışlardaki{' '}
+                Türkiye’de yürürlüğe giren <strong className="text-white">15 yaş altı sosyal medya hesabı açma yasağı
+                ve e-Devlet kimlik doğrulama düzenlemesi</strong>, seni zararlı algoritmalardan koruyan ilk dışsal kalkanı
+                kurar. <strong className="text-teal-300">Dijital Ehliyet 101</strong> ise bu korumayı tamamlayan ikinci
+                içsel kalkandır: <strong className="text-amber-300">Algoritmik Göz Kamaşması</strong> ve{' '}
                 <strong className="text-rose-300">Bilişsel Darbe / Bilişsel Sıkışma</strong> tuzaklarına otopsi yaparak
-                kendi dijital kalkanını kur.
+                değer temelli <strong className="text-white">Bilişsel Bağışıklık</strong> kazan!
               </p>
 
               <div className="flex flex-wrap items-center gap-3 pt-2">
@@ -242,6 +242,45 @@ export default function HomePage() {
         </div>
       </section>
 
+      {/* 2B. Çifte Kalkan Modeli Özeti */}
+      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div className="rounded-3xl bg-white border border-slate-200 p-6 sm:p-8 lab-card-shadow">
+          <div className="max-w-3xl mb-6">
+            <span className="text-xs font-bold uppercase tracking-wider text-immune-teal">
+              Yasal Düzenleme + Bilişsel Eğitim Bütünleşmesi
+            </span>
+            <h2 className="mt-1 font-display font-extrabold text-2xl sm:text-3xl text-slate-900">
+              Çifte Kalkan Modeli Nasıl Çalışır?
+            </h2>
+            <p className="mt-2 text-sm text-slate-600">
+              Yasal koruma dışarıdan kapıyı güvene alır; değer temelli medya otopsisi eğitimi ise senin zihnini içeriden güçlendirir.
+            </p>
+          </div>
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div className="rounded-2xl bg-blue-50/70 border border-blue-200 p-5">
+              <span className="font-mono text-xs font-bold text-shield-blue">1. KALKAN • DIŞSAL YASAL KALKAN</span>
+              <h3 className="mt-1 font-display font-bold text-lg text-slate-900">
+                15 Yaş Altı Sosyal Medya Yasağı & e-Devlet Doğrulama
+              </h3>
+              <p className="mt-2 text-xs sm:text-sm text-slate-700 leading-relaxed">
+                Türkiye’de yürürlüğe giren yasal düzenleme, 15 yaş altı çocukların sosyal medya hesabı açmasını e-Devlet
+                kimlik doğrulaması ile engelleyerek algoritmik risklere karşı zaman kazandırır.
+              </p>
+            </div>
+            <div className="rounded-2xl bg-teal-50/70 border border-teal-200 p-5">
+              <span className="font-mono text-xs font-bold text-immune-teal">2. KALKAN • İÇSEL BİLİŞSEL & DEĞER KALKANI</span>
+              <h3 className="mt-1 font-display font-bold text-lg text-slate-900">
+                Dijital Ehliyet 101 & 3 Değer Filtresi
+              </h3>
+              <p className="mt-2 text-xs sm:text-sm text-slate-700 leading-relaxed">
+                Öğrenci 15 yaşına gelmeden önce güvenli laboratuvarda sentetik görselleri ve hızlı akış kancalarını çözer;
+                <strong> Doğruluk, Empati ve Sorumluluk</strong> filtreleriyle etik karar becerisi kazanır.
+              </p>
+            </div>
+          </div>
+        </div>
+      </section>
+
       {/* 3. 5 Duraklı Yolculuk Haritası */}
       <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-8">
@@ -277,8 +316,14 @@ export default function HomePage() {
                   </span>
                   <span className="font-mono text-xs font-bold text-immune-teal">+{stop.xpReward} XP</span>
                 </div>
-                <h3 className="mt-3 font-display font-bold text-base text-slate-900">{stop.shortTitle}</h3>
-                <p className="mt-2 text-xs text-slate-600 leading-relaxed">{stop.description}</p>
+                <h3 className="mt-3 font-display font-bold text-base text-slate-900">
+                  {stop.order === 5 ? 'Modül 5: Dijital Direksiyon ve Etik Karar Simülasyonu' : stop.shortTitle}
+                </h3>
+                <p className="mt-2 text-xs text-slate-600 leading-relaxed">
+                  {stop.order === 5
+                    ? 'Gerçek ile manipülasyonu karma akışta ayır ve 3 Değer Filtresiyle etik karar ver.'
+                    : stop.description}
+                </p>
               </div>
               <div className="mt-4 pt-3 border-t border-slate-100 flex items-center justify-between text-xs font-semibold text-shield-blue">
                 <span>{stop.duration}</span>

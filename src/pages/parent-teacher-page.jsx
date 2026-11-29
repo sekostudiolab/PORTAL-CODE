@@ -39,12 +39,12 @@ const WEEKLY_PLAN = [
   },
   {
     week: '4. Hafta',
-    title: 'Bilişsel Kalkan Kartı Üretimi ve Mezuniyet',
+    title: 'Dijital Direksiyon ve Etik Karar Simülasyonu + Mezuniyet',
     duration: '1 Ders Saati (40 dk)',
-    modules: 'Modül 5 (Atölye) + Vitrin + Son Test & Dijital Ehliyet',
+    modules: 'Modül 5 (Model 2C: Dijital Direksiyon) + Son Test & Dijital Ehliyet',
     objectives: [
-      'Türkçe istemlerle akranlarına yönelik kendi Bilişsel Bağışıklık kartını üretir.',
-      'Eşdeğer Son Testi tamamlayarak Ön/Son gelişim grafiğini inceler ve Dijital Ehliyet alır.',
+      'Karma bir medya akışında gerçek ile manipülasyonu Dijital Paranoya (yanlış alarm) tuzağına düşmeden ayırır.',
+      '3 Değer Filtresi (Doğruluk, Empati, Sorumluluk) ile etik karar verip eşdeğer Son Testi tamamlar ve Dijital Ehliyet alır.',
     ],
     mebNote: 'Kontrol grubuna bilimsel ölçüm sonrası tüm modüller bekleme listesi adaletiyle açılır.',
   },
@@ -55,31 +55,31 @@ const TYMM_ROWS = [
     module: 'Modül 1: Göz Kamaşması Büyüteci',
     value: 'Dürüstlük ve Hakikat Arayışı',
     outcome: 'Görselin çekiciliğine kapılmadan ışık, gölge ve doku kanıtlarını inceler.',
-    indicator: 'En az 3 görsel vakada sentetik ipuçlarını doğru işaretleme ve Kanıt Gözü rozeti.',
+    indicator: '6 görsel vakada sentetik ipuçlarını doğru işaretleme ve Zaman ve Mekân Dedektifi rozeti.',
   },
   {
     module: 'Modül 2: Üçlü Bağlam Perdesi',
     value: 'Sorumluluk ve Adalet',
     outcome: 'Bir bilgiyi veya görseli bağlamından koparmadan bütünüyle değerlendirir.',
-    indicator: 'Kırpılmış kare ile tam olay arasındaki anlam farkını açıklama.',
+    indicator: 'Kırpılmış kare ve ışık çerçevesinin sahte belleğe etkisini açıklama ve Piksel Kalkanı rozeti.',
   },
   {
     module: 'Modül 3: 3 Saniye Kancası Otopsisi',
     value: 'Öz-Denetim ve Sabır',
     outcome: 'Bilişsel Sıkışma yaratan hızlı akışlarda dürtüsel paylaşımı durdurur.',
-    indicator: 'Aciliyet kancası altında 3 saniyelik doğrulama frenini uygulama.',
+    indicator: 'Aciliyet kancası altında 3S frenini uygulama ve Kanca Kırıcı rozeti.',
   },
   {
     module: 'Modül 4: Gerçeği Kazı Laboratuvarı',
-    value: 'Eleştirel Merak ve Çalışkanlık',
-    outcome: 'Kusursuzluk filtrelerinin altındaki ham veriyi ve kaynağı araştırır.',
-    indicator: 'Filtre katmanı ile gerçek ölçüm verisi arasındaki çelişkiyi raporlama.',
+    value: 'Mütevazılık, Tasarruf ve Aile Bütünlüğü',
+    outcome: 'Kusursuzluk filtrelerinin altındaki ham gerçeği görerek öz-değerini korur.',
+    indicator: 'Kazı-Kazan sonrası envy_delta azalması ve Hakikat Aynası rozeti.',
   },
   {
-    module: 'Modül 5: Bilişsel Kalkan Atölyesi',
-    value: 'Saygı, Empati ve Yardımlaşma',
-    outcome: 'Akranlarını yanıltıcı içeriklerden korumak için anlaşılır doğrulama kartı üretir.',
-    indicator: 'Vitrinde yayımlanan değer odaklı Bilişsel Kalkan kartı.',
+    module: 'Modül 5: Dijital Direksiyon ve Etik Karar Simülasyonu (Model 2C)',
+    value: 'Doğruluk, Empati ve Sorumluluk (3 Değer Filtresi)',
+    outcome: 'Karma akışta gerçek ile manipülasyonu yanlış alarma düşmeden ayırıp etik karar verir.',
+    indicator: 'Model 2C simülasyonu başarısı ve Dijital Direksiyon ve Etik Sürücü rozeti.',
   },
 ];
 
@@ -89,14 +89,16 @@ export default function ParentTeacherPage() {
       <section className="rounded-3xl bg-gradient-to-br from-lab-navy via-slate-900 to-teal-950 text-white p-6 sm:p-10">
         <span className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-teal-300">
           <HeartHandshake className="w-4 h-4" />
-          Eğitim Ekosistemi Rehberi
+          Çifte Kalkan Modeli • Eğitim Ekosistemi Rehberi
         </span>
         <h1 className="mt-2 font-display font-extrabold text-2xl sm:text-4xl">
           Öğretmen ve Veli Rehberi
         </h1>
         <p className="mt-2 text-sm sm:text-base text-slate-300 max-w-3xl leading-relaxed">
-          Yasaklar çocuğumuzu geçici olarak ekrandan uzak tutabilir ama dijital bağışıklık kazandırmaz. Bu sayfa,
-          veliler için ev içi iletişim rehberini ve öğretmenler için 4 haftalık TYMM uyumlu ders planını içerir.
+          Türkiye’de yürürlüğe giren 15 yaş altı sosyal medya hesabı açma yasağı ve e-Devlet kimlik doğrulama
+          düzenlemesi güçlü bir dışsal yasal kalkan sağlar. Dijital Ehliyet 101 ise bu yasal kalkanı değer temelli
+          Bilişsel Bağışıklık ile tamamlar (<strong>Çifte Kalkan Modeli</strong>). Bu sayfada ev içi iletişim rehberini
+          ve 4 haftalık TYMM uyumlu ders planını bulabilirsiniz.
         </p>
       </section>
 

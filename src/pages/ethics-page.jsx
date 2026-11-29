@@ -15,8 +15,8 @@ const FAQ_ITEMS = [
     a: 'Kısa dikey video akışlarındaki ani ses, hızlı geçiş ve şok başlıkların beynimizin düşünme masasına bir anda yük bindirmesine Bilişsel Darbe; bu yük yüzünden doğruyu kontrol edemememize Bilişsel Sıkışma denir.',
   },
   {
-    q: '4. "15 Yaş Uçurumu" neden önemli bir sorundur?',
-    a: 'Çocuklar 15 yaşına kadar sadece yasaklarla korunup hiçbir kanıt inceleme pratiği yapmazsa, 15 yaşında yapay zekâ içerikleriyle ilk kez karşılaştığında savunmasız kalır. Portal güvenli bir pratik alanı sunar.',
+    q: '4. "Çifte Kalkan Modeli" ve 15 yaş altı sosyal medya düzenlemesi nasıl birlikte çalışır?',
+    a: 'Türkiye’de yürürlüğe giren 15 yaş altı sosyal medya hesabı açma yasağı ve e-Devlet kimlik doğrulaması çocuğumuzu dışarıdan koruyan 1. Kalkandır. Dijital Ehliyet 101 ise çocuğun 15 yaşına gelmeden önce sentetik medyayı tanımasını ve 3 Değer Filtresiyle karar vermesini sağlayan 2. İçsel Bilişsel Kalkandır.',
   },
   {
     q: '5. Kontrol grubundaki öğrenciler neden ilk başta Modül 1–5’i göremiyor?',
@@ -58,8 +58,8 @@ export default function EthicsPage() {
           Etik İlkeler, Gizlilik ve Sıkça Sorulan Sorular
         </h1>
         <p className="mt-2 text-sm sm:text-base text-slate-300 max-w-3xl leading-relaxed">
-          Dijital Ehliyet 101 "tasarımda mahremiyet" (privacy by design) ilkesiyle geliştirilmiştir. Kişisel veri
-          toplamadığı için çocuk gizliliği en üst düzeyde korunur.
+          Dijital Ehliyet 101, Türkiye’deki 15 yaş altı sosyal medya düzenlemesini tamamlayan Çifte Kalkan Modeli
+          çerçevesinde "tasarımda mahremiyet" (privacy by design) ilkesiyle geliştirilmiştir; kişisel veri toplamaz.
         </p>
       </section>
 

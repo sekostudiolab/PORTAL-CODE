@@ -1,9 +1,77 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { BookOpenCheck, Calendar, Filter, FlaskConical, Search, Sparkles, Terminal } from 'lucide-react';
+import {
+  BookOpenCheck,
+  Calendar,
+  CalendarClock,
+  CheckCircle2,
+  Filter,
+  FlaskConical,
+  HelpCircle,
+  Search,
+  ShieldCheck,
+  Sparkles,
+  Terminal,
+} from 'lucide-react';
 import { getPromptLogbook } from '../services/dataAdapter';
 
 const STUDENT_FILTERS = ['Tümü', 'Öğrenci 1', 'Öğrenci 2', 'Öğrenci 3'];
 const CATEGORY_FILTERS = ['Tümü', 'Vibe Coding', 'Web 2.0', 'Bilimsel Tasarım'];
+
+const SUB_PROBLEMS = [
+  {
+    no: '1. Alt Problem',
+    title: 'Başlangıç Durumu ve Karar Hızı',
+    text: 'Ortaokul öğrencilerinin Algoritmik Göz Kamaşması ve Bilişsel Sıkışma karşısındaki ön test puanları, göreceli yoksunluk düzeyleri ve milisaniyelik karar süreleri nasıldır?',
+  },
+  {
+    no: '2. Alt Problem',
+    title: 'Görsel Otopsi ve Anakronizm Tespiti (Modül 1)',
+    text: '2,5x büyüteçle yapılan Tarih (Sentetik Bellek) ve Coğrafya (Eko-Serap) incelemeleri öğrencilerin sentetik görsel hatalarını yakalama becerisini nasıl etkiler?',
+  },
+  {
+    no: '3. Alt Problem',
+    title: 'Işık Çerçevesi ve Sahte Bellek Direnci (Modül 2)',
+    text: 'Üçlü Bağlam Perdesi uygulaması, soğuk/sıcak ışık çerçevelerinin tetiklediği önyargılı sıfat seçimini ve sahte bellek yanılgılarını azaltmada etkili midir?',
+  },
+  {
+    no: '4. Alt Problem',
+    title: '3 Saniye Kanca Freni ve Bilişsel Sıkışma (Modül 3)',
+    text: 'Kısa dikey akışlarda [S]abitle, [S]essize Al, [S]orgula adımları öğrencilerin sözel mantık safsatalarını fark etme başarısını nasıl değiştirir?',
+  },
+  {
+    no: '5. Alt Problem',
+    title: 'Kusursuzluk İllüzyonu ve Göreceli Yoksunluk (Modül 4)',
+    text: 'Kazı-Kazan Gerçeklik Tuvali ile vitrin arkasını görmek öğrencilerin kıyaslama baskısını (envy_delta) ve öz-değer algısını nasıl etkiler?',
+  },
+  {
+    no: '6. Alt Problem (V2 • Model 2C)',
+    title: 'Dijital Direksiyon, Dijital Paranoya Dengesi ve 3 Değer Filtresi (Modül 5)',
+    text: 'Modül 5: Dijital Direksiyon ve Etik Karar Simülasyonu, öğrencilerin karma akışta gerçek ile manipülasyonu ayırma, Dijital Paranoya (yanlış alarm) tuzağına düşmeme ve 3 Değer Filtresiyle etik karar verme becerilerini nasıl geliştirir?',
+  },
+];
+
+const PROJECT_TIMELINE = [
+  {
+    week: '1. Hafta',
+    scope: 'Anonim Kayıt + Modül 0 (Ön Test & 15 Likert) + Modül 1 (Büyüteç)',
+    detail: 'Çifte Kalkan Modeli tanıtımı, başlangıç karar süresi ölçümü ve Tarih/Coğrafya sentetik ipuçları.',
+  },
+  {
+    week: '2. Hafta',
+    scope: 'Modül 2 (Üçlü Bağlam Perdesi) + Modül 3 (3S Simülatörü)',
+    detail: 'Soğuk–Nötr–Sıcak ışık çerçevelerinde sahte bellek otopsisi ve ilk 3 saniye kanca freni.',
+  },
+  {
+    week: '3. Hafta',
+    scope: 'Modül 4 (Gerçeği Kazı Laboratuvarı) + TYMM Değer Yansıtma',
+    detail: 'Parlak vitrin katmanını kazıma, envy_delta ölçümü ve Mütevazılık, Tasarruf, Aile Bütünlüğü yansıtması.',
+  },
+  {
+    week: '4. Hafta',
+    scope: 'Modül 5 (Dijital Direksiyon ve Etik Karar Simülasyonu) + Son Test & Dijital Ehliyet',
+    detail: 'Karma akışta gerçek/manipülasyon ayrımı, 3 Değer Filtresiyle etik karar sınavı, eşdeğer Son Test ve mezuniyet.',
+  },
+];
 
 export default function ProjectPage() {
   const [entries, setEntries] = useState([]);
@@ -36,22 +104,24 @@ export default function ProjectPage() {
       <section className="rounded-3xl bg-lab-navy text-white p-6 sm:p-10 space-y-6">
         <div className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-teal-300">
           <FlaskConical className="w-4 h-4" />
-          TÜBİTAK 2204-B Bilimsel Proje Mimari Özeti
+          TÜBİTAK 2204-B Bilimsel Proje Mimari Özeti (V2)
         </div>
         <h1 className="font-display font-extrabold text-2xl sm:text-4xl">
-          Proje Hakkında ve Geliştirici Öğrenci İstem Günlüğü
+          Dijital Ehliyet 101: Çifte Kalkan Modeli ve Proje Ekibi Geliştirme Günlüğü
         </h1>
         <p className="text-sm sm:text-base text-slate-300 max-w-3xl leading-relaxed">
-          Bu araştırma, 10–14 yaş arası ortaokul öğrencilerinde yalnızca pasif yasaklara dayanan korumanın yarattığı{' '}
-          <strong className="text-white">15 Yaş Uçurumu</strong> riskini aşmak için geliştirilmiştir. Öğrenciler{' '}
+          Türkiye’de yürürlüğe giren <strong className="text-white">15 yaş altı çocukların sosyal medya hesabı açma
+          yasağı ve e-Devlet kimlik doğrulama düzenlemesi</strong>, çocukları koruyan güçlü bir 1. Dışsal Yasal Kalkan
+          oluşturmuştur. Bu araştırma ise bu yasayı tamamlayan 2. İçsel Kalkanı sunar: öğrenciler{' '}
           <strong className="text-amber-300">Algoritmik Göz Kamaşması</strong> ve{' '}
           <strong className="text-rose-300">Bilişsel Darbe / Bilişsel Sıkışma</strong> mekanizmalarına bizzat otopsi
-          yaparak kalıcı <strong className="text-teal-300">Bilişsel Bağışıklık</strong> kazanır.
+          yaparak <strong className="text-teal-300">3 Değer Filtresi</strong> ve kalıcı{' '}
+          <strong className="text-teal-300">Bilişsel Bağışıklık</strong> kazanır.
         </p>
 
         <div className="grid grid-cols-1 md:grid-cols-3 gap-4 pt-2">
           <div className="rounded-2xl bg-white/5 border border-white/10 p-4">
-            <h2 className="font-display font-bold text-sm text-teal-300">Araştırma Deseni</h2>
+            <h2 className="font-display font-bold text-sm text-teal-300">Çifte Kalkan & Araştırma Deseni</h2>
             <p className="mt-1.5 text-xs text-slate-300 leading-relaxed">
               Ön test – Son test kontrol gruplu yarı deneysel desen. Kontrol grubu bilimsel ölçüm sonrası bekleme
               listesi adaletiyle tüm modüllere erişir.
@@ -65,16 +135,60 @@ export default function ProjectPage() {
             </p>
           </div>
           <div className="rounded-2xl bg-white/5 border border-white/10 p-4">
-            <h2 className="font-display font-bold text-sm text-sky-300">Şeffaf İstem Günlüğü</h2>
+            <h2 className="font-display font-bold text-sm text-sky-300">Vibe Coding Sınırı</h2>
             <p className="mt-1.5 text-xs text-slate-300 leading-relaxed">
-              Öğrencilerin üretken yapay zekâya verdiği her istem (prompt) ve çıktıyı nasıl eleştirel biçimde düzelttiği
-              tarih sırasıyla aşağıda belgelenmiştir.
+              Vibe Coding 60 deney öğrencisinin etkinliği değildir; yalnızca proje ekibindeki 3 öğrencinin bu portalı
+              ve etkileşimli simülasyonları geliştirme yöntemidir.
             </p>
           </div>
         </div>
       </section>
 
-      {/* İstem Günlüğü (Prompt Logbook) */}
+      {/* 6 Alt Problem */}
+      <section className="space-y-4">
+        <div>
+          <span className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-shield-blue">
+            <HelpCircle className="w-4 h-4" />
+            Araştırma Çerçevesi
+          </span>
+          <h2 className="mt-1 font-display font-extrabold text-2xl text-slate-900">
+            Araştırmanın 6 Alt Problemi
+          </h2>
+        </div>
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+          {SUB_PROBLEMS.map((sp) => (
+            <div key={sp.no} className="rounded-2xl bg-white border border-slate-200 p-5 lab-card-shadow space-y-2">
+              <span className="inline-block rounded-lg bg-blue-50 text-shield-blue font-mono text-xs font-bold px-2.5 py-1">
+                {sp.no}
+              </span>
+              <h3 className="font-display font-bold text-sm text-slate-900">{sp.title}</h3>
+              <p className="text-xs text-slate-600 leading-relaxed">{sp.text}</p>
+            </div>
+          ))}
+        </div>
+      </section>
+
+      {/* 4 Haftalık Uygulama Planı */}
+      <section className="rounded-3xl bg-white border border-slate-200 p-6 sm:p-8 lab-card-shadow space-y-5">
+        <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-immune-teal">
+          <CalendarClock className="w-4 h-4" />
+          Süreç Akışı
+        </div>
+        <h2 className="font-display font-extrabold text-2xl text-slate-900">
+          4 Haftalık Deneysel Uygulama Planı
+        </h2>
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+          {PROJECT_TIMELINE.map((w) => (
+            <div key={w.week} className="rounded-2xl bg-slate-50 border border-slate-200 p-4 space-y-1.5">
+              <span className="font-mono text-xs font-bold text-shield-blue">{w.week}</span>
+              <h3 className="font-display font-bold text-sm text-slate-900">{w.scope}</h3>
+              <p className="text-xs text-slate-600 leading-relaxed">{w.detail}</p>
+            </div>
+          ))}
+        </div>
+      </section>
+
+      {/* Proje Ekibinin Geliştirme Metodolojisi (İstem Günlüğü) */}
       <section className="space-y-6">
         <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
           <div>
@@ -83,9 +197,18 @@ export default function ProjectPage() {
               Süreç Şeffaflığı (Prompt Logbook)
             </span>
             <h2 className="mt-1 font-display font-extrabold text-2xl text-slate-900">
-              Geliştirici Öğrenci İstem Günlüğü ({filtered.length} Kayıt)
+              Proje Ekibinin Geliştirme Metodolojisi (Geliştirici Öğrenci İstem Günlüğü • {filtered.length} Kayıt)
             </h2>
           </div>
+        </div>
+
+        <div className="rounded-2xl bg-teal-50 border border-teal-200 p-4 text-xs sm:text-sm text-teal-950 flex items-start gap-2.5">
+          <ShieldCheck className="w-5 h-5 text-immune-teal shrink-0 mt-0.5" />
+          <span>
+            <strong>Metodoloji Açıklaması:</strong> Aşağıdaki kayıtlar 60 deney öğrencisinin çözdüğü modül etkinliği
+            değildir; yalnızca proje geliştirme ekibindeki 3 ortaokul öğrencisinin (Öğrenci 1, 2, 3) bu portalı ve
+            etkileşimli otopsi oyunlarını <strong>Vibe Coding</strong> yöntemiyle nasıl tasarlayıp denetlediğini belgeler.
+          </span>
         </div>
 
         {/* Filtreler */}

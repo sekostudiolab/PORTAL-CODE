@@ -112,7 +112,7 @@ function Module4Content() {
               <h2 className="font-display font-bold text-base text-emerald-950">
                 +250 XP (1000 XP) ve "Hakikat Aynası" Rozeti Kazanıldı!
               </h2>
-              <p className="text-xs text-emerald-800">Modül 5: Bilişsel Kalkan Kartı Atölyesi kilidi açıldı.</p>
+              <p className="text-xs text-emerald-800">Modül 5: Dijital Direksiyon ve Etik Karar Simülasyonu kilidi açıldı.</p>
             </div>
           </div>
           <Link

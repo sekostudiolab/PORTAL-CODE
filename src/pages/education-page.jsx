@@ -69,8 +69,8 @@ export default function EducationPage() {
           Eğitim ve Kaynaklar Merkezi
         </h1>
         <p className="mt-2 text-sm sm:text-base text-slate-300 max-w-2xl">
-          4 temel ders, MEB Fatih ağına uyumlu etkileşimli kartlar, 14 kavramlık 11 yaş sözlüğü, yazdırılabilir
-          4 korunma rehberi ve APA 7 bilimsel kaynakça burada yer alır.
+          4 temel ders, MEB Fatih ağına uyumlu etkileşimli kartlar, {GLOSSARY_ITEMS.length} kavramlık 11 yaş sözlüğü,
+          yazdırılabilir 4 korunma rehberi ve APA 7 bilimsel kaynakça burada yer alır.
         </p>
 
         <div className="mt-6 flex flex-wrap gap-2">

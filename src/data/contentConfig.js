@@ -4,7 +4,7 @@ export const RANKS = [
   { id: 'piksel-kalkani-muhafizi', title: 'Piksel Kalkanı Muhafızı', minXp: 500, color: 'teal', description: 'Işık çerçevesi ve bağlam kayması tuzaklarına karşı kalkanını açtın.' },
   { id: 'kanca-kirici-uzman', title: 'Kanca Kırıcı Uzman', minXp: 750, color: 'amber', description: 'İlk 3 saniye kancalarını dondurup Bilişsel Darbeyi durdurabiliyorsun.' },
   { id: 'hakikat-aynasi-ustasi', title: 'Hakikat Aynası Ustası', minXp: 1000, color: 'rose', description: 'Kusursuzluk filtrelerinin arkasındaki sıradan gerçeği net görüyorsun.' },
-  { id: 'dijital-ehliyet-ustasi', title: 'Dijital Ehliyet Ustası', minXp: 1250, color: 'emerald', description: 'Sentetik medyaya otopsi yapabilen ve kalkan üreten tam donanımlı dedektifsin.' },
+  { id: 'dijital-ehliyet-sahibi', title: '15 Yaş Öncesi Dijital Ehliyet Sahibi', minXp: 1250, color: 'emerald', description: 'Karma akışta gerçek ile manipülasyonu ayırıp 3 Değer Filtresiyle etik karar veren tam donanımlı dedektifsin.' },
 ];
 
 export const BADGES = [
@@ -46,12 +46,12 @@ export const BADGES = [
   },
   {
     id: 'bilissel-mimar',
-    title: 'Bilişsel Mimar',
+    title: 'Dijital Direksiyon ve Etik Sürücü',
     moduleId: 'modul-5',
     icon: 'Sparkles',
     color: 'emerald',
-    description: 'Kendi doğrulama kartını tasarlayarak arkadaşların için yeni bir zihinsel kalkan ürettin.',
-    howToEarn: 'Modül 5: Bilişsel Kalkan Kartı Atölyesi görevini tamamla (+250 XP).',
+    description: 'Karma akışta gerçek ile manipülasyonu ayırıp 3 Değer Filtresiyle etik karar vererek dijital direksiyon sınavını başardın.',
+    howToEarn: 'Modül 5: Dijital Direksiyon ve Etik Karar Simülasyonu görevini tamamla (+250 XP).',
   },
 ];
 
@@ -135,15 +135,15 @@ export const MODULES = [
     id: 'modul-5',
     order: 5,
     route: '/modul-5',
-    title: 'Modül 5: Bilişsel Kalkan Kartı Atölyesi',
-    shortTitle: 'Kalkan Atölyesi',
-    subtitle: 'Türkçe İstemlerle Kendi Doğrulama Kartını Üret',
+    title: 'Modül 5: Dijital Direksiyon ve Etik Karar Simülasyonu',
+    shortTitle: 'Dijital Direksiyon',
+    subtitle: 'Karma Akışta Gerçek–Manipülasyon Ayrımı ve 3 Değer Filtresi (Model 2C)',
     description:
-      'Öğrendiğin tüm adımları birleştir; başka bir öğrenciyi tuzağa düşmekten kurtaracak kendi Bilişsel Bağışıklık doğrulama kartını tasarla ve Vitrinde paylaş.',
+      'Gerçek ile manipülasyonu karma akışta ayır, Dijital Paranoya (yanlış alarm) tuzağına düşmeden 3 Değer Filtresiyle etik karar ver.',
     duration: '20 dk',
     xpReward: 250,
     badgeId: 'bilissel-mimar',
-    skillTarget: 'Kanıt Üretimi ve Akran Rehberliği',
+    skillTarget: 'Gerçek–Manipülasyon Ayrımı ve Etik Karar Verme',
     prerequisite: 'modul-4',
   },
 ];
@@ -180,16 +180,10 @@ export const UPCOMING_ROUTES_META = {
     moduleId: 'modul-4',
   },
   '/modul-5': {
-    title: 'Modül 5: Bilişsel Kalkan Kartı Atölyesi',
-    phase: 'Faz 3 Modülü',
-    summary: 'Kodsuz Türkçe istem üreticisi ile akranlara yönelik Bilişsel Bağışıklık doğrulama kartı oluşturma atölyesi.',
+    title: 'Modül 5: Dijital Direksiyon ve Etik Karar Simülasyonu',
+    phase: 'V2 Modül (Model 2C)',
+    summary: 'Karma akışta gerçek ile manipülasyonu ayırma, Dijital Paranoya dengesi ve 3 Değer Filtresiyle etik karar verme simülasyonu.',
     moduleId: 'modul-5',
-  },
-  '/vitrin': {
-    title: 'Bilişsel Kalkan Kartları Vitrini',
-    phase: 'Faz 3 Topluluk Alanı',
-    summary: 'Öğrencilerin Modül 5 atölyesinde ürettiği anonim doğrulama kartlarının sergilendiği ve incelendiği ortak vitrin.',
-    moduleId: null,
   },
   '/mezuniyet': {
     title: 'Dijital Ehliyet Mezuniyet ve Karne Merkezi',

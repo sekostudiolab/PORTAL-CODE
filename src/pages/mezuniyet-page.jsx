@@ -594,6 +594,12 @@ function MezuniyetContent() {
                       </span>
                     </div>
                     <div className="rounded-2xl bg-white border border-slate-200 px-4 py-3">
+                      <span className="text-[11px] font-bold uppercase text-slate-500 block">Mezuniyet Rütbesi</span>
+                      <span className="font-display text-sm sm:text-base font-extrabold text-shield-blue">
+                        15 Yaş Öncesi Dijital Ehliyet Sahibi
+                      </span>
+                    </div>
+                    <div className="rounded-2xl bg-white border border-slate-200 px-4 py-3">
                       <span className="text-[11px] font-bold uppercase text-slate-500 block">Mezuniyet Tarihi</span>
                       <span className="font-semibold text-sm text-slate-900">{graduationDate}</span>
                     </div>

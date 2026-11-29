@@ -2,37 +2,37 @@ export const EDUCATION_LESSONS = [
   {
     id: 'ders-1',
     order: 1,
-    title: 'Ders 1: 15 Yaş Uçurumu ve Yüzme Metaforu',
+    title: 'Ders 1: Çifte Kalkan Modeli ve 15 Yaş Öncesi Hazırlık',
     duration: '10 dk',
     summary:
-      'Dijital dünyayı tanımadan yalnızca yasaklarla büyümek bizi neden savunmasız bırakır? Yüzmeyi güvenli havuzda öğrenmenin sırrını keşfet.',
+      'Türkiye’deki 15 yaş altı sosyal medya yasağı ve e-Devlet kimlik doğrulama düzenlemesini tamamlayan içsel Bilişsel Bağışıklık kalkanını keşfet.',
     story:
-      'Düşün ki 15 yaşına kadar seni hiç havuza sokmuyorlar ama 15. yaş gününde "Artık derin denize atlayabilirsin!" diyorlar. İşte araştırmacıların 15 Yaş Uçurumu dediği durum tam olarak budur. Dijital Ehliyet 101 seni yasaklarla korkutmak yerine, güvenli bir laboratuvarda sentetik dalgalara karşı yüzmeyi öğretir.',
+      'Türkiye’de yürürlüğe giren 15 yaş altı çocukların sosyal medya hesabı açma yasağı ve e-Devlet kimlik doğrulama düzenlemesi, seni zararlı algoritmalardan koruyan güçlü bir dışsal kalkandır. Tıpkı derin sulara açılmadan önce güvenli havuzda yüzme öğrenmek gibi, Dijital Ehliyet 101 de bu yasal korumanın yanında sana ikinci içsel kalkanı (Bilişsel Bağışıklık) kazandırır.',
     keyTakeaways: [
-      'Tek başına yasaklar dijital okuryazarlık kazandırmaz; aktif pratik gereklidir.',
-      'Güvenli bir simülasyonda küçük sahte içerikleri incelemek zihni güçlendirir.',
-      'Amaç ekrandan korkmak değil, ekranın arkasındaki tasarımı okuyabilmektir.',
+      '1. Kalkan (Dışsal Yasal Kalkan): 15 yaş altı sosyal medya hesabı yasağı ve e-Devlet yaş doğrulaması.',
+      '2. Kalkan (İçsel Bilişsel Kalkan): Sentetik içerikleri ve hızlı akış tuzaklarını tanıma becerisi.',
+      'İki kalkan birleştiğinde 15 yaşına hazır ve bilinçli bir dijital vatandaş olarak adım atarsın.',
     ],
     reflectionQuestion:
-      'Sence bir arkadaşın "Bu fotoğraf çok güzel, kesin gerçektir" dediğinde ona kırıcı olmadan nasıl ilk soruyu sorabilirsin?',
+      'Sence dışsal yasal korumanın yanında senin de kendi zihinsel otopsi becerini geliştirmen neden önemlidir?',
     embedConfig: {
       toolLabel: 'Etkileşimli Web 2.0 Tasarım Aracı',
       embedUrl: '',
       fallbackSlides: [
         {
-          heading: 'Adım 1: Yasak Tek Başına Kalkan Olmaz',
-          body: 'Bir çocuk hiç pratik yapmadan ergenliğe ulaştığında algoritmaların ürettiği hiper-estetik görsellerle ilk kez savunmasız karşılaşır.',
-          tip: 'Anahtar Kelime: 15 Yaş Uçurumu',
+          heading: '1. Kalkan: Dışsal Yasal Kalkan (e-Devlet Doğrulama)',
+          body: 'Türkiye’deki 15 yaş altı sosyal medya hesabı açma yasağı ve e-Devlet kimlik doğrulaması çocuklara güvenli gelişim alanı açar.',
+          tip: 'Anahtar Kelime: Çifte Kalkan Modeli',
         },
         {
-          heading: 'Adım 2: Bilişsel Aşılama (Otopsi) Yaklaşımı',
-          body: 'Tıpkı tıpta bağışıklık kazanmak gibi, sahte medya tekniklerini küçük dozlarda inceleyip çözdüğünde gerçek hayatta onları hemen tanırsın.',
+          heading: '2. Kalkan: İçsel Bilişsel Bağışıklık Kalkanı',
+          body: 'Tıpkı aşıların vücudu güçlendirmesi gibi, güvenli laboratuvarda sentetik medya örneklerini inceleyerek zihinsel savunma kazanırsın.',
           tip: 'Anahtar Kelime: Bilişsel Bağışıklık',
         },
         {
-          heading: 'Adım 3: Kendi Ehliyetini Kazan',
-          body: 'Trafiğe çıkmadan önce nasıl ehliyet alınıyorsa, dijital akışa girmeden önce de Kanıt Gözü ve 3 Saniye Freni kazanılır.',
-          tip: 'Hedef: Bilinçli Dijital Vatandaşlık',
+          heading: '3. Adım: 15 Yaş Öncesi Dijital Ehliyet',
+          body: 'Direksiyona geçmeden önce trafik kurallarını öğrenmek gibi, 15 yaşından önce 3 Değer Filtresi ve Kanıt Gözü kazanılır.',
+          tip: 'Hedef: 15 Yaş Öncesi Dijital Ehliyet',
         },
       ],
     },
@@ -116,16 +116,16 @@ export const EDUCATION_LESSONS = [
   {
     id: 'ders-4',
     order: 4,
-    title: 'Ders 4: Değerler Eğitimi ile Dijital Vatandaşlık',
+    title: 'Ders 4: 3 Değer Filtresi ve Dijital Direksiyon Dengesi',
     duration: '10 dk',
     summary:
-      'Doğrulama sadece teknik bir dedektiflik oyunu değil; dürüstlük, öz-denetim, empati ve sorumluluk değerlerini yaşatma biçimidir.',
+      'Doğrulama yalnızca teknik bir dedektiflik değildir; gerçek içeriklere yanlış alarm (Dijital Paranoya) vermeden 3 Değer Filtresiyle etik karar verme becerisidir.',
     story:
-      'Bir bilgiyi doğrulamadan paylaştığımızda aslında sadece kendimizi değil, bize güvenen arkadaşlarımızı da yanıltmış oluruz. Dijital dünyada dürüstlük ve sorumluluk, "Emin değilsem paylaşmam, kanıtını bulunca paylaşırım" diyebilme cesaretidir.',
+      'Bir bilgiyi doğrulamadan paylaştığımızda arkadaşlarımızı yanıltabiliriz; ama her doğru bilimsel habere de korkuyla "kesin sahte!" demek (Dijital Paranoya) doğru değildir. İşte burada 3 Değer Filtresi (Doğruluk, Empati, Sorumluluk) devreye girer: Kanıtı incele, gerçekle manipülasyonu dengeli ayır ve etik karar ver.',
     keyTakeaways: [
-      'Dürüstlük: Şüpheli bilgiyi heyecan verici olsa bile yaymamak.',
-      'Öz-Denetim: Hızlı akışta kendi dikkat süreni ve duygularını yönetebilmek.',
-      'Empati: Kusursuz filtrelerin gerçek yaşam ölçütü olmadığını bilip akranlarına nazik olmak.',
+      'Doğruluk Filtresi: Kanıtı kontrol et, gerçek habere haksız yere yanlış alarm verme.',
+      'Empati ve Öz-Denetim: Kusursuz filtrelerin gerçek hayat ölçütü olmadığını bilip sakin kal.',
+      'Sorumluluk: Emin olmadığın bilgiyi beklet, doğrulanmış yararlı bilgiyi iyilik için paylaş.',
     ],
     reflectionQuestion:
       'Sınıf arkadaşlarınla kurduğun bir sohbet grubunda yanlış bir görsel paylaşıldığında nasıl nazik ve yapıcı bir uyarı yazarsın?',

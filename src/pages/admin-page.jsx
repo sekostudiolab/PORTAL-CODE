@@ -1,17 +1,15 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import {
   BarChart3,
+  Car,
   CheckCircle2,
   Database,
   Download,
   FileSpreadsheet,
   KeyRound,
   Lock,
-  ShieldCheck,
-  Sparkles,
   Upload,
   Users,
-  XCircle,
 } from 'lucide-react';
 import {
   Bar,
@@ -28,14 +26,14 @@ import {
   exportAllLocalDataJson,
   getAllStudents,
   getAssessmentResults,
+  getDrivingEthicsLogs,
   getModuleInteractions,
   getPortalSettings,
-  getVibeCards,
   importAllLocalDataJson,
-  reviewVibeCard,
   updatePortalSettings,
 } from '../services/dataAdapter';
 import {
+  exportDrivingEthicsCsv,
   exportInteractionsCsv,
   exportLikertCsv,
   exportPixelMemoryCsv,
@@ -43,19 +41,12 @@ import {
 } from '../services/csvExporter';
 import { useAuth } from '../context/AuthContext';
 
-const RUBRIC_CRITERIA = [
-  { key: 'originality', label: 'Kurgu Özgünlüğü' },
-  { key: 'visualTextFit', label: 'Görsel-Metin Uyumu' },
-  { key: 'scientificAccuracy', label: 'Bilimsel Doğruluk' },
-  { key: 'interactivity', label: 'Etkileşim Kalitesi' },
-];
-
 const LOCK_LABELS = [
   { key: 'modul-1', label: 'Modül 1 (Büyüteç)' },
   { key: 'modul-2', label: 'Modül 2 (Üçlü Perde)' },
   { key: 'modul-3', label: 'Modül 3 (3S Simülatör)' },
   { key: 'modul-4', label: 'Modül 4 (Kazı-Kazan)' },
-  { key: 'modul-5', label: 'Modül 5 (Kalkan Atölyesi)' },
+  { key: 'modul-5', label: 'Modül 5 (Dijital Direksiyon)' },
   { key: 'son-test', label: 'Son Test & Mezuniyet' },
 ];
 
@@ -65,22 +56,21 @@ function AdminContent() {
   const [students, setStudents] = useState([]);
   const [assessments, setAssessments] = useState([]);
   const [interactions, setInteractions] = useState([]);
-  const [vibeCards, setVibeCards] = useState([]);
+  const [drivingLogs, setDrivingLogs] = useState([]);
   const [settings, setSettings] = useState(() => getPortalSettings());
-  const [rubricDrafts, setRubricDrafts] = useState({});
   const [notice, setNotice] = useState('');
 
   const loadAll = async () => {
-    const [st, asm, inter, vc] = await Promise.all([
+    const [st, asm, inter, drv] = await Promise.all([
       getAllStudents(),
       getAssessmentResults(),
       getModuleInteractions(),
-      getVibeCards(),
+      getDrivingEthicsLogs(),
     ]);
     setStudents(st);
     setAssessments(asm);
     setInteractions(inter);
-    setVibeCards(vc);
+    setDrivingLogs(drv);
     setSettings(getPortalSettings());
   };
 
@@ -90,11 +80,40 @@ function AdminContent() {
 
   const deneyStudents = useMemo(() => students.filter((s) => s.group_type === 'deney'), [students]);
   const kontrolStudents = useMemo(() => students.filter((s) => s.group_type === 'kontrol'), [students]);
-  const pendingCards = useMemo(() => vibeCards.filter((c) => c.status === 'pending'), [vibeCards]);
-  const approvedCardsCount = useMemo(
-    () => vibeCards.filter((c) => c.status === 'approved' || c.approved_for_showcase).length,
-    [vibeCards]
-  );
+
+  // Modül 5: Dijital Direksiyon & Etik Karar Özet Metrikleri
+  const drivingMetrics = useMemo(() => {
+    if (drivingLogs.length === 0) {
+      return {
+        avgCapturePct: 0,
+        avgFalseAlarmPct: 0,
+        avgEthicsScore: 0,
+        avgFilterUsage: 0,
+        passRatePct: 0,
+      };
+    }
+
+    const totalLogs = drivingLogs.length;
+    const captureSum = drivingLogs.reduce((sum, l) => {
+      const denom = Number(l.feed_total_manipulative || 4);
+      return sum + (denom > 0 ? (Number(l.feed_true_positive || 0) / denom) * 100 : 0);
+    }, 0);
+    const falseAlarmSum = drivingLogs.reduce((sum, l) => {
+      const denom = Number(l.feed_total_real || 2);
+      return sum + (denom > 0 ? (Number(l.feed_false_positive || 0) / denom) * 100 : 0);
+    }, 0);
+    const ethicsSum = drivingLogs.reduce((sum, l) => sum + Number(l.ethics_decision_score || 0), 0);
+    const filterSum = drivingLogs.reduce((sum, l) => sum + Number(l.value_filter_usage || 0), 0);
+    const passCount = drivingLogs.filter((l) => Boolean(l.passed)).length;
+
+    return {
+      avgCapturePct: Math.round(captureSum / totalLogs),
+      avgFalseAlarmPct: Math.round(falseAlarmSum / totalLogs),
+      avgEthicsScore: Math.round(ethicsSum / totalLogs),
+      avgFilterUsage: Number((filterSum / totalLogs).toFixed(1)),
+      passRatePct: Math.round((passCount / totalLogs) * 100),
+    };
+  }, [drivingLogs]);
 
   // Deney vs Kontrol Ön Test / Son Test Karşılaştırma Grafiği
   const groupChartData = useMemo(() => {
@@ -124,37 +143,6 @@ function AdminContent() {
     setSettings(updated);
     refreshPortalSettings();
     setNotice('Portal kilit ve davet kodu ayarları güncellendi.');
-  };
-
-  const getDraftRubric = (cardId) =>
-    rubricDrafts[cardId] || {
-      originality: 4,
-      visualTextFit: 4,
-      scientificAccuracy: 4,
-      interactivity: 3,
-    };
-
-  const handleRubricChange = (cardId, key, val) => {
-    const current = getDraftRubric(cardId);
-    setRubricDrafts((prev) => ({
-      ...prev,
-      [cardId]: { ...current, [key]: Number(val) },
-    }));
-  };
-
-  const handleReview = async (cardId, status) => {
-    const r = getDraftRubric(cardId);
-    const total = r.originality + r.visualTextFit + r.scientificAccuracy + r.interactivity;
-    await reviewVibeCard(cardId, {
-      status,
-      rubric: { ...r, total },
-    });
-    await loadAll();
-    setNotice(
-      status === 'approved'
-        ? `Kart ${total}/16 rubrik puanıyla onaylandı ve Akran Vitrinine yayımlandı.`
-        : 'Kart reddedildi.'
-    );
   };
 
   const handleExportJsonBackup = () => {
@@ -192,13 +180,13 @@ function AdminContent() {
         <div>
           <span className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-amber-300">
             <BarChart3 className="w-4 h-4" />
-            Araştırmacı & Danışman Veri Kontrol Paneli
+            Araştırmacı & Danışman Veri Kontrol Paneli (V2)
           </span>
           <h1 className="mt-1 font-display font-extrabold text-2xl sm:text-3xl">
-            Bilimsel Analiz, Rubrik Onayı ve SPSS/CSV Merkezi
+            Bilimsel Analiz, Direksiyon Sınavı ve SPSS/CSV Merkezi
           </h1>
           <p className="mt-1 text-xs sm:text-sm text-slate-300">
-            Tüm veriler anonim Dedektif Kodu bazlıdır; Excel/SPSS uyumlu UTF-8 BOM dışa aktarımı destekler.
+            Tüm veriler anonim Dedektif Kodu bazlıdır; Excel/SPSS uyumlu 5 ayrı UTF-8 BOM dışa aktarımını destekler.
           </p>
         </div>
       </div>
@@ -235,12 +223,12 @@ function AdminContent() {
         </div>
         <div className="rounded-2xl bg-white border border-slate-200 p-5 lab-card-shadow">
           <span className="text-xs font-bold text-slate-500 flex items-center gap-1.5">
-            <Sparkles className="w-4 h-4 text-glare-amber" /> Vitrin / Bekleyen
+            <Car className="w-4 h-4 text-glare-amber" /> Direksiyon Sınavı
           </span>
           <span className="mt-2 font-mono text-3xl font-extrabold text-glare-amber block">
-            {approvedCardsCount} / {pendingCards.length}
+            {drivingLogs.length} (%{drivingMetrics.passRatePct})
           </span>
-          <span className="text-xs text-slate-500">Onaylı / İnceleme bekleyen</span>
+          <span className="text-xs text-slate-500">Tamamlanan sınav ve geçme oranı</span>
         </div>
       </div>
 
@@ -345,118 +333,111 @@ function AdminContent() {
         </div>
       </div>
 
-      {/* Modül 5 Onay Kuyruğu + 4 Boyutlu Analitik Rubrik Puanlayıcı */}
-      <section className="rounded-3xl bg-white border border-slate-200 p-6 sm:p-8 lab-card-shadow space-y-5">
-        <div className="flex items-center justify-between gap-2">
+      {/* YENİ V2 BÖLÜM: Modül 5: Dijital Direksiyon & Etik Karar Analizi */}
+      <section className="rounded-3xl bg-white border border-slate-200 p-6 sm:p-8 lab-card-shadow space-y-6">
+        <div className="flex flex-wrap items-center justify-between gap-2">
           <div>
             <span className="text-xs font-bold uppercase tracking-wider text-immune-teal">
-              Modül 5 Değerlendirme
+              Model 2C Performans Analizi
             </span>
             <h2 className="font-display font-extrabold text-xl text-slate-900">
-              Onay Kuyruğu ve 4 Boyutlu Analitik Rubrik Puanlayıcı ({pendingCards.length} Bekleyen)
+              Modül 5: Dijital Direksiyon & Etik Karar Analizi ({drivingLogs.length} Kayıt)
             </h2>
           </div>
-          <ShieldCheck className="w-6 h-6 text-immune-teal" />
+          <Car className="w-6 h-6 text-immune-teal" />
         </div>
 
-        {pendingCards.length === 0 ? (
-          <div className="rounded-2xl bg-slate-50 border border-slate-200 p-6 text-center text-sm text-slate-600">
-            Şu anda onay bekleyen yeni öğrenci kartı bulunmuyor.
+        {/* 4 Özet Metrik Kartı */}
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+          <div className="rounded-2xl bg-blue-50/70 border border-blue-200 p-4">
+            <span className="text-xs font-bold text-shield-blue block">Ortalama Manipülasyon Yakalama</span>
+            <span className="mt-1 font-mono text-2xl font-extrabold text-slate-900 block">
+              %{drivingMetrics.avgCapturePct}
+            </span>
+            <span className="text-[11px] text-slate-600">4 manipülatif karttaki doğru fren oranı</span>
           </div>
-        ) : (
-          <div className="space-y-4">
-            {pendingCards.map((card) => {
-              const r = getDraftRubric(card.id);
-              const total = r.originality + r.visualTextFit + r.scientificAccuracy + r.interactivity;
-              return (
-                <div
-                  key={card.id}
-                  className="rounded-2xl border border-slate-200 bg-slate-50 p-5 grid grid-cols-1 lg:grid-cols-12 gap-5 items-start"
-                >
-                  <div className="lg:col-span-6 space-y-2">
-                    <div className="flex flex-wrap items-center gap-2">
-                      <span className="font-mono text-xs font-bold bg-white border border-slate-200 px-2.5 py-1 rounded-lg">
-                        {card.detective_code}
-                      </span>
-                      <span className="text-xs font-bold text-shield-blue bg-blue-50 px-2.5 py-0.5 rounded-full">
-                        {card.card_type}
-                      </span>
-                      <span className="text-xs font-bold text-immune-teal bg-teal-50 px-2.5 py-0.5 rounded-full">
-                        {card.values_tag}
-                      </span>
-                    </div>
-                    <h3 className="font-display font-bold text-lg text-slate-900">{card.title}</h3>
-                    <p className="text-xs text-slate-600">
-                      <strong>Türkçe İstem:</strong> {card.prompt_used}
-                    </p>
-                    <p className="text-xs text-slate-800">
-                      <strong>Soru:</strong> {card.question}
-                    </p>
-                    <p className="text-xs text-teal-900 bg-teal-50 border border-teal-200 rounded-xl p-2.5">
-                      <strong>Kanıt Notu:</strong> {card.evidence_note}
-                    </p>
-                  </div>
 
-                  <div className="lg:col-span-6 rounded-2xl bg-white border border-slate-200 p-4 space-y-3">
-                    <div className="flex items-center justify-between">
-                      <span className="text-xs font-bold text-slate-700 uppercase">4 Boyutlu Rubrik (1–4 Puan)</span>
-                      <span className="font-mono text-sm font-extrabold text-shield-blue">Toplam: {total} / 16</span>
-                    </div>
-
-                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-                      {RUBRIC_CRITERIA.map((cr) => (
-                        <div key={cr.key} className="rounded-xl bg-slate-50 border border-slate-200 p-2.5">
-                          <div className="flex items-center justify-between text-xs font-semibold text-slate-800 mb-1">
-                            <span>{cr.label}</span>
-                            <span className="font-mono font-bold">{r[cr.key]}/4</span>
-                          </div>
-                          <div className="grid grid-cols-4 gap-1">
-                            {[1, 2, 3, 4].map((scoreVal) => (
-                              <button
-                                key={scoreVal}
-                                type="button"
-                                onClick={() => handleRubricChange(card.id, cr.key, scoreVal)}
-                                className={`py-1 rounded text-xs font-mono font-bold ${
-                                  r[cr.key] === scoreVal
-                                    ? 'bg-shield-blue text-white'
-                                    : 'bg-white border border-slate-200 text-slate-600'
-                                }`}
-                              >
-                                {scoreVal}
-                              </button>
-                            ))}
-                          </div>
-                        </div>
-                      ))}
-                    </div>
-
-                    <div className="flex flex-wrap gap-2 pt-1">
-                      <button
-                        type="button"
-                        onClick={() => handleReview(card.id, 'approved')}
-                        className="flex-1 inline-flex items-center justify-center gap-1.5 rounded-xl bg-emerald-600 text-white py-2.5 text-xs font-bold hover:bg-emerald-700 transition"
-                      >
-                        <CheckCircle2 className="w-4 h-4" />
-                        Onayla & Vitrinde Yayınla
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => handleReview(card.id, 'rejected')}
-                        className="inline-flex items-center justify-center gap-1.5 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 px-4 py-2.5 text-xs font-bold hover:bg-rose-100 transition"
-                      >
-                        <XCircle className="w-4 h-4" />
-                        Reddet
-                      </button>
-                    </div>
-                  </div>
-                </div>
-              );
-            })}
+          <div className="rounded-2xl bg-amber-50/70 border border-amber-200 p-4">
+            <span className="text-xs font-bold text-glare-amber block">
+              Ortalama Yanlış Alarm (Dijital Paranoya)
+            </span>
+            <span className="mt-1 font-mono text-2xl font-extrabold text-slate-900 block">
+              %{drivingMetrics.avgFalseAlarmPct}
+            </span>
+            <span className="text-[11px] text-slate-600">2 gerçek kontrol kartına haksız fren oranı</span>
           </div>
-        )}
+
+          <div className="rounded-2xl bg-emerald-50/70 border border-emerald-200 p-4">
+            <span className="text-xs font-bold text-emerald-800 block">Ortalama Etik Karar Puanı</span>
+            <span className="mt-1 font-mono text-2xl font-extrabold text-slate-900 block">
+              {drivingMetrics.avgEthicsScore} / 100
+            </span>
+            <span className="text-[11px] text-slate-600">4 etik ikilem ortalama puanı</span>
+          </div>
+
+          <div className="rounded-2xl bg-teal-50/70 border border-teal-200 p-4">
+            <span className="text-xs font-bold text-immune-teal block">3 Değer Filtresi Kullanım Ort.</span>
+            <span className="mt-1 font-mono text-2xl font-extrabold text-slate-900 block">
+              {drivingMetrics.avgFilterUsage}
+            </span>
+            <span className="text-[11px] text-slate-600">Sınav başına ortalama filtre tıklaması</span>
+          </div>
+        </div>
+
+        {/* Öğrenci Bazlı Sade Sonuç Tablosu */}
+        <div className="overflow-x-auto">
+          <table className="w-full text-left border-collapse text-sm">
+            <thead>
+              <tr className="border-b-2 border-slate-200 bg-slate-50 text-xs uppercase text-slate-600">
+                <th className="py-3 px-4 font-bold">Dedektif Kodu</th>
+                <th className="py-3 px-4 font-bold">Doğru Tespit</th>
+                <th className="py-3 px-4 font-bold">Yanlış Alarm</th>
+                <th className="py-3 px-4 font-bold">Etik Puan</th>
+                <th className="py-3 px-4 font-bold">Ortalama Tepki Süresi</th>
+                <th className="py-3 px-4 font-bold">Durum</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-slate-200">
+              {drivingLogs.length === 0 ? (
+                <tr>
+                  <td colSpan={6} className="py-6 text-center text-slate-500 text-xs">
+                    Henüz Modül 5 Dijital Direksiyon kaydı bulunmuyor.
+                  </td>
+                </tr>
+              ) : (
+                drivingLogs.map((log) => (
+                  <tr key={log.id} className="hover:bg-slate-50/70">
+                    <td className="py-3 px-4 font-mono font-bold text-slate-900">{log.detective_code}</td>
+                    <td className="py-3 px-4 font-mono text-shield-blue font-semibold">
+                      {log.feed_true_positive ?? 0} / {log.feed_total_manipulative || 4}
+                    </td>
+                    <td className="py-3 px-4 font-mono text-amber-700 font-semibold">
+                      {log.feed_false_positive ?? 0} / {log.feed_total_real || 2}
+                    </td>
+                    <td className="py-3 px-4 font-mono font-bold text-slate-900">
+                      {log.ethics_decision_score ?? 0} / 100
+                    </td>
+                    <td className="py-3 px-4 font-mono text-slate-600">
+                      {log.feed_reaction_time_ms ?? 0} ms
+                    </td>
+                    <td className="py-3 px-4">
+                      <span
+                        className={`inline-block rounded-full px-2.5 py-0.5 text-xs font-bold ${
+                          log.passed ? 'bg-emerald-100 text-emerald-800' : 'bg-rose-100 text-rose-800'
+                        }`}
+                      >
+                        {log.passed ? 'Geçti' : 'Tekrar'}
+                      </span>
+                    </td>
+                  </tr>
+                ))
+              )}
+            </tbody>
+          </table>
+        </div>
       </section>
 
-      {/* 4 Ayrı UTF-8 BOM CSV Dışa Aktarım + Yerel JSON Yedek */}
+      {/* 5 Ayrı UTF-8 BOM CSV Dışa Aktarım + Yerel JSON Yedek */}
       <section className="rounded-3xl bg-white border border-slate-200 p-6 sm:p-8 lab-card-shadow space-y-5">
         <div>
           <span className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-shield-blue">
@@ -464,11 +445,11 @@ function AdminContent() {
             SPSS / Jamovi / Excel Uyumlu UTF-8 BOM Dışa Aktarım
           </span>
           <h2 className="mt-1 font-display font-extrabold text-xl text-slate-900">
-            4 Ayrı Bilimsel Veri Seti ve Tam JSON Yedekleme
+            5 Ayrı Bilimsel Veri Seti ve Tam JSON Yedekleme
           </h2>
         </div>
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
           <button
             type="button"
             onClick={() => exportPrePostCsv(students, assessments)}
@@ -507,6 +488,16 @@ function AdminContent() {
             <Download className="w-5 h-5 text-rose-600" />
             <span className="font-mono text-xs font-bold text-slate-900 block">goreceli_yoksunluk_likert.csv</span>
             <span className="text-xs text-slate-600 block">15 maddelik Likert ön/son ortalamaları ve envy_delta</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => exportDrivingEthicsCsv(students, drivingLogs)}
+            className="text-left rounded-2xl border border-emerald-300 bg-emerald-50/40 hover:border-emerald-500 hover:bg-emerald-50 p-4 transition space-y-1.5"
+          >
+            <Download className="w-5 h-5 text-emerald-700" />
+            <span className="font-mono text-xs font-bold text-slate-900 block">direksiyon_ve_etik_loglari.csv</span>
+            <span className="text-xs text-slate-600 block">Modül 5 doğru tespit, yanlış alarm, etik puan ve filtre kullanımı</span>
           </button>
         </div>
 

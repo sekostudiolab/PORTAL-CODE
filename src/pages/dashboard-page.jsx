@@ -8,7 +8,6 @@ import {
   CheckCircle2,
   Clock,
   GraduationCap,
-  LayoutGrid,
   Lock,
   Shield,
   Unlock,
@@ -112,13 +111,6 @@ function DashboardContent() {
         </div>
 
         <div className="flex flex-wrap gap-2.5">
-          <Link
-            to="/vitrin"
-            className="inline-flex items-center gap-1.5 rounded-xl bg-white/10 hover:bg-white/20 px-4 py-2.5 text-xs font-semibold transition"
-          >
-            <LayoutGrid className="w-4 h-4 text-teal-300" />
-            Kalkan Vitrini
-          </Link>
           <Link
             to="/rehber-ai"
             className="inline-flex items-center gap-1.5 rounded-xl bg-white/10 hover:bg-white/20 px-4 py-2.5 text-xs font-semibold transition"

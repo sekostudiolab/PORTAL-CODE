@@ -177,3 +177,55 @@ export function exportLikertCsv(students = [], assessments = [], interactions = 
 
   downloadCsvFile('goreceli_yoksunluk_likert.csv', toUtf8Csv(headers, rows));
 }
+
+// 5. direksiyon_ve_etik_loglari.csv
+export function exportDrivingEthicsCsv(students = [], drivingLogs = []) {
+  const studentMap = new Map(students.map((s) => [s.detective_code, s]));
+  const headers = [
+    'log_id',
+    'dedektif_kodu',
+    'grup',
+    'sinif',
+    'feed_true_positive',
+    'feed_total_manipulative',
+    'manipulasyon_yakalama_yuzde',
+    'feed_false_positive',
+    'feed_total_real',
+    'yanlis_alarm_yuzde',
+    'ethics_decision_score',
+    'value_filter_usage',
+    'feed_reaction_time_ms',
+    'passed',
+    'tarih',
+  ];
+
+  const rows = drivingLogs.map((log) => {
+    const st = studentMap.get(log.detective_code);
+    const totalManip = Number(log.feed_total_manipulative || 4);
+    const totalReal = Number(log.feed_total_real || 2);
+    const tp = Number(log.feed_true_positive || 0);
+    const fp = Number(log.feed_false_positive || 0);
+    const tpPct = totalManip > 0 ? Math.round((tp / totalManip) * 100) : 0;
+    const fpPct = totalReal > 0 ? Math.round((fp / totalReal) * 100) : 0;
+
+    return [
+      log.id,
+      log.detective_code,
+      st?.group_type || '',
+      st?.grade || '',
+      tp,
+      totalManip,
+      tpPct,
+      fp,
+      totalReal,
+      fpPct,
+      log.ethics_decision_score ?? 0,
+      log.value_filter_usage ?? 0,
+      log.feed_reaction_time_ms ?? 0,
+      log.passed ? 'GECTI' : 'KALDI',
+      log.created_at || '',
+    ];
+  });
+
+  downloadCsvFile('direksiyon_ve_etik_loglari.csv', toUtf8Csv(headers, rows));
+}

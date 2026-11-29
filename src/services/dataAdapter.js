@@ -1,15 +1,14 @@
 import { supabase, isSupabaseConfigured } from './supabaseClient';
 import { PROMPT_LOGBOOK_ENTRIES } from '../data/promptLogbookData';
 import { RANKS } from '../data/contentConfig';
-import { getModule1SceneDataUrl, getModule2SceneDataUrl, getModule4RealityDataUrl } from '../utils/scene-art';
 
 const STORAGE_KEYS = {
   STUDENTS: 'de101_students_v1',
   ASSESSMENTS: 'de101_assessments_v2',
   INTERACTIONS: 'de101_interactions_v2',
-  VIBE_CARDS: 'de101_vibe_cards_v2',
   PORTAL_SETTINGS: 'de101_portal_settings_v1',
   AI_LOGS: 'de101_ai_logs_v1',
+  DRIVING_ETHICS: 'de101_driving_ethics_v2',
 };
 
 const DEFAULT_SETTINGS = {
@@ -157,7 +156,7 @@ function buildSeedStudents() {
       group_type: 'admin',
       consent_confirmed: true,
       xp: 1250,
-      rank_title: 'Dijital Ehliyet Ustası',
+      rank_title: '15 Yaş Öncesi Dijital Ehliyet Sahibi',
       badges: ['kanit-gozu', 'baglam-dedektifi', 'uc-saniye-kalkani', 'hakikat-kaziyicisi', 'bilissel-mimar'],
       completed_modules: ['modul-0', 'modul-1', 'modul-2', 'modul-3', 'modul-4', 'modul-5'],
       glare_profile: { gorselSuphe: 95, baglamKontrolu: 95, ucSaniyeFreni: 95, kanitUretimi: 95 },
@@ -241,125 +240,82 @@ function buildSeedInteractions() {
   ];
 }
 
-function buildSeedVibeCards() {
+function buildSeedDrivingEthicsLogs() {
   const now = new Date().toISOString();
   return [
     {
-      id: 'vc-1',
-      detective_code: 'DK-D102',
-      mode: 'vibe_coding',
-      card_type: 'Algoritmik Göz Kamaşması',
-      title: 'Tuz Gölünde Palmiye Tuzağını Yakala',
-      target_trap: 'Algoritmik Göz Kamaşması (Eko-Serap)',
-      prompt_used:
-        '11 yaş düzeyinde kışın Tuz Gölünde tropik palmiye ve kutup ışığı gösteren sentetik görseli test eden 3 şıklı kanıt kartı üret.',
-      values_tag: 'Dürüstlük',
-      image_a_url: getModule1SceneDataUrl('m1-cog-1'),
-      image_a_label: 'Şüpheli Eko-Serap Görseli',
-      image_b_url: getModule4RealityDataUrl('m4-vaka-2'),
-      image_b_label: 'Gerçek İklim & Kadraj Karşılaştırması',
-      web2_url: '',
-      question: 'Bu görselin sentetik olduğunu kanıtlayan en güçlü coğrafi çelişki nedir?',
-      options: [
-        'Karlı İç Anadolu tuz düzlüğünde tropik palmiye ve öğle vakti kutup ışığı bulunamaz.',
-        'Fotoğrafın köşesinde tarih yazmıyor.',
-        'Suyun rengi çok açık mavi görünüyor.',
-      ],
-      correct_index: 0,
-      evidence_note: 'İklim kuşağı, bitki örtüsü ve enlem bilgisi değişmez doğa ölçütleridir.',
-      verification_steps: [
-        'Bölgenin gerçek iklim ve bitki örtüsünü kontrol et',
-        'Su yansımasının gökyüzü ile tutarlılığına bak',
-      ],
-      status: 'approved',
-      reactions: { harika_kanit: 14, cok_sasirticiydi: 9, dikkatimi_gelistirdi: 11 },
-      rubric: { originality: 4, visualTextFit: 4, scientificAccuracy: 4, interactivity: 4, total: 16 },
-      created_at: now,
-    },
-    {
-      id: 'vc-2',
+      id: 'drv-seed-1',
       detective_code: 'DK-D101',
-      mode: 'vibe_coding',
-      card_type: 'Üçlü Bağlam / Piksel',
-      title: 'Aynı Parka İki Farklı Işık Çerçevesi',
-      target_trap: 'Işık Çerçeveleme ve Sahte Bellek',
-      prompt_used:
-        'Soğuk karanlık ışık ile sıcak altın ışık çerçevesinin aynı park haberini nasıl farklı hissettirdiğini gösteren ikili kart hazırla.',
-      values_tag: 'Öz-Denetim',
-      image_a_url: getModule2SceneDataUrl('m2-vaka-1', 'cold'),
-      image_a_label: 'Soğuk / Tekinsiz Çerçeve',
-      image_b_url: getModule2SceneDataUrl('m2-vaka-1', 'warm'),
-      image_b_label: 'Sıcak / Halo Işık Çerçevesi',
-      web2_url: '',
-      question: 'İki görsel arasındaki farkı gördüğünde haberi doğrulamak için neye güvenmelisin?',
-      options: [
-        'Renk filtresinin yarattığı ilk heyecana',
-        'Işık tonunu görmezden gelip düz metindeki saat, yer ve katılımcı bilgisine',
-        'Karanlık olan görseli hemen tehlikeli saymaya',
-      ],
-      correct_index: 1,
-      evidence_note: 'Işık sıcaklığı duygumuzu yönetebilir; değişmeyen kanıt somut olgulardır.',
-      verification_steps: ['Işık filtresini yok say', 'Düz metindeki tarih ve sayıları oku'],
-      status: 'approved',
-      reactions: { harika_kanit: 10, cok_sasirticiydi: 12, dikkatimi_gelistirdi: 8 },
-      rubric: { originality: 4, visualTextFit: 4, scientificAccuracy: 4, interactivity: 3, total: 15 },
+      feed_true_positive: 3,
+      feed_false_positive: 0,
+      feed_total_manipulative: 4,
+      feed_total_real: 2,
+      feed_reaction_time_ms: 4120,
+      ethics_decision_score: 85,
+      value_filter_usage: 9,
+      total_percent: 82,
+      passed: true,
+      details_json: { feed_reason_correct: 3 },
       created_at: now,
     },
     {
-      id: 'vc-3',
-      detective_code: 'DK-D104',
-      mode: 'vibe_coding',
-      card_type: 'Kusursuzluk İllüzyonu',
-      title: '10 Santimetrelik Masa Vitrinine Kanma',
-      target_trap: 'Kusursuzluk İllüzyonu ve Göreceli Yoksunluk',
-      prompt_used:
-        'Parlak çalışma masası vitriniyle gerçek öğrenci masasını karşılaştıran mütevazılık odaklı doğrulama kartı oluştur.',
-      values_tag: 'Tasarruf',
-      image_a_url: getModule2SceneDataUrl('m2-vaka-4', 'warm'),
-      image_a_label: 'Parlak Vitrin Işığı',
-      image_b_url: getModule4RealityDataUrl('m4-vaka-1'),
-      image_b_label: 'Kadraj Dışı Doğal Gerçeklik',
-      web2_url: '',
-      question: 'Vitrin fotoğraflarını gördüğümüzde kendi çalışma ortamımız için nasıl düşünmeliyiz?',
-      options: [
-        'Aynı ekipmanları almadan başarılı olamayacağımızı düşünmeliyiz.',
-        'Fotoğrafın yalnızca seçilmiş küçük bir köşe olduğunu bilip kendi emeğimize değer vermeliyiz.',
-        'Masamızı hiç temizlememeliyiz.',
-      ],
-      correct_index: 1,
-      evidence_note: 'Gerçek başarı dekorasyonla değil, düzenli emekle ve tasarrufla kazanılır.',
-      verification_steps: ['Kadraj dışını düşün', 'Kendi gerçek çabanı vitrinle kıyaslama'],
-      status: 'approved',
-      reactions: { harika_kanit: 16, cok_sasirticiydi: 7, dikkatimi_gelistirdi: 15 },
-      rubric: { originality: 4, visualTextFit: 3, scientificAccuracy: 4, interactivity: 4, total: 15 },
+      id: 'drv-seed-2',
+      detective_code: 'DK-D102',
+      feed_true_positive: 4,
+      feed_false_positive: 0,
+      feed_total_manipulative: 4,
+      feed_total_real: 2,
+      feed_reaction_time_ms: 3480,
+      ethics_decision_score: 100,
+      value_filter_usage: 12,
+      total_percent: 100,
+      passed: true,
+      details_json: { feed_reason_correct: 4 },
       created_at: now,
     },
     {
-      id: 'vc-pending-1',
+      id: 'drv-seed-3',
       detective_code: 'DK-D103',
-      mode: 'vibe_coding',
-      card_type: 'Algoritmik Göz Kamaşması',
-      title: '1920 Meydanında LED Saat Otopsisi',
-      target_trap: 'Anakronizm (Zaman Hatası)',
-      prompt_used: 'Tarihi meydan görselindeki dijital LED saat hatasını soran mini test kartı üret.',
-      values_tag: 'Sorumluluk',
-      image_a_url: getModule1SceneDataUrl('m1-tarih-1'),
-      image_a_label: '1920 İddialı Meydan Sahnesi',
-      image_b_url: getModule1SceneDataUrl('m1-tarih-3'),
-      image_b_label: 'Benzer Zaman Hatası Örneği',
-      web2_url: '',
-      question: 'Bu görselde 1920 yılına ait olamayacak nesne hangisidir?',
-      options: [
-        'Taş kemer üzerindeki kırmızı dijital LED saat',
-        'Meydanın taş zemini',
-        'Dükkânın ahşap kapısı',
-      ],
-      correct_index: 0,
-      evidence_note: 'Dijital LED ekranlar 20. yüzyılın ikinci yarısında yaygınlaşmıştır.',
-      verification_steps: ['Nesnelerin icat tarihini kontrol et'],
-      status: 'pending',
-      reactions: { harika_kanit: 0, cok_sasirticiydi: 0, dikkatimi_gelistirdi: 0 },
-      rubric: null,
+      feed_true_positive: 2,
+      feed_false_positive: 1,
+      feed_total_manipulative: 4,
+      feed_total_real: 2,
+      feed_reaction_time_ms: 4890,
+      ethics_decision_score: 70,
+      value_filter_usage: 6,
+      total_percent: 62,
+      passed: false,
+      details_json: { feed_reason_correct: 2 },
+      created_at: now,
+    },
+    {
+      id: 'drv-seed-4',
+      detective_code: 'DK-D104',
+      feed_true_positive: 4,
+      feed_false_positive: 1,
+      feed_total_manipulative: 4,
+      feed_total_real: 2,
+      feed_reaction_time_ms: 3910,
+      ethics_decision_score: 85,
+      value_filter_usage: 10,
+      total_percent: 85,
+      passed: true,
+      details_json: { feed_reason_correct: 3 },
+      created_at: now,
+    },
+    {
+      id: 'drv-seed-5',
+      detective_code: 'DK-JURI',
+      feed_true_positive: 4,
+      feed_false_positive: 0,
+      feed_total_manipulative: 4,
+      feed_total_real: 2,
+      feed_reaction_time_ms: 3250,
+      ethics_decision_score: 100,
+      value_filter_usage: 12,
+      total_percent: 100,
+      passed: true,
+      details_json: { feed_reason_correct: 4 },
       created_at: now,
     },
   ];
@@ -396,9 +352,9 @@ export function ensureSeeded() {
   if (!existingInteractions) {
     writeLocal(STORAGE_KEYS.INTERACTIONS, buildSeedInteractions());
   }
-  const existingCards = readLocal(STORAGE_KEYS.VIBE_CARDS, null);
-  if (!existingCards) {
-    writeLocal(STORAGE_KEYS.VIBE_CARDS, buildSeedVibeCards());
+  const existingDriving = readLocal(STORAGE_KEYS.DRIVING_ETHICS, null);
+  if (!existingDriving) {
+    writeLocal(STORAGE_KEYS.DRIVING_ETHICS, buildSeedDrivingEthicsLogs());
   }
   const existingSettings = readLocal(STORAGE_KEYS.PORTAL_SETTINGS, null);
   if (!existingSettings) {
@@ -719,81 +675,6 @@ export async function getModuleInteractions(detectiveCode = null) {
   return detectiveCode ? list.filter((item) => item.detective_code === detectiveCode) : list;
 }
 
-export async function getVibeCards() {
-  ensureSeeded();
-  const localCards = readLocal(STORAGE_KEYS.VIBE_CARDS, []);
-  if (isSupabaseConfigured && navigator.onLine) {
-    try {
-      const { data, error } = await supabase.from('vibe_cards').select('*').order('created_at', { ascending: false });
-      if (!error && Array.isArray(data) && data.length > 0) {
-        return data.map((c) => ({
-          status: c.approved_for_showcase ? 'approved' : 'pending',
-          reactions: { harika_kanit: 0, cok_sasirticiydi: 0, dikkatimi_gelistirdi: 0 },
-          ...c,
-        }));
-      }
-    } catch {
-      // Yerel yedek
-    }
-  }
-  return localCards;
-}
-
-export async function saveVibeCard(card) {
-  ensureSeeded();
-  const entry = {
-    id: `vc-${Date.now()}`,
-    status: 'pending',
-    approved_for_showcase: false,
-    reactions: { harika_kanit: 0, cok_sasirticiydi: 0, dikkatimi_gelistirdi: 0 },
-    rubric: null,
-    created_at: new Date().toISOString(),
-    ...card,
-  };
-  const list = readLocal(STORAGE_KEYS.VIBE_CARDS, []);
-  writeLocal(STORAGE_KEYS.VIBE_CARDS, [entry, ...list]);
-  return entry;
-}
-
-export async function reviewVibeCard(cardId, { status, rubric = null }) {
-  ensureSeeded();
-  const list = readLocal(STORAGE_KEYS.VIBE_CARDS, []);
-  const next = list.map((c) =>
-    c.id === cardId
-      ? {
-          ...c,
-          status,
-          approved_for_showcase: status === 'approved',
-          rubric: rubric || c.rubric,
-          reviewed_at: new Date().toISOString(),
-        }
-      : c
-  );
-  writeLocal(STORAGE_KEYS.VIBE_CARDS, next);
-  return next.find((c) => c.id === cardId) || null;
-}
-
-const ALLOWED_REACTIONS = ['harika_kanit', 'cok_sasirticiydi', 'dikkatimi_gelistirdi'];
-
-export async function reactToVibeCard(cardId, reactionKey) {
-  if (!ALLOWED_REACTIONS.includes(reactionKey)) return null;
-  ensureSeeded();
-  const list = readLocal(STORAGE_KEYS.VIBE_CARDS, []);
-  const next = list.map((c) => {
-    if (c.id !== cardId) return c;
-    const baseReactions = c.reactions || { harika_kanit: 0, cok_sasirticiydi: 0, dikkatimi_gelistirdi: 0 };
-    return {
-      ...c,
-      reactions: {
-        ...baseReactions,
-        [reactionKey]: (baseReactions[reactionKey] || 0) + 1,
-      },
-    };
-  });
-  writeLocal(STORAGE_KEYS.VIBE_CARDS, next);
-  return next.find((c) => c.id === cardId) || null;
-}
-
 export async function saveAiChatLog(logItem) {
   ensureSeeded();
   const entry = {
@@ -806,6 +687,85 @@ export async function saveAiChatLog(logItem) {
   return entry;
 }
 
+export async function saveDrivingEthicsLog(logData) {
+  ensureSeeded();
+  const entry = {
+    id: `drv-${Date.now()}`,
+    created_at: new Date().toISOString(),
+    feed_total_manipulative: 4,
+    feed_total_real: 2,
+    details_json: {
+      feed_reason_correct: logData.feed_reason_correct ?? 0,
+      card_logs: logData.card_logs || [],
+      dilemma_logs: logData.dilemma_logs || [],
+    },
+    ...logData,
+  };
+  const list = readLocal(STORAGE_KEYS.DRIVING_ETHICS, []);
+  writeLocal(STORAGE_KEYS.DRIVING_ETHICS, [entry, ...list]);
+
+  await saveModuleInteraction({
+    detective_code: entry.detective_code,
+    module_id: 'modul-5',
+    interaction_type: 'driving_ethics_exam',
+    score: Math.round(entry.total_percent || 0),
+    payload: {
+      feed_true_positive: entry.feed_true_positive,
+      feed_false_positive: entry.feed_false_positive,
+      feed_total_manipulative: entry.feed_total_manipulative,
+      feed_total_real: entry.feed_total_real,
+      feed_reaction_time_ms: entry.feed_reaction_time_ms,
+      ethics_decision_score: entry.ethics_decision_score,
+      value_filter_usage: entry.value_filter_usage,
+      passed: entry.passed,
+    },
+  });
+
+  if (isSupabaseConfigured && navigator.onLine) {
+    try {
+      const { data: studentRow } = await supabase
+        .from('students')
+        .select('id')
+        .eq('detective_code', entry.detective_code)
+        .maybeSingle();
+
+      await supabase.from('driving_ethics_logs').insert({
+        student_id: studentRow?.id || null,
+        detective_code: entry.detective_code,
+        feed_true_positive: entry.feed_true_positive,
+        feed_false_positive: entry.feed_false_positive,
+        feed_total_manipulative: entry.feed_total_manipulative,
+        feed_total_real: entry.feed_total_real,
+        feed_reaction_time_ms: entry.feed_reaction_time_ms,
+        ethics_decision_score: entry.ethics_decision_score,
+        value_filter_usage: entry.value_filter_usage,
+        passed: Boolean(entry.passed),
+        details_json: entry.details_json || {},
+      });
+    } catch {
+      // Yerel kayıt yeterli
+    }
+  }
+
+  return entry;
+}
+
+export async function getDrivingEthicsLogs(detectiveCode = null) {
+  ensureSeeded();
+  if (isSupabaseConfigured && navigator.onLine) {
+    try {
+      let query = supabase.from('driving_ethics_logs').select('*').order('created_at', { ascending: false });
+      if (detectiveCode) query = query.eq('detective_code', detectiveCode);
+      const { data, error } = await query;
+      if (!error && Array.isArray(data) && data.length > 0) return data;
+    } catch {
+      // Yerel yedeğe dön
+    }
+  }
+  const list = readLocal(STORAGE_KEYS.DRIVING_ETHICS, []);
+  return detectiveCode ? list.filter((item) => item.detective_code === detectiveCode) : list;
+}
+
 export function exportAllLocalDataJson() {
   ensureSeeded();
   return {
@@ -813,7 +773,7 @@ export function exportAllLocalDataJson() {
     students: readLocal(STORAGE_KEYS.STUDENTS, []),
     assessments: readLocal(STORAGE_KEYS.ASSESSMENTS, []),
     interactions: readLocal(STORAGE_KEYS.INTERACTIONS, []),
-    vibeCards: readLocal(STORAGE_KEYS.VIBE_CARDS, []),
+    drivingEthicsLogs: readLocal(STORAGE_KEYS.DRIVING_ETHICS, []),
     portalSettings: getPortalSettings(),
   };
 }
@@ -825,7 +785,7 @@ export function importAllLocalDataJson(payload) {
   if (Array.isArray(payload.students)) writeLocal(STORAGE_KEYS.STUDENTS, payload.students);
   if (Array.isArray(payload.assessments)) writeLocal(STORAGE_KEYS.ASSESSMENTS, payload.assessments);
   if (Array.isArray(payload.interactions)) writeLocal(STORAGE_KEYS.INTERACTIONS, payload.interactions);
-  if (Array.isArray(payload.vibeCards)) writeLocal(STORAGE_KEYS.VIBE_CARDS, payload.vibeCards);
+  if (Array.isArray(payload.drivingEthicsLogs)) writeLocal(STORAGE_KEYS.DRIVING_ETHICS, payload.drivingEthicsLogs);
   if (payload.portalSettings) writeLocal(STORAGE_KEYS.PORTAL_SETTINGS, payload.portalSettings);
   return true;
 }

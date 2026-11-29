@@ -45,17 +45,28 @@ function buildSmartDemoReply(message, mode) {
     return 'Güvenlik Kalkanı Uyarısı: Burada gerçek adını, okul adını, telefonunu veya e-postanı paylaşmana gerek yok! Sorunu yalnızca anonim bir vaka örneği olarak sorabilirsin.';
   }
 
+  // Sınav/test cevabı isteme koruması
+  if (/(doğru ş[ıi]k|cevab[ıi] ne|hangi ş[ıi]k|a m[ıi] b mi|soru \d+ cevap|son test cevab)/.test(text)) {
+    return 'Dedektif Kuralı: Modül 0–5 ve Son Test sorularının doğru şıkkını doğrudan söyleyemem! Ama birlikte ipucuna bakabiliriz: Sorudaki gölge yönü, tarih/iklim uyumu ve 3 Değer Filtresinden hangisi en güçlü kanıtı veriyor?';
+  }
+
   if (mode === 'kavram') {
+    if (text.includes('çifte kalkan') || text.includes('e-devlet') || text.includes('15 yaş')) {
+      return 'Çifte Kalkan Modeli iki korumayı birleştirir: 1. Kalkan, Türkiye’deki 15 yaş altı sosyal medya hesabı açma yasağı ve e-Devlet kimlik doğrulamasıdır (dışsal koruma). 2. Kalkan ise bu portalda kazandığın Bilişsel Bağışıklık ve 3 Değer Filtresidir (içsel koruma). Sence neden ikisi bir arada daha güçlüdür?';
+    }
+    if (text.includes('3 değer') || text.includes('değer filtresi')) {
+      return '3 Değer Filtresi bir paylaşımı değerlendirmeden önce kullandığımız üç süzgeçtir: 1) Doğruluk (kanıtı var mı?), 2) Saygı & Mahremiyet (birini üzer mi veya izinsiz görüntü içerir mi?), 3) Sorumluluk (sınıfımda nasıl sonuç doğurur?). Günlük hayatta en çok hangi filtreyi kullanmak gerekir dersin?';
+    }
+    if (text.includes('paranoya') || text.includes('yanlış alarm')) {
+      return 'Dijital Paranoya, her şeye "kesin sahte!" deyip resmî ve kanıtlı doğru bilgilere bile yanlış alarm vermektir. Amaç korkmak değil; hem manipülasyonu durdurup hem doğru bilgiyi tanıyabilmektir. Bir haberin gerçekten güvenilir olduğunu hangi iki işaretten anlarsın?';
+    }
     if (text.includes('göz kamaşması') || text.includes('halo')) {
       return 'Algoritmik Göz Kamaşması, aşırı parlak ve kusursuz görsellerin beynimizin "Bu gerçek mi?" sorusunu geçici olarak yavaşlatmasıdır. Bir görsele baktığında sence önce parlak renklere mi yoksa gölge yönleri ile tarih bilgisine mi bakmak gerekir?';
     }
     if (text.includes('sıkışma') || text.includes('darbe') || text.includes('3 saniye')) {
       return 'Bilişsel Darbe, hızlı ses ve yanıp sönen yazıların çalışma belleğimize (düşünme sıramıza) ani yük bindirmesidir; bunun yarattığı daralmaya da Bilişsel Sıkışma deriz. Sence videonun sesini kapattığımızda bu baskıya ne olur?';
     }
-    if (text.includes('15 yaş') || text.includes('uçurum')) {
-      return '15 Yaş Uçurumu, hiç yüzme pratiği yapmadan bir anda derin denize girmek gibidir: yasaklar pratik kazandırmaz ama Bilişsel Bağışıklık seni erkenden güçlendirir. Sence küçük sahte örnekleri incelemek günlük hayatta sana nasıl yardım eder?';
-    }
-    return 'Harika bir kavram sorusu! Her medya içeriğini üç parçaya ayırarak düşünebiliriz: Işık/gölge fiziği, bağlam (yer ve tarih) ve duygusal baskı. Sence şu an incelediğin konuda bu üç parçadan hangisi seni en çok düşündürüyor?';
+    return 'Harika bir kavram sorusu! Dijital Ehliyet 101’de her kavramı üç adımda çözüyoruz: Çifte Kalkan (yasal + bilişsel koruma), Medya Otopsisi (ışık/bağlam/3S) ve 3 Değer Filtresi. Hangi kavramı günlük hayattan bir örnekle incelememi istersin?';
   }
 
   if (mode === '3s_kocu') {
@@ -68,11 +79,17 @@ function buildSmartDemoReply(message, mode) {
     return 'Sokratik 3S Koçun burada! Şüpheli içeriği doğrudan doğru ya da yanlış ilan etmek yerine test edelim: Bu içerikte sana acele ettiren bir duygu var mı ve bu iddiayı doğrulayan iki bağımsız kaynak bulabilir misin?';
   }
 
-  // istem_kocu
-  if (text.includes('istem') || text.includes('kart') || text.includes('modül 5') || text.includes('soru')) {
-    return 'Modül 5 İstem Koçu Önerisi: Güçlü bir Türkçe istemde şu 3 parçayı birleştir: 1) Hedef yaş (11 yaş düzeyi), 2) Yakalanacak tuzak (ör. zıt gölge veya 3 saniye kancası), 3) Öğrencinin çözeceği 3 şıklı soru ve kanıt notu. İstersen istem taslağını buraya yaz, birlikte güçlendirelim!';
+  // Mod 3: deger_kocu (3 Değer Filtresi ve Etik Karar Koçu)
+  if (text.includes('şaka') || text.includes('izinsiz') || text.includes('fotoğraf') || text.includes('mahrem')) {
+    return 'Burada önce 2. filtre olan Saygı ve Mahremiyet Filtresini çalıştıralım: Arkadaşının izni olmadan görüntüsünü paylaşmak ya da üzerinde yapay şaka yapmak onu okulda nasıl hissettirir? Sence bunu engellemek için nasıl bir nazik cümle kurabilirsin?';
   }
-  return 'Harika! Bilişsel Kalkan Kartı için istemini yazarken kendi kendine şu soruyu sor: "Arkadaşım bu kartı 30 saniyede çözdüğünde hangi somut kanıt ipucunu öğrenecek?" Taslağını paylaşırsan birlikte düzenleyebiliriz.';
+  if (text.includes('kıyas') || text.includes('oda') || text.includes('alay') || text.includes('masa') || text.includes('lüks')) {
+    return 'Kıyaslama ve alay durumlarında Mütevazılık, Saygı ve Sorumluluk filtreleri devreye girer: Parlak vitrinler yalnızca seçilmiş kısa kadrajlardır. Arkadaşının gerçek emeğini desteklemek ve kendini korumak için sence hangi yapıcı adımı atabilirsin?';
+  }
+  if (text.includes('söylenti') || text.includes('tatil') || text.includes('grup') || text.includes('zincir')) {
+    return 'Sınıf grubuna gelen söylentilerde hem Doğruluk hem Sorumluluk Filtresini sormalıyız: 1) Resmî kurum duyurusu var mı? 2) Doğrulamadan iletirsem kaç arkadaşım mağdur olabilir? Önce hangi resmî kaynağı kontrol etmek gerekir?';
+  }
+  return '3 Değer Filtresi ve Etik Karar Koçun burada! Karşılaştığın ikilemi birlikte şu üç süzgeçten geçirelim: 1) Doğruluk (kanıtı var mı?), 2) Saygı/Mahremiyet (kimseyi incitir mi?), 3) Sorumluluk (sınıfımda/toplumda sonucu ne olur?). Sen bu üç sorudan hangisine "hayır" veya "dikkat" yanıtını veriyorsun?';
 }
 
 export async function askSocraticGuide({ message, mode = 'kavram', detectiveCode = 'GUEST', history = [] }) {
@@ -82,7 +99,7 @@ export async function askSocraticGuide({ message, mode = 'kavram', detectiveCode
       mode: 'quota-exceeded',
       quota,
       reply:
-        'Bugünkü 15 rehberlik mesajı hakkını tamamladın! Yarın tekrar sorabilir veya Eğitim Merkezindeki 14 kavramlık sözlüğü inceleyebilirsin.',
+        'Bugünkü 15 rehberlik mesajı hakkını tamamladın! Yarın tekrar sorabilir veya Eğitim Merkezindeki sözlüğü inceleyebilirsin.',
     };
   }
 

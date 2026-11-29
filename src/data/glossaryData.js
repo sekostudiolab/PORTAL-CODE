@@ -48,13 +48,43 @@ export const GLOSSARY_ITEMS = [
   },
   {
     id: 'on-bes-yas-ucurumu',
-    term: '15 Yaş Uçurumu',
+    term: '15 Yaş Uçurumu (Hazırlıksız Karşılaşma Riski)',
     category: 'Algı ve Zihin',
     simpleDefinition:
-      'Çocukların 15 yaşına kadar yalnızca yasaklarla dijital dünyadan uzak tutulup, sonrasında hiçbir zihinsel savunma becerisi olmadan yapay zekâ içerikleriyle baş başa kalması riskidir.',
+      'Türkiye’de 15 yaş altı sosyal medya hesabı açma yasağı ve e-Devlet doğrulama düzenlemesi çocukları korurken, bu yaşa kadar hiçbir medya otopsisi pratiği yapılmaması hâlinde 15. yaş gününde yapay zekâ içerikleriyle hazırlıksız karşılaşma riskidir.',
     example:
-      'Yüzmeyi hiç öğrenmemiş birine 15 yaşına bastığı gün "Artık denize girebilirsin" demek gibi.',
-    shieldTip: 'Yasak tek başına yetmez; güvenli eğitim portalında erken yaşta dijital yüzme becerisi kazan.',
+      'Yüzme dersi almadan 15 yaşına bastığı gün ilk kez derin sularla karşılaşmak gibi.',
+    shieldTip: 'Yasal korumayı Dijital Ehliyet 101 ile birleştirerek Çifte Kalkan oluştur.',
+  },
+  {
+    id: 'cifte-kalkan-modeli',
+    term: 'Çifte Kalkan Modeli (Yasal + Bilişsel Koruma)',
+    category: 'Savunma Becerileri',
+    simpleDefinition:
+      'Çocukları dijital risklerden korumak için iki gücün birleşmesidir: 1. Kalkan Türkiye’deki 15 yaş altı sosyal medya yasağı ve e-Devlet kimlik doğrulama düzenlemesi; 2. Kalkan ise öğrencinin kazandığı Bilişsel Bağışıklık ve değer temelli düşünme becerisidir.',
+    example:
+      'Kask takmanın (dışsal kural) yanında bisikleti dengeli sürmeyi öğrenmek (içsel beceri).',
+    shieldTip: 'Dışsal kural seni korurken sen de içsel medya otopsisi refleksini güçlendir.',
+  },
+  {
+    id: 'uc-deger-filtresi',
+    term: '3 Değer Filtresi (Doğruluk – Empati – Sorumluluk)',
+    category: 'Savunma Becerileri',
+    simpleDefinition:
+      'Karma bir akışta bir içeriği paylaşmadan veya yargılamadan önce uygulanan üç aşamalı değer süzgecidir: Doğru mu? (kanıt), Kırıcı veya incitici mi? (empati), Paylaşmam güvenli ve sorumlu mu? (sorumluluk).',
+    example:
+      'Bir sınıf grubunda heyecanlı bir iddia gördüğünde önce kaynağını kontrol edip kimseyi korkutmadan nazikçe doğrusunu paylaşmak.',
+    shieldTip: 'Dijital Direksiyonda her karar öncesi 3 Değer Filtresini sırasıyla kontrol et.',
+  },
+  {
+    id: 'dijital-paranoya',
+    term: 'Dijital Paranoya (Yanlış Alarm Yanılgısı)',
+    category: 'Algı ve Zihin',
+    simpleDefinition:
+      'Sahte içeriklere karşı aşırı tedirgin olup hiçbir kanıta bakmadan gerçek, güvenilir bilimsel veya resmî haberlere bile otomatik olarak "Bu kesin sahte!" diyerek yanlış alarm vermektir.',
+    example:
+      'Meteoroloji kurumunun gerçek yağmur uyarısını sırf ekran görüntüsü olduğu için hiç incelemeden sahte sanmak.',
+    shieldTip: 'Amaç her şeyden korkmak değil; gerçek ile manipülasyonu somut kanıtla ayırt etmektir.',
   },
   {
     id: 'sentetik-medya',

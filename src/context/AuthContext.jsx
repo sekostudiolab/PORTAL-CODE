@@ -300,6 +300,17 @@ export function AuthProvider({ children }) {
           return { status: 'unlocked', unlocked: true, reason: 'Başlangıç ve Son Ölçüm modülü açık.' };
         }
         if (portalSettings?.unlockControlAfterPostTest) {
+          if (moduleId === 'modul-5') {
+            const completedList = Array.isArray(user?.completed_modules) ? user.completed_modules : [];
+            const firstFourDone = ['modul-1', 'modul-2', 'modul-3', 'modul-4'].every((m) => completedList.includes(m));
+            if (!firstFourDone || (user?.xp || 0) < 1000) {
+              return {
+                status: 'locked_xp_required',
+                unlocked: false,
+                reason: `Dijital Direksiyon sınavı için ilk 4 modülü tamamlayıp 1000 XP toplamalısın (Mevcut: ${user?.xp || 0} / 1000 XP).`,
+              };
+            }
+          }
           return {
             status: 'unlocked',
             unlocked: true,
@@ -310,18 +321,30 @@ export function AuthProvider({ children }) {
           status: 'control_waitlist',
           unlocked: false,
           reason:
-            'Kontrol grubu öğrencileri önce Ön Testi tamamlar; etkileşimli eğitim modülleri son test sonrasında bekleme listesi adaletiyle açılır.',
+            'Kontrol grubu öğrencileri önce Ön Testi tamamlar; etkileşimli eğitim modülleri ve Modül 5 son test sonrasında bekleme listesi adaletiyle açılır.',
         };
       }
-      // deney rolü: sıralı kilit mantığı
+      // deney rolü: sıralı kilit mantığı + Modül 5 için 1000 XP ve ilk 4 modül şartı
       if (moduleId === 'son-test') {
         return { status: 'unlocked', unlocked: true, reason: 'Son Test ve Mezuniyet ölçümü açık.' };
+      }
+      const completed = Array.isArray(user?.completed_modules) ? user.completed_modules : [];
+      if (moduleId === 'modul-5') {
+        const firstFourDone = ['modul-1', 'modul-2', 'modul-3', 'modul-4'].every((m) => completed.includes(m));
+        const hasEnoughXp = (user?.xp || 0) >= 1000;
+        if ((firstFourDone && hasEnoughXp) || completed.includes('modul-5')) {
+          return { status: 'unlocked', unlocked: true, reason: 'İlk 4 modül ve 1000 XP tamamlandığı için açık.' };
+        }
+        return {
+          status: 'locked_xp_required',
+          unlocked: false,
+          reason: `Modül 5: Dijital Direksiyon ve Etik Karar Simülasyonunu açmak için ilk 4 modülü tamamlayıp en az 1000 XP toplamalısın (Mevcut: ${user?.xp || 0} / 1000 XP).`,
+        };
       }
       const mod = MODULES.find((m) => m.id === moduleId);
       if (!mod || !mod.prerequisite) {
         return { status: 'unlocked', unlocked: true, reason: 'Başlangıç modülü açık.' };
       }
-      const completed = Array.isArray(user?.completed_modules) ? user.completed_modules : [];
       if (completed.includes(mod.prerequisite) || completed.includes(moduleId)) {
         return { status: 'unlocked', unlocked: true, reason: 'Önceki modül tamamlandığı için açık.' };
       }

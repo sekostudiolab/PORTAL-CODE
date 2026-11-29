@@ -17,18 +17,19 @@ const AI_MODES = [
     id: 'kavram',
     title: 'Kavram Kılavuzu',
     icon: BookOpen,
-    description: 'Algoritmik Göz Kamaşması, Bilişsel Sıkışma veya 15 Yaş Uçurumu kavramlarını kolay örneklerle sor.',
+    description:
+      'Algoritmik Göz Kamaşması, Bilişsel Sıkışma, Çifte Kalkan ve 3 Değer Filtresi gibi kavramları 11 yaş düzeyinde kolay örneklerle sor.',
     starters: [
-      'Algoritmik Göz Kamaşması ile Halo Etkisi arasındaki fark nedir?',
-      'Bilişsel Darbe ve Bilişsel Sıkışma ne demektir?',
-      '15 Yaş Uçurumu neden sadece yasakla çözülmez?',
+      'Çifte Kalkan Modeli ve e-Devlet 15 yaş düzenlemesi nasıl birlikte çalışır?',
+      '3 Değer Filtresi ve Dijital Paranoya (Yanlış Alarm) ne demektir?',
+      'Algoritmik Göz Kamaşması ile Bilişsel Sıkışma arasındaki fark nedir?',
     ],
   },
   {
     id: '3s_kocu',
     title: 'Şüpheli İçerik 3S Koçu',
     icon: ShieldAlert,
-    description: 'Karşılaştığın şüpheli bir görsel veya kısa video başlığını yaz; hazır cevap yerine dedektif soruları al.',
+    description: 'Karşılaştığın şüpheli bir görsel veya kısa video başlığını yaz; hazır cevap yerine Sokratik 3S dedektif soruları al.',
     starters: [
       'Kısa bir videoda "Yarın okullar kapanıyor, hemen paylaş!" yazıyor, nasıl kontrol etmeliyim?',
       'Çok parlak bir doğa fotoğrafında gölgeler farklı yöne düşüyor gibi, neye bakayım?',
@@ -36,14 +37,15 @@ const AI_MODES = [
     ],
   },
   {
-    id: 'istem_kocu',
-    title: 'Modül 5 İstem Koçu',
+    id: 'deger_kocu',
+    title: '3 Değer Filtresi ve Etik Karar Koçu',
     icon: Wand2,
-    description: 'Kendi Bilişsel Kalkan Kartını üretirken Türkçe istemini daha net hâle getirmek için yardım al.',
+    description:
+      'Dijital paylaşım, mahremiyet veya kıyaslama ikilemlerinde Doğruluk, Saygı/Mahremiyet ve Sorumluluk filtreleriyle kendi kararını bul.',
     starters: [
-      'Modül 5 kartı için gölge hatasını anlatan kısa bir Türkçe istem nasıl yazarım?',
-      '3 şıklı doğrulama sorusunun çeldiricilerini nasıl gerçekçi yapabilirim?',
-      'Kartıma Tasarruf ve Mütevazılık değerini nasıl ekleyebilirim?',
+      'Arkadaşımın fotoğrafını yapay zekâyla komikleştirip grupta paylaşmak istiyorlar, ne yapmalıyım?',
+      'Sınıf grubunda kaynaksız tatil söylentisi yayılıyor, 3 Değer Filtresini nasıl uygularım?',
+      'Parlak çalışma odası paylaşımlarına bakınca kıyaslama baskısı hissediyorum, nasıl düşünmeliyim?',
     ],
   },
 ];

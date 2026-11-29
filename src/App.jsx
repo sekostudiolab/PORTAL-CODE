@@ -17,7 +17,6 @@ import Modul2Page from './pages/modul-2-page';
 import Modul3Page from './pages/modul-3-page';
 import Modul4Page from './pages/modul-4-page';
 import Modul5Page from './pages/modul-5-page';
-import VitrinPage from './pages/vitrin-page';
 import MezuniyetPage from './pages/mezuniyet-page';
 import RehberAiPage from './pages/rehber-ai-page';
 import AdminPage from './pages/admin-page';
@@ -46,7 +45,6 @@ export default function App() {
               <Route path="/modul-3" element={<Modul3Page />} />
               <Route path="/modul-4" element={<Modul4Page />} />
               <Route path="/modul-5" element={<Modul5Page />} />
-              <Route path="/vitrin" element={<VitrinPage />} />
               <Route path="/mezuniyet" element={<MezuniyetPage />} />
               <Route path="/rehber-ai" element={<RehberAiPage />} />
               <Route path="/admin" element={<AdminPage />} />

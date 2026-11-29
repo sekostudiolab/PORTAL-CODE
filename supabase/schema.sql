@@ -82,11 +82,29 @@ CREATE TABLE IF NOT EXISTS public.ai_chat_logs (
   created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
 
+-- 7. Modül 5: Dijital Direksiyon ve Etik Karar Simülasyonu (Model 2C) Logları
+CREATE TABLE IF NOT EXISTS public.driving_ethics_logs (
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  student_id UUID REFERENCES public.students(id) ON DELETE SET NULL,
+  detective_code TEXT NOT NULL REFERENCES public.students(detective_code) ON DELETE CASCADE,
+  feed_true_positive INTEGER NOT NULL DEFAULT 0,
+  feed_false_positive INTEGER NOT NULL DEFAULT 0,
+  feed_total_manipulative INTEGER NOT NULL DEFAULT 4,
+  feed_total_real INTEGER NOT NULL DEFAULT 2,
+  feed_reaction_time_ms INTEGER NOT NULL DEFAULT 0,
+  ethics_decision_score NUMERIC(6, 2) NOT NULL DEFAULT 0,
+  value_filter_usage INTEGER NOT NULL DEFAULT 0,
+  passed BOOLEAN NOT NULL DEFAULT FALSE,
+  details_json JSONB NOT NULL DEFAULT '{}'::jsonb,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+
 -- İndeksler
 CREATE INDEX IF NOT EXISTS idx_students_detective_code ON public.students(detective_code);
 CREATE INDEX IF NOT EXISTS idx_assessment_detective_test ON public.assessment_results(detective_code, test_type);
 CREATE INDEX IF NOT EXISTS idx_interactions_detective_module ON public.module_interactions(detective_code, module_id);
 CREATE INDEX IF NOT EXISTS idx_vibe_cards_detective ON public.vibe_cards(detective_code);
+CREATE INDEX IF NOT EXISTS idx_driving_ethics_detective ON public.driving_ethics_logs(detective_code);
 
 -- Satır Düzeyinde Güvenlik (RLS)
 ALTER TABLE public.students ENABLE ROW LEVEL SECURITY;
@@ -95,6 +113,7 @@ ALTER TABLE public.module_interactions ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.vibe_cards ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.prompt_logbook ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.ai_chat_logs ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.driving_ethics_logs ENABLE ROW LEVEL SECURITY;
 
 -- Anonim portal akışı için kontrollü RLS politikaları
 CREATE POLICY "Anonim öğrenci profili okuma" ON public.students FOR SELECT USING (true);
@@ -114,3 +133,6 @@ CREATE POLICY "İstem günlüğü herkese açık okuma" ON public.prompt_logbook
 
 CREATE POLICY "AI sohbet günlüğü okuma" ON public.ai_chat_logs FOR SELECT USING (true);
 CREATE POLICY "AI sohbet günlüğü ekleme" ON public.ai_chat_logs FOR INSERT WITH CHECK (true);
+
+CREATE POLICY "Dijital direksiyon logları okuma" ON public.driving_ethics_logs FOR SELECT USING (true);
+CREATE POLICY "Dijital direksiyon logları ekleme" ON public.driving_ethics_logs FOR INSERT WITH CHECK (true);

@@ -1,40 +1,93 @@
 import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { ArrowRight, Award, GraduationCap, LayoutGrid, Lock, Sparkles } from 'lucide-react';
+import { ArrowRight, Award, Car, CheckCircle2, GraduationCap, Lock } from 'lucide-react';
 import AuthGuard from '../components/layout/auth-guard';
-import VibeCardBuilder from '../components/modul5/vibe-card-builder';
+import DigitalDrivingSimulator from '../components/modul5/DigitalDrivingSimulator';
+import { MODULES } from '../data/contentConfig';
 import { useAuth } from '../context/AuthContext';
 
 function Module5Content() {
-  const { user, getModuleLockStatus, completeModule } = useAuth();
+  const { user, role, getModuleLockStatus, completeModule } = useAuth();
   const lockInfo = getModuleLockStatus('modul-5');
   const [moduleAwarded, setModuleAwarded] = useState(() =>
     Array.isArray(user?.completed_modules) ? user.completed_modules.includes('modul-5') : false
   );
 
   if (!lockInfo.unlocked) {
+    const completedList = Array.isArray(user?.completed_modules) ? user.completed_modules : [];
+    const firstFour = MODULES.filter((m) => m.order >= 1 && m.order <= 4);
+
     return (
-      <div className="max-w-3xl mx-auto px-4 py-14">
-        <div className="rounded-3xl bg-white border border-slate-200 p-8 text-center space-y-4 lab-card-shadow">
-          <Lock className="w-10 h-10 text-slate-500 mx-auto" />
-          <h1 className="font-display font-bold text-2xl text-slate-900">Modül 5 Henüz Kilitli</h1>
-          <p className="text-sm text-slate-600">{lockInfo.reason}</p>
-          <Link
-            to="/modul-4"
-            className="inline-flex items-center gap-2 rounded-xl bg-shield-blue text-white px-5 py-2.5 text-sm font-bold"
-          >
-            Modül 4’e Git
-            <ArrowRight className="w-4 h-4" />
-          </Link>
+      <div className="max-w-3xl mx-auto px-4 py-12">
+        <div className="rounded-3xl bg-white border border-slate-200 p-6 sm:p-8 space-y-5 lab-card-shadow">
+          <div className="w-14 h-14 rounded-2xl bg-slate-100 text-slate-600 flex items-center justify-center mx-auto">
+            <Lock className="w-7 h-7" />
+          </div>
+          <div className="text-center space-y-2">
+            <span className="inline-block rounded-full bg-amber-100 text-amber-900 px-3 py-1 text-xs font-bold">
+              Modül 5 • Dijital Direksiyon Sınavı Kilitli
+            </span>
+            <h1 className="font-display font-extrabold text-2xl text-slate-900">
+              Modül 5 Henüz Erişime Açık Değil
+            </h1>
+            <p className="text-sm text-slate-600 max-w-xl mx-auto leading-relaxed">{lockInfo.reason}</p>
+          </div>
+
+          {role !== 'kontrol' && (
+            <div className="rounded-2xl bg-slate-50 border border-slate-200 p-4 space-y-3">
+              <div className="flex items-center justify-between text-xs font-bold text-slate-700">
+                <span>Direksiyon Sınavı Ön Koşulu</span>
+                <span className="font-mono text-shield-blue">{user?.xp || 0} / 1000 XP</span>
+              </div>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                {firstFour.map((m) => {
+                  const done = completedList.includes(m.id);
+                  return (
+                    <div
+                      key={m.id}
+                      className={`rounded-xl border px-3 py-2 text-xs flex items-center justify-between ${
+                        done
+                          ? 'bg-emerald-50 border-emerald-200 text-emerald-900 font-semibold'
+                          : 'bg-white border-slate-200 text-slate-600'
+                      }`}
+                    >
+                      <span>{m.shortTitle}</span>
+                      <span>{done ? 'Tamamlandı (+250 XP)' : 'Bekliyor'}</span>
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
+          )}
+
+          <div className="flex flex-wrap justify-center gap-3 pt-1">
+            <Link
+              to="/panel"
+              className="inline-flex items-center gap-2 rounded-xl bg-shield-blue text-white px-5 py-2.5 text-sm font-bold hover:bg-blue-800 transition"
+            >
+              Yolculuk Paneline Dön
+              <ArrowRight className="w-4 h-4" />
+            </Link>
+            {role === 'kontrol' && (
+              <Link
+                to="/egitim"
+                className="inline-flex items-center gap-2 rounded-xl border border-slate-300 bg-white text-slate-800 px-5 py-2.5 text-sm font-semibold hover:bg-slate-50 transition"
+              >
+                Eğitim Merkezine Göz At
+              </Link>
+            )}
+          </div>
         </div>
       </div>
     );
   }
 
-  const handleSubmitted = async () => {
+  const handlePass = async () => {
     if (!moduleAwarded) {
       setModuleAwarded(true);
-      await completeModule('modul-5', 250, 'bilissel-mimar', { kanitUretimi: 94 });
+      await completeModule('modul-5', 250, 'bilissel-mimar', { kanitUretimi: 96 }, {
+        rank_title: '15 Yaş Öncesi Dijital Ehliyet Sahibi',
+      });
     }
   };
 
@@ -43,26 +96,23 @@ function Module5Content() {
       <div className="rounded-3xl bg-lab-navy text-white p-6 sm:p-8 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
         <div>
           <span className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-teal-300">
-            <Sparkles className="w-4 h-4" />
-            Modül 5 • Bilişsel Kalkan Kartı Atölyesi
+            <Car className="w-4 h-4" />
+            Modül 5 • Dijital Direksiyon ve Etik Karar Simülasyonu (Model 2C)
           </span>
           <h1 className="mt-1 font-display font-extrabold text-2xl sm:text-3xl">
-            Kendi Bilişsel Kalkan Kartını Tasarla
+            Dijital Direksiyon ve Etik Karar Sınavı
           </h1>
           <p className="mt-1 text-xs sm:text-sm text-slate-300 max-w-2xl">
-            Kodsuz Türkçe istemlerle veya Web 2.0 bağlantısıyla kendi doğrulama kartını üret. Gönderdiğin kart
-            danışman onayından geçince Akran Vitrininde yayımlanır!
+            Etap 1’de 6 karma akış kartında manipülasyon ile gerçek bilgiyi ayır; Etap 2’de 3 Değer Filtresini
+            kullanarak 4 etik ikilemde doğru direksiyon kararını ver.
           </p>
         </div>
 
-        <div className="flex flex-wrap gap-2.5">
-          <Link
-            to="/vitrin"
-            className="inline-flex items-center gap-1.5 rounded-xl bg-white/10 hover:bg-white/20 px-4 py-2.5 text-xs font-bold transition"
-          >
-            <LayoutGrid className="w-4 h-4 text-teal-300" />
-            Akran Vitrinine Bak
-          </Link>
+        <div className="flex flex-wrap gap-2.5 shrink-0">
+          <div className="rounded-2xl bg-white/10 border border-white/15 px-4 py-2 text-xs">
+            <span className="text-slate-300 block">Geçme Barajı</span>
+            <span className="font-mono font-bold text-amber-300 text-sm">%70 ve üzeri</span>
+          </div>
           <Link
             to="/mezuniyet"
             className="inline-flex items-center gap-1.5 rounded-xl bg-immune-teal hover:bg-teal-600 px-4 py-2.5 text-xs font-bold transition"
@@ -78,11 +128,13 @@ function Module5Content() {
           <div className="flex items-center gap-3">
             <Award className="w-8 h-8 text-emerald-600 shrink-0" />
             <div>
-              <h2 className="font-display font-bold text-base text-emerald-950">
-                +250 XP (1250 XP) ve "Bilişsel Mimar" Rozeti Kazanıldı!
+              <h2 className="font-display font-bold text-base text-emerald-950 flex items-center gap-1.5">
+                <CheckCircle2 className="w-4 h-4 text-emerald-700" />
+                +250 XP (1250 XP) ve "Dijital Direksiyon ve Etik Sürücü" Rozeti Aktif!
               </h2>
               <p className="text-xs text-emerald-800">
-                Tüm eğitim modüllerini tamamladın! Şimdi Son Testi çözerek 15 Yaş Öncesi Dijital Ehliyetini alabilirsin.
+                Mezuniyet rütben: <strong>15 Yaş Öncesi Dijital Ehliyet Sahibi</strong>. Şimdi Son Testi tamamlayıp
+                resmî sertifikanı indirebilirsin.
               </p>
             </div>
           </div>
@@ -96,7 +148,7 @@ function Module5Content() {
         </div>
       )}
 
-      <VibeCardBuilder detectiveCode={user.detective_code} onSubmitted={handleSubmitted} />
+      <DigitalDrivingSimulator detectiveCode={user.detective_code} onPass={handlePass} />
     </div>
   );
 }
