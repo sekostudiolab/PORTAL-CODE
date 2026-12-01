@@ -1,9 +1,10 @@
 // Modül 3: İlk 3 Saniye Kancası ve 3S Protokolü — Eksiksiz V2 Veri Paketi
-// Gerçek .mp4 videoları ve .webp posterleri public/media/modul3/ klasörüne eklendiğinde otomatik devreye girer;
-// yoksa 9:16 poster/SVG + CSS animasyon + Web Audio API (hookAudioEngine.js) Katman 2 yedeği çalışır.
+// Gerçek .mp4 videoları ve .jpg posterleri public/media/modul3/ klasöründe hazırdır;
+// video yüklenemezse 9:16 poster/SVG + CSS animasyon + Web Audio API (hookAudioEngine.js) Katman 2 yedeği çalışır.
 
 export const MODUL3_BANNER = {
-  imageUrl: '/media/modul3/modul3-kapak-banner.webp',
+  imageUrl: '/media/modul3/modul3-kapak-banner.jpg',
+  fallbackImage: '/media/modul3/modul3-kapak-banner.jpg',
   title: 'Modül 3: İlk 3 Saniye Kancası ve 3S Protokolü',
   subtitle: 'Kısa dikey video akışlarındaki Bilişsel Darbe silahlarını [S]ABİTLE, [S]ESSİZE AL, [S]ORGULA ile durdur!',
 };
@@ -29,7 +30,8 @@ export const MODULE3_WEAPONS = [
     id: 'w1',
     badge: 'Silah 1',
     title: 'Silah 1 — Görsel Şok',
-    imageUrl: '/media/modul3/modul3-silah1-gorsel-sok.webp',
+    imageUrl: '/media/modul3/modul3-silah1-gorsel-sok.jpg',
+    fallbackImage: '/media/modul3/modul3-silah1-gorsel-sok.jpg',
     web2EmbedUrl: '',
     description:
       'Aniden kameraya yaklaşan abartılı görüntüler, patlayan kırmızı-sarı ışık flaşları ve hızla değişen sahneler gözünü saniyeler içinde ekrana kilitler.',
@@ -39,7 +41,8 @@ export const MODULE3_WEAPONS = [
     id: 'w2',
     badge: 'Silah 2',
     title: 'Silah 2 — Ritmik ve Acil Ses',
-    imageUrl: '/media/modul3/modul3-silah2-acil-ses.webp',
+    imageUrl: '/media/modul3/modul3-silah2-acil-ses.jpg',
+    fallbackImage: '/media/modul3/modul3-silah2-acil-ses.jpg',
     web2EmbedUrl: '',
     description:
       'Kalp atışını hızlandıran sirenler, tiz geri sayım tikleri ve yüksek tempolu gerilim müzikleri beynine "acil bir tehlike veya fırsat var" alarmı yollar.',
@@ -49,7 +52,8 @@ export const MODULE3_WEAPONS = [
     id: 'w3',
     badge: 'Silah 3',
     title: 'Silah 3 — Zıplayan Kinetik Kelimeler',
-    imageUrl: '/media/modul3/modul3-silah3-kinetik-yazi.webp',
+    imageUrl: '/media/modul3/modul3-silah3-kinetik-yazi.jpg',
+    fallbackImage: '/media/modul3/modul3-silah3-kinetik-yazi.jpg',
     web2EmbedUrl: '',
     description:
       'Ekranın ortasında sürekli renk değiştiren, büyüyüp küçülen büyük harfli tuzak kelimeler ("ŞOK!", "GİZLENEN!", "SON DAKİKA!") sakin okumayı engeller.',
@@ -59,7 +63,8 @@ export const MODULE3_WEAPONS = [
     id: 'w4',
     badge: 'Silah 4',
     title: 'Silah 4 — Korku, Öfke veya Acele Çerçevelemesi',
-    imageUrl: '/media/modul3/modul3-silah4-korku-acele.webp',
+    imageUrl: '/media/modul3/modul3-silah4-korku-acele.jpg',
+    fallbackImage: '/media/modul3/modul3-silah4-korku-acele.jpg',
     web2EmbedUrl: '',
     description:
       '"Son 10 saniye!", "Bunu bilmeyen geri kalır!", "Senden saklıyorlar!" gibi duygusal baskılar seni düşünmeden paylaşmaya veya tıklamaya iter.',
@@ -94,7 +99,8 @@ export const MODULE3_CASES = [
     difficulty: 'Kolay',
     audioProfile: 'upbeat_pop',
     videoUrl: '/media/modul3/modul3-v1-kalem.mp4',
-    posterUrl: '/media/modul3/modul3-v1-kalem.webp',
+    posterUrl: '/media/modul3/modul3-v1-kalem.jpg',
+    fallbackImage: '/media/modul3/modul3-v1-kalem.jpg',
     web2EmbedUrl: '',
     weapons: ['Zıplayan Kinetik Kelimeler', 'Ritmik Hızlı Müzik'],
     kineticCues: [
@@ -143,6 +149,8 @@ export const MODULE3_CASES = [
       valueTitle: 'Akılcılık ve Çalışkanlık',
       valueNote:
         'Emeksiz mucize vaat eden parlak reklamlara kanmamak hem akılcılık hem de çalışma sorumluluğunun gereğidir.',
+      fallbackImage: '/media/modul3/modul3-v1-kalem.jpg',
+      web2EmbedUrl: '',
     },
   },
   {
@@ -153,7 +161,8 @@ export const MODULE3_CASES = [
     difficulty: 'Kolay',
     audioProfile: 'countdown_alarm',
     videoUrl: '/media/modul3/modul3-v2-elmas.mp4',
-    posterUrl: '/media/modul3/modul3-v2-elmas.webp',
+    posterUrl: '/media/modul3/modul3-v2-elmas.jpg',
+    fallbackImage: '/media/modul3/modul3-v2-elmas.jpg',
     web2EmbedUrl: '',
     weapons: ['Acil Geri Sayım Sesi', 'Görsel Şok'],
     kineticCues: [
@@ -196,6 +205,8 @@ export const MODULE3_CASES = [
       valueTitle: 'Sabır, Öz Denetim ve Dijital Güvenlik',
       valueNote:
         'Acele ettiren geri sayımlar karşısında sabırla durup şifreni ve kişisel verilerini korumak öz denetimin en önemli kanıtıdır.',
+      fallbackImage: '/media/modul3/modul3-v2-elmas.jpg',
+      web2EmbedUrl: '',
     },
   },
   {
@@ -206,7 +217,8 @@ export const MODULE3_CASES = [
     difficulty: 'Orta',
     audioProfile: 'dramatic_pop',
     videoUrl: '/media/modul3/modul3-v3-gazoz.mp4',
-    posterUrl: '/media/modul3/modul3-v3-gazoz.webp',
+    posterUrl: '/media/modul3/modul3-v3-gazoz.jpg',
+    fallbackImage: '/media/modul3/modul3-v3-gazoz.jpg',
     web2EmbedUrl: '',
     weapons: ['Görsel Şok', 'Zıplayan Kinetik Kelimeler'],
     kineticCues: [
@@ -255,6 +267,8 @@ export const MODULE3_CASES = [
       valueTitle: 'Sorgulayıcılık ve Sağlık Bilinci',
       valueNote:
         'Beden sağlığımızı ilgilendiren bilgileri kaynağı belirsiz kısa videolardan değil, hekimlerden ve güvenilir sağlık kurumlarından doğrulamalıyız.',
+      fallbackImage: '/media/modul3/modul3-v3-gazoz.jpg',
+      web2EmbedUrl: '',
     },
   },
   {
@@ -265,7 +279,8 @@ export const MODULE3_CASES = [
     difficulty: 'Orta',
     audioProfile: 'trend_bass',
     videoUrl: '/media/modul3/modul3-v4-canta.mp4',
-    posterUrl: '/media/modul3/modul3-v4-canta.webp',
+    posterUrl: '/media/modul3/modul3-v4-canta.jpg',
+    fallbackImage: '/media/modul3/modul3-v4-canta.jpg',
     web2EmbedUrl: '',
     weapons: ['Ritmik Hızlı Müzik', 'Zıplayan Kinetik Kelimeler', 'Kıyaslama Baskısı'],
     kineticCues: [
@@ -314,6 +329,8 @@ export const MODULE3_CASES = [
       valueTitle: 'Tasarruf, Mütevazılık ve Öz Denetim',
       valueNote:
         'Sürü psikolojisine kapılmadan gerçekten ihtiyacımız olup olmadığına göre karar vermek tasarruf ve mütevazılık değerini yaşatır.',
+      fallbackImage: '/media/modul3/modul3-v4-canta.jpg',
+      web2EmbedUrl: '',
     },
   },
   {
@@ -324,7 +341,8 @@ export const MODULE3_CASES = [
     difficulty: 'Orta-Zor',
     audioProfile: 'thriller_siren',
     videoUrl: '/media/modul3/modul3-v5-ruya.mp4',
-    posterUrl: '/media/modul3/modul3-v5-ruya.webp',
+    posterUrl: '/media/modul3/modul3-v5-ruya.jpg',
+    fallbackImage: '/media/modul3/modul3-v5-ruya.jpg',
     web2EmbedUrl: '',
     weapons: ['Gerilim Sireni', 'Karanlık Görsel Şok', 'Korku Çerçevelemesi'],
     kineticCues: [
@@ -374,6 +392,8 @@ export const MODULE3_CASES = [
       valueTitle: 'Akılcılık ve Sorumluluk',
       valueNote:
         'Korku yayan asılsız söylentileri doğrulamadan arkadaşlarına iletmemek, dijital dünyada toplumsal sorumluluk göstergesidir.',
+      fallbackImage: '/media/modul3/modul3-v5-ruya.jpg',
+      web2EmbedUrl: '',
     },
   },
   {
@@ -384,7 +404,8 @@ export const MODULE3_CASES = [
     difficulty: 'Zor',
     audioProfile: 'epic_mystery',
     videoUrl: '/media/modul3/modul3-v6-piramit.mp4',
-    posterUrl: '/media/modul3/modul3-v6-piramit.webp',
+    posterUrl: '/media/modul3/modul3-v6-piramit.jpg',
+    fallbackImage: '/media/modul3/modul3-v6-piramit.jpg',
     web2EmbedUrl: '',
     weapons: ['Görsel Şok', 'Epik Gerilim Müziği', 'Zıplayan Kinetik Kelimeler', 'Komplo Çerçevelemesi'],
     kineticCues: [
@@ -434,6 +455,8 @@ export const MODULE3_CASES = [
       valueTitle: 'Dürüstlük, Bilime Saygı ve Sorgulayıcılık',
       valueNote:
         'İddianın doğruluğunu konuşan kişinin popülerliğine göre değil, arkeolojik ve bilimsel kanıtlara göre değerlendirmeliyiz.',
+      fallbackImage: '/media/modul3/modul3-v6-piramit.jpg',
+      web2EmbedUrl: '',
     },
   },
 ];
@@ -511,8 +534,9 @@ export const MODUL3_CLOSING = {
   reflectionPrompt:
     'Kısa videoyu sessize alıp sadece düz siyah-beyaz metni okuduğunda ne fark ettin? Kısaca 1 cümleyle yaz:',
   celebration: {
-    imageUrl: '/media/modul3/modul3-34-kapanis-kutlama.webp',
-    badgeImageUrl: '/media/modul3/rozet-modul3-kanca-kirici.webp',
+    imageUrl: '/media/modul3/modul3-34-kapanis-kutlama.jpg',
+    fallbackImage: '/media/modul3/modul3-34-kapanis-kutlama.jpg',
+    badgeImageUrl: '/media/modul3/rozet-modul3-kanca-kirici.jpg',
     xp: 250,
     rankTitle: 'Kanca Uzmanı',
     badgeTitle: 'Kanca Kırıcı',

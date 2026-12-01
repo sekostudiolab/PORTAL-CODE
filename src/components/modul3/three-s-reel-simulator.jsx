@@ -52,6 +52,10 @@ export default function ThreeSReelSimulator({
   // Video değişince her şeyi sıfırla ve ses motorunu durdur
   useEffect(() => {
     hookAudioEngine.stop();
+    if (videoRef.current) {
+      videoRef.current.pause();
+      videoRef.current.currentTime = 0;
+    }
     caseStartRef.current = performance.now();
     setStage('ready');
     setCurrentTime(0);
@@ -63,19 +67,21 @@ export default function ThreeSReelSimulator({
     setDistractorNotice('');
     setSelectedQuestionIdx(null);
     setSavedCase(false);
-    return () => hookAudioEngine.stop();
+    return () => {
+      hookAudioEngine.stop();
+      if (videoRef.current) {
+        videoRef.current.pause();
+      }
+    };
   }, [caseItem.id]);
 
-  // Oynatma zamanlayıcısı (Katman 2 yedek modu veya gerçek video ile senkron)
+  // Oynatma zamanlayıcısı (Katman 1 gerçek MP4 ve Katman 2 yedek modu ile senkron 12–15 sn akış)
   useEffect(() => {
     if (stage !== 'playing') return undefined;
 
-    startWallRef.current = performance.now() - currentTime * 1000;
+    startWallRef.current = performance.now();
     const interval = window.setInterval(() => {
-      let elapsed = (performance.now() - startWallRef.current) / 1000;
-      if (!usedFallback && videoRef.current && videoRef.current.readyState >= 2) {
-        elapsed = videoRef.current.currentTime;
-      }
+      const elapsed = (performance.now() - startWallRef.current) / 1000;
 
       if (elapsed >= caseItem.duration) {
         setCurrentTime(caseItem.duration);
@@ -92,7 +98,7 @@ export default function ThreeSReelSimulator({
     }, 80);
 
     return () => window.clearInterval(interval);
-  }, [stage, usedFallback, caseItem.duration, currentTime]);
+  }, [stage, caseItem.duration]);
 
   const activeCue = useMemo(() => {
     return (
@@ -104,15 +110,19 @@ export default function ThreeSReelSimulator({
   const handleStart = () => {
     setEndedWithoutFreeze(false);
     setCurrentTime(0);
+    startWallRef.current = performance.now();
     setStage('playing');
 
     if (!usedFallback && videoRef.current && videoRef.current.src) {
       videoRef.current.currentTime = 0;
       videoRef.current.muted = false;
-      videoRef.current.play().catch(() => {
-        setUsedFallback(true);
-        hookAudioEngine.start(caseItem.audioProfile);
-      });
+      const playPromise = videoRef.current.play();
+      if (playPromise && typeof playPromise.catch === 'function') {
+        playPromise.catch(() => {
+          setUsedFallback(true);
+          hookAudioEngine.start(caseItem.audioProfile);
+        });
+      }
     } else {
       setUsedFallback(true);
       hookAudioEngine.start(caseItem.audioProfile);
@@ -225,9 +235,14 @@ export default function ThreeSReelSimulator({
             {/* Katman 1: Gerçek MP4 (hata verirse otomatik Katman 2 yedeğe düşer) */}
             {!usedFallback && (
               <video
+                key={caseItem.id}
                 ref={videoRef}
                 src={caseItem.videoUrl}
+                poster={caseItem.posterUrl}
+                preload="metadata"
+                loop
                 playsInline
+                onLoadedData={() => setUsedFallback(false)}
                 onError={() => {
                   setUsedFallback(true);
                   if (stage === 'playing') {
@@ -346,7 +361,10 @@ export default function ThreeSReelSimulator({
                 type="button"
                 onClick={() => {
                   hookAudioEngine.stop();
-                  if (videoRef.current) videoRef.current.pause();
+                  if (videoRef.current) {
+                    videoRef.current.pause();
+                    videoRef.current.currentTime = 0;
+                  }
                   setStage('ready');
                   setCurrentTime(0);
                   setFreezeTimeMs(null);

@@ -87,7 +87,7 @@ dijital-ehliyet-101/
 │   │   ├── contentConfig.js        # Ana konfigürasyon ve Modül 1–3 re-export'ları
 │   │   ├── modul1Data.js           # Modül 1: 4 aşamalı akış, Abant ısınma, 3 slayt, 8 vaka (T1-T4, C1-C4 / 24 hedef), kapanış
 │   │   ├── modul2Data.js           # Modül 2: 4 aşamalı akış, Kedi ısınma, 3 slayt, 5 senaryo (S1-S5), Çapraz Sorgu Matrisi
-│   │   ├── modul3Data.js           # Modül 3: 4 aşamalı akış, 6 sn ısınma klibi, 4 silah, 6 dikey video (V1-V6), safsata eşleştirme
+│   │   ├── modul3Data.js           # Modül 3: 4 aşamalı akış, 6 sn ısınma klibi, 4 silah, 6 dikey video (V1-V6 .mp4/.jpg çift katman + Web Audio), safsata eşleştirme, 8 m3 CSV metriği
 │   │   ├── assessmentItems.js      # 10 Ön Test + 10 Eşdeğer Son Test + 8 Likert (M7-M8 ters, 8-40)
 │   │   ├── drivingEthicsData.js    # Modül 5 (Model 2C) 6 karma akış kartı + 4 etik ikilem
 │   │   ├── glossaryData.js         # 14 kavramlı 11 yaş sözlüğü (4 kategori, ilgili modül linkli)

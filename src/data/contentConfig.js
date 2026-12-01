@@ -33,9 +33,10 @@ export const BADGES = [
     title: 'Kanca Kırıcı',
     moduleId: 'modul-3',
     icon: 'ShieldAlert',
+    imageUrl: '/media/modul3/rozet-modul3-kanca-kirici.jpg',
     color: 'amber',
     description: 'Kısa dikey video akışlarını [S]abitle, [S]essize Al, [S]orgula adımlarıyla durdurup safsatayı yakaladın.',
-    howToEarn: 'Modül 3: 3 Saniye Kancası Otopsisi görevindeki 4 vakayı tamamla (+250 XP).',
+    howToEarn: 'Modül 3: İlk 3 Saniye Kancası ve 3S Protokolü görevindeki 6 dikey video akışını ve Safsata Eşleştirmeyi tamamla (+250 XP).',
   },
   {
     id: 'hakikat-kaziyicisi',
@@ -111,6 +112,7 @@ export const MODULES = [
     route: '/modul-3',
     title: 'Modül 3: İlk 3 Saniye Kancası ve 3S Protokolü',
     shortTitle: '3 Saniye Freni',
+    bannerImage: '/media/modul3/modul3-kapak-banner.jpg',
     subtitle: '6 Kısa Dikey Video Akışı ve Çift Katmanlı 3S Simülatörü',
     description:
       'İlk 3 saniyedeki görsel-işitsel silahları [S]ABİTLE, [S]ESSİZE AL, [S]ORGULA adımlarıyla durdur; siyah-beyaz metindeki mantık safsatasını yakala.',
