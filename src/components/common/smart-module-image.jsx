@@ -225,13 +225,10 @@ export default function SmartModuleImage({
     [title, alt, subtitle, badge, variant, tone, aspect, targets]
   );
 
-  const [useFallback, setUseFallback] = useState(!src);
+  const [failedSrc, setFailedSrc] = useState('');
 
-  useEffect(() => {
-    setUseFallback(!src);
-  }, [src]);
-
-  const effectiveSrc = useFallback || !src ? placeholderUrl : src;
+  const useFallback = !src || failedSrc === src;
+  const effectiveSrc = useFallback ? placeholderUrl : src;
 
   useEffect(() => {
     if (onResolvedSrc) {
@@ -245,7 +242,7 @@ export default function SmartModuleImage({
       alt={alt || title}
       draggable={draggable}
       onError={() => {
-        if (!useFallback) setUseFallback(true);
+        if (src && failedSrc !== src) setFailedSrc(src);
       }}
       onLoad={() => {
         if (onResolvedSrc) onResolvedSrc(effectiveSrc);

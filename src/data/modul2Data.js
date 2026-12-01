@@ -1,9 +1,9 @@
-// Modül 2: Piksel Önyargısı ve Sahte Bellek Kalkanı — Eksiksiz V2 Veri Paketi
-// Gerçek .webp görselleri public/media/modul2/ klasörüne eklendiğinde otomatik devreye girer;
+﻿// Modül 2: Piksel Önyargısı ve Sahte Bellek Kalkanı — Eksiksiz V2 Veri Paketi
+// Gerçek .jpg görselleri public/media/modul2/ klasörüne eklendiğinde otomatik devreye girer;
 // yoksa SmartModuleImage ışık tonuna (cold/neutral/warm) uygun yerel SVG yer tutucu gösterir.
 
 export const MODUL2_BANNER = {
-  imageUrl: '/media/modul2/modul2-kapak-banner.webp',
+  imageUrl: '/media/modul2/modul2-kapak-banner.jpg',
   title: 'Modül 2: Piksel Önyargısı ve Sahte Bellek Kalkanı',
   subtitle: 'Üçlü Bağlam Perdesi ile ışığın gözümüzü nasıl yönlendirdiğini ve Sahte Bellek tuzağını keşfet!',
 };
@@ -12,9 +12,9 @@ export const MODUL2_WARMUP = {
   instruction:
     'Karşında bir bahçe duvarında oturan sokak kedisinin iki farklı fotoğrafı var. Sence bu iki fotoğraftaki kedi aynı kedi mi? İlk bakışta hangisi sana daha uysal, hangisi daha kızgın veya ürkütücü göründü?',
   images: {
-    a: '/media/modul2/modul2-21a-kedi-tekinsiz.webp',
-    b: '/media/modul2/modul2-21b-kedi-halo.webp',
-    c: '/media/modul2/modul2-21c-kedi-ham.webp',
+    a: '/media/modul2/modul2-21a-kedi-tekinsiz.jpg',
+    b: '/media/modul2/modul2-21b-kedi-halo.jpg',
+    c: '/media/modul2/modul2-21c-kedi-ham.jpg',
   },
   options: [
     { id: 'urkutu_uysal', label: 'Sol kare daha ürkütücü, sağ kare daha uysal görünüyor' },
@@ -31,7 +31,8 @@ export const MODUL2_LIGHT_SLIDES = [
     tone: 'warm',
     title: 'Slayt 1 — Sıcak Işık ve Halo Etkisi',
     heading: 'Slayt 1 — Sıcak Işık ve Halo Etkisi',
-    imageUrl: '/media/modul2/modul2-slayt1-halo-etkisi.webp',
+    imageUrl: '/media/modul2/modul2-slayt1-halo-etkisi.jpg',
+    fallbackImage: '/media/modul2/modul2-slayt1-halo-etkisi.jpg',
     web2EmbedUrl: '',
     text: 'Altın sarısı sıcak ışıklar, parlak yansımalar ve yumuşak renkler beynimize "Bu eşya çok kaliteli, bu kişi çok masum ve harika" diye fısıldar. Bilimde buna Halo Etkisi (parlak ve güzel görünen her şeyi otomatik olarak iyi ve doğru sanma yanılgısı) denir.',
     body: 'Altın sarısı sıcak ışıklar, parlak yansımalar ve yumuşak renkler beynimize "Bu eşya çok kaliteli, bu kişi çok masum ve harika" diye fısıldar. Bilimde buna Halo Etkisi (parlak ve güzel görünen her şeyi otomatik olarak iyi ve doğru sanma yanılgısı) denir.',
@@ -42,7 +43,8 @@ export const MODUL2_LIGHT_SLIDES = [
     tone: 'cold',
     title: 'Slayt 2 — Soğuk / Sert Işık (Tekinsiz Çerçeveleme)',
     heading: 'Slayt 2 — Soğuk / Sert Işık (Tekinsiz Çerçeveleme)',
-    imageUrl: '/media/modul2/modul2-slayt2-tekinsiz-isik.webp',
+    imageUrl: '/media/modul2/modul2-slayt2-tekinsiz-isik.jpg',
+    fallbackImage: '/media/modul2/modul2-slayt2-tekinsiz-isik.jpg',
     web2EmbedUrl: '',
     text: 'Karanlık mavi-gri gölgeler, alttan gelen sert ışıklar ve yüksek kontrastlar ise beynimize "Burada gizli, tehlikeli veya yanlış bir durum var" sinyali gönderir. Sıradan ve masum bir anı bile bir anda şüpheli gösterebilir!',
     body: 'Karanlık mavi-gri gölgeler, alttan gelen sert ışıklar ve yüksek kontrastlar ise beynimize "Burada gizli, tehlikeli veya yanlış bir durum var" sinyali gönderir. Sıradan ve masum bir anı bile bir anda şüpheli gösterebilir!',
@@ -53,7 +55,8 @@ export const MODUL2_LIGHT_SLIDES = [
     tone: 'neutral',
     title: 'Slayt 3 — Sahte Bellek Tuzağı (Işığa Değil, Kanıta Bak!)',
     heading: 'Slayt 3 — Sahte Bellek Tuzağı (Işığa Değil, Kanıta Bak!)',
-    imageUrl: '/media/modul2/modul2-slayt3-sahte-bellek.webp',
+    imageUrl: '/media/modul2/modul2-slayt3-sahte-bellek.jpg',
+    fallbackImage: '/media/modul2/modul2-slayt3-sahte-bellek.jpg',
     web2EmbedUrl: '',
     text: 'Beynimiz fotoğrafın ışığından çok etkilendiğinde, altındaki haber metninde hiç yazmayan detayları ("kavga etti", "yasak iş yaptı", "doktor önerdi" gibi) sanki okumuş gibi uydurup hatırlar. Buna Sahte Bellek denir. Kalkanımız basit: Fotoğrafın ışığını kapat, yalnızca metindeki kanıta bak!',
     body: 'Beynimiz fotoğrafın ışığından çok etkilendiğinde, altındaki haber metninde hiç yazmayan detayları ("kavga etti", "yasak iş yaptı", "doktor önerdi" gibi) sanki okumuş gibi uydurup hatırlar. Buna Sahte Bellek denir. Kalkanımız basit: Fotoğrafın ışığını kapat, yalnızca metindeki kanıta bak!',
@@ -78,10 +81,11 @@ export const MODULE2_CASES = [
     title: 'SENARYO S1 — Okul Kapısında Anahtar Arayan Öğrenci',
     initialFrame: 'a',
     images: {
-      a: '/media/modul2/modul2-s1a-anahtar-tekinsiz.webp',
-      b: '/media/modul2/modul2-s1b-anahtar-halo.webp',
-      c: '/media/modul2/modul2-s1c-anahtar-ham.webp',
+      a: '/media/modul2/modul2-s1a-anahtar-tekinsiz.jpg',
+      b: '/media/modul2/modul2-s1b-anahtar-halo.jpg',
+      c: '/media/modul2/modul2-s1c-anahtar-ham.jpg',
     },
+    fallbackImage: '/media/modul2/modul2-s1a-anahtar-tekinsiz.jpg',
     neutralText:
       'Öğrenci, okul çıkışında bahçe kapısının yanında durarak sırt çantasının ön gözünde evinin anahtarını aradı.',
     web2EmbedUrl: '',
@@ -133,10 +137,11 @@ export const MODULE2_CASES = [
     title: 'SENARYO S2 — Renkli Plastik Okul Matarası',
     initialFrame: 'b',
     images: {
-      a: '/media/modul2/modul2-s2a-matara-tekinsiz.webp',
-      b: '/media/modul2/modul2-s2b-matara-halo.webp',
-      c: '/media/modul2/modul2-s2c-matara-ham.webp',
+      a: '/media/modul2/modul2-s2a-matara-tekinsiz.jpg',
+      b: '/media/modul2/modul2-s2b-matara-halo.jpg',
+      c: '/media/modul2/modul2-s2c-matara-ham.jpg',
     },
+    fallbackImage: '/media/modul2/modul2-s2b-matara-halo.jpg',
     neutralText: 'Bu plastik su matarası üç farklı renk seçeneğiyle satılmaktadır ve sıcak içecekler için uygun değildir.',
     web2EmbedUrl: '',
     adjectives: mixAdjectives(
@@ -188,10 +193,11 @@ export const MODULE2_CASES = [
     title: 'SENARYO S3 — Fen Laboratuvarında Mor Lahana Deneyi',
     initialFrame: 'a',
     images: {
-      a: '/media/modul2/modul2-s3a-deney-tekinsiz.webp',
-      b: '/media/modul2/modul2-s3b-deney-halo.webp',
-      c: '/media/modul2/modul2-s3c-deney-ham.webp',
+      a: '/media/modul2/modul2-s3a-deney-tekinsiz.jpg',
+      b: '/media/modul2/modul2-s3b-deney-halo.jpg',
+      c: '/media/modul2/modul2-s3c-deney-ham.jpg',
     },
+    fallbackImage: '/media/modul2/modul2-s3a-deney-tekinsiz.jpg',
     neutralText: 'Öğrenci, fen bilimleri dersinde öğretmeninin gözetiminde mor lahana suyunun renk değişimini inceledi.',
     web2EmbedUrl: '',
     adjectives: mixAdjectives(
@@ -229,7 +235,7 @@ export const MODULE2_CASES = [
     ],
     fairJudgmentCard: {
       title: 'Gerilim Işığı Sıradan Bir Fen Deneyini Bile Korkutucu Yapar!',
-      fact: 'Mor lahana suyu, fen bilimleri derslerinde asit ve bazları güvenli biçimde görmek için kullanılan doğal bir ayraçtır. Ancak alttan gelen karanlık ve sert ışık masum bir ders deneyini korku filmi sahnesine dönüştürebilir.',
+      fact: 'Mor lahana suyu, fen bilimleri derslerinde asit ve bazları güvenli biçimde görmek için kullanılan doğal bir ayraçtır. Ancak alttan gelen karanlık ve sert ışık (Chiaroscuro) masum bir ders deneyini korku filmi sahnesine dönüştürebilir.',
       tip: 'Haber fotoğraflarında karanlık fon ve sert yüz gölgeleri gördüğünde dur; panik yapmadan metindeki sakin bilgiyi kontrol et!',
       valueTitle: 'Sorgulayıcılık ve Öz Denetim',
       valueNote:
@@ -243,10 +249,11 @@ export const MODULE2_CASES = [
     title: 'SENARYO S4 — Kablolu Temel Kulaklık',
     initialFrame: 'b',
     images: {
-      a: '/media/modul2/modul2-s4a-kulaklik-tekinsiz.webp',
-      b: '/media/modul2/modul2-s4b-kulaklik-halo.webp',
-      c: '/media/modul2/modul2-s4c-kulaklik-ham.webp',
+      a: '/media/modul2/modul2-s4a-kulaklik-tekinsiz.jpg',
+      b: '/media/modul2/modul2-s4b-kulaklik-halo.jpg',
+      c: '/media/modul2/modul2-s4c-kulaklik-ham.jpg',
     },
+    fallbackImage: '/media/modul2/modul2-s4b-kulaklik-halo.jpg',
     neutralText:
       'Kablolu bu kulaklık temel ses çıkışı sağlar; mikrofonu bulunmaz ve yüksek ses uzun süre kullanıldığında kulak yorgunluğu yapabilir.',
     web2EmbedUrl: '',
@@ -299,10 +306,11 @@ export const MODULE2_CASES = [
     title: 'SENARYO S5 — Merdivende Tiyatro Provası',
     initialFrame: 'a',
     images: {
-      a: '/media/modul2/modul2-s5a-tiyatro-tekinsiz.webp',
-      b: '/media/modul2/modul2-s5b-tiyatro-halo.webp',
-      c: '/media/modul2/modul2-s5c-tiyatro-ham.webp',
+      a: '/media/modul2/modul2-s5a-tiyatro-tekinsiz.jpg',
+      b: '/media/modul2/modul2-s5b-tiyatro-halo.jpg',
+      c: '/media/modul2/modul2-s5c-tiyatro-ham.jpg',
     },
+    fallbackImage: '/media/modul2/modul2-s5a-tiyatro-tekinsiz.jpg',
     neutralText:
       'İki sınıf arkadaşı teneffüste merdiven sahanlığında durarak yarınki tiyatro gösterisinin yüksek sesli repliğini prova etti.',
     web2EmbedUrl: '',
@@ -358,13 +366,13 @@ export const MODUL2_CROSS_EXAM = {
       id: 'kanit',
       title: 'Nesnel Kanıt (Metinde Doğrudan Yazan)',
       badge: 'DOĞRUDAN KANIT',
-      imageUrl: '/media/modul2/modul2-slayt3-sahte-bellek.webp',
+      imageUrl: '/media/modul2/modul2-slayt3-sahte-bellek.jpg',
     },
     {
       id: 'yorum',
       title: 'Piksel Yorumu (Işığın Ürettiği Önyargı)',
       badge: 'ÖNYARGI / SAHTE BELLEK',
-      imageUrl: '/media/modul2/modul2-slayt2-tekinsiz-isik.webp',
+      imageUrl: '/media/modul2/modul2-slayt2-tekinsiz-isik.jpg',
     },
   ],
   cards: [
@@ -432,8 +440,8 @@ export const MODUL2_CLOSING = {
   reflectionPrompt:
     'Üçlü Bağlam Perdesini kaydırdığında seni en çok şaşırtan sahne hangisiydi ve neden? Kısaca 1 cümleyle yaz:',
   celebration: {
-    imageUrl: '/media/modul2/modul2-24-kapanis-kutlama.webp',
-    badgeImageUrl: '/media/modul2/rozet-modul2-piksel-kalkani.webp',
+    imageUrl: '/media/modul2/modul2-24-kapanis-kutlama.jpg',
+    badgeImageUrl: '/media/modul2/rozet-modul2-piksel-kalkani.jpg',
     xp: 250,
     rankTitle: 'Piksel Müfettişi',
     badgeTitle: 'Piksel Kalkanı',

@@ -1,5 +1,6 @@
 import React from 'react';
 import { CheckCircle2, Eraser, Layers, Lock, SearchCheck, ShieldAlert, Sparkles } from 'lucide-react';
+import SmartModuleImage from './smart-module-image';
 
 const ICON_MAP = {
   SearchCheck,
@@ -30,13 +31,31 @@ export default function BadgeCard({ badge, earned = false }) {
       }`}
     >
       <div className="flex items-start justify-between gap-2">
-        <div
-          className={`w-11 h-11 rounded-xl border flex items-center justify-center ${
-            earned ? colorStyle : 'bg-slate-200/70 border-slate-300 text-slate-500'
-          }`}
-        >
-          <Icon className="w-5 h-5" />
-        </div>
+        {badge.imageUrl ? (
+          <div
+            className={`w-14 h-14 rounded-xl overflow-hidden border shrink-0 bg-lab-navy ${
+              earned ? 'border-teal-300 shadow-sm' : 'border-slate-300 grayscale opacity-65'
+            }`}
+          >
+            <SmartModuleImage
+              src={badge.imageUrl}
+              alt={badge.title}
+              title={badge.title}
+              badge="ROZET"
+              variant="badge"
+              aspect="1/1"
+              className="w-full h-full object-cover"
+            />
+          </div>
+        ) : (
+          <div
+            className={`w-11 h-11 rounded-xl border flex items-center justify-center ${
+              earned ? colorStyle : 'bg-slate-200/70 border-slate-300 text-slate-500'
+            }`}
+          >
+            <Icon className="w-5 h-5" />
+          </div>
+        )}
         {earned ? (
           <span className="inline-flex items-center gap-1 rounded-full bg-emerald-100 text-emerald-800 px-2.5 py-0.5 text-[11px] font-bold">
             <CheckCircle2 className="w-3.5 h-3.5" />

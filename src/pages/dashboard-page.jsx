@@ -30,6 +30,7 @@ import {
 import AuthGuard from '../components/layout/auth-guard';
 import XpBar from '../components/common/xp-bar';
 import BadgeCard from '../components/common/badge-card';
+import SmartModuleImage from '../components/common/smart-module-image';
 import { BADGES, MODULES } from '../data/contentConfig';
 import { useAuth } from '../context/AuthContext';
 
@@ -260,6 +261,22 @@ function DashboardContent() {
                 }`}
               >
                 <div>
+                  {mod.bannerImage && (
+                    <div
+                      className={`-mx-5 -mt-5 mb-4 aspect-[16/7] overflow-hidden rounded-t-2xl border-b border-slate-200 bg-slate-900 ${
+                        lockInfo.unlocked ? '' : 'grayscale opacity-75'
+                      }`}
+                    >
+                      <SmartModuleImage
+                        src={mod.bannerImage}
+                        alt={mod.title}
+                        title={mod.title}
+                        badge={`Modül ${mod.order}`}
+                        variant="banner"
+                        className="w-full h-full object-cover"
+                      />
+                    </div>
+                  )}
                   <div className="flex items-center justify-between gap-2">
                     <span className="font-mono text-xs font-bold px-2.5 py-1 rounded-lg bg-slate-100 text-slate-800">
                       Modül {mod.order}

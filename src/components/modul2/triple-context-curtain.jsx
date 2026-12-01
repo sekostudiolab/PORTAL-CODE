@@ -93,11 +93,34 @@ export default function TripleContextCurtain({
   const activeFrameFromSlider = sliderValue < 34 ? 'a' : sliderValue <= 66 ? 'c' : 'b';
   const displayedFrameKey = microStep < 3 ? initialFrameKey : activeFrameFromSlider;
 
-  const frameMeta = {
-    a: { label: 'Soğuk / Tekinsiz (A)', tone: 'cold', src: scenario.images.a },
-    c: { label: 'Ham Gün Işığı (C)', tone: 'neutral', src: scenario.images.c },
-    b: { label: 'Sıcak / Halo (B)', tone: 'warm', src: scenario.images.b },
-  }[displayedFrameKey];
+  const framesByKey = {
+    a: {
+      key: 'a',
+      val: 0,
+      label: 'Soğuk / Tekinsiz (A)',
+      shortTitle: 'Soğuk A',
+      tone: 'cold',
+      src: scenario.images.a,
+    },
+    c: {
+      key: 'c',
+      val: 50,
+      label: 'Ham Gün Işığı (C)',
+      shortTitle: 'Ham Gün Işığı C',
+      tone: 'neutral',
+      src: scenario.images.c,
+    },
+    b: {
+      key: 'b',
+      val: 100,
+      label: 'Sıcak / Halo (B)',
+      shortTitle: 'Sıcak Halo B',
+      tone: 'warm',
+      src: scenario.images.b,
+    },
+  };
+  const frameMeta = framesByKey[displayedFrameKey];
+  const orderedFrames = [framesByKey.a, framesByKey.c, framesByKey.b];
 
   const handleMoveCurtain = (nextVal) => {
     setSliderValue(nextVal);
@@ -189,34 +212,64 @@ export default function TripleContextCurtain({
           </div>
         </div>
 
-        {/* Görsel Alanı (Adım 1–2: Tek ışık kilitli | Adım 3–4: Üçlü Bağlam Perdesi açık) */}
+        {/* Görsel Alanı (Adım 1–2: Tek ışık kilitli | Adım 3–4: 3 katmanlı ön yüklemeli Üçlü Bağlam Perdesi) */}
         <div className="space-y-3">
           <div className="relative rounded-2xl overflow-hidden border-2 border-slate-300 bg-slate-900 aspect-[16/9] max-h-[380px] mx-auto">
-            <SmartModuleImage
-              src={frameMeta.src}
-              alt={`${scenario.title} - ${frameMeta.label}`}
-              title={scenario.title}
-              subtitle={frameMeta.label}
-              badge={microStep < 3 ? `PERDE KAPALI • ${frameMeta.label}` : frameMeta.label}
-              tone={frameMeta.tone}
-              aspect="16/9"
-              className="w-full h-full object-cover"
-            />
-            {microStep < 3 && (
-              <div className="absolute top-3 right-3 rounded-full bg-slate-950/85 text-amber-300 px-3 py-1 text-xs font-bold inline-flex items-center gap-1.5">
-                <Lock className="w-3.5 h-3.5" />
-                Üçlü Perde Kilitli
-              </div>
+            {microStep < 3 ? (
+              <>
+                <SmartModuleImage
+                  src={frameMeta.src}
+                  alt={`${scenario.title} - ${frameMeta.label}`}
+                  title={scenario.title}
+                  subtitle={frameMeta.label}
+                  badge={`PERDE KAPALI • ${frameMeta.label}`}
+                  tone={frameMeta.tone}
+                  aspect="16/9"
+                  className="w-full h-full object-cover"
+                />
+                <div className="absolute top-3 right-3 rounded-full bg-slate-950/85 text-amber-300 px-3 py-1 text-xs font-bold inline-flex items-center gap-1.5">
+                  <Lock className="w-3.5 h-3.5" />
+                  Üçlü Perde Kilitli
+                </div>
+              </>
+            ) : (
+              <>
+                {orderedFrames.map((fr) => {
+                  const isActive = displayedFrameKey === fr.key;
+                  return (
+                    <div
+                      key={`${scenario.id}-${fr.key}`}
+                      className={`absolute inset-0 transition-opacity duration-300 ${
+                        isActive ? 'opacity-100 z-10' : 'opacity-0 pointer-events-none z-0'
+                      }`}
+                    >
+                      <SmartModuleImage
+                        src={fr.src}
+                        alt={`${scenario.title} - ${fr.label}`}
+                        title={scenario.title}
+                        subtitle={fr.label}
+                        badge={fr.label}
+                        tone={fr.tone}
+                        aspect="16/9"
+                        className="w-full h-full object-cover"
+                      />
+                    </div>
+                  );
+                })}
+                <div className="absolute top-3 left-3 z-20 rounded-full bg-slate-950/80 text-white px-3 py-1 text-xs font-bold border border-white/15">
+                  {frameMeta.label}
+                </div>
+              </>
             )}
           </div>
 
-          {/* Adım 3 & 4: Etkileşimli Üçlü Bağlam Perdesi Sürgüsü ve 3 Sekme */}
+          {/* Adım 3 & 4: Etkileşimli Üçlü Bağlam Perdesi Sürgüsü, 3 Sekme ve 3'lü Küçük Önizleme Şeridi */}
           {microStep >= 3 && (
             <div className="rounded-2xl bg-slate-50 border border-slate-200 p-4 space-y-3">
               <div className="flex flex-wrap items-center justify-between gap-2 text-xs font-bold text-slate-800">
                 <span className="inline-flex items-center gap-1.5 text-shield-blue">
                   <SlidersHorizontal className="w-4 h-4" />
-                  Üçlü Bağlam Perdesi Açık (Sürgüyü Kaydır veya Sekme Seç)
+                  Üçlü Bağlam Perdesi Açık (Sürgüyü Kaydır, Sekme veya Kare Seç)
                 </span>
                 <span className="font-mono text-slate-500">Perde etkileşimi: {sliderInteractions}</span>
               </div>
@@ -231,11 +284,7 @@ export default function TripleContextCurtain({
               />
 
               <div className="grid grid-cols-3 gap-2">
-                {[
-                  { key: 'a', val: 0, title: 'Soğuk / Tekinsiz (A)' },
-                  { key: 'c', val: 50, title: 'Ham Gün Işığı (C)' },
-                  { key: 'b', val: 100, title: 'Sıcak / Halo (B)' },
-                ].map((btn) => (
+                {orderedFrames.map((btn) => (
                   <button
                     key={btn.key}
                     type="button"
@@ -246,9 +295,46 @@ export default function TripleContextCurtain({
                         : 'border-slate-200 bg-white text-slate-700 hover:bg-slate-100'
                     }`}
                   >
-                    {btn.title}
+                    {btn.label}
                   </button>
                 ))}
+              </div>
+
+              <div className="grid grid-cols-3 gap-2.5 pt-1">
+                {orderedFrames.map((thumb) => {
+                  const isActive = displayedFrameKey === thumb.key;
+                  return (
+                    <button
+                      key={`thumb-${scenario.id}-${thumb.key}`}
+                      type="button"
+                      onClick={() => handleMoveCurtain(thumb.val)}
+                      className={`group text-left rounded-xl overflow-hidden border-2 transition bg-white ${
+                        isActive
+                          ? 'border-shield-blue ring-2 ring-blue-200 shadow-sm'
+                          : 'border-slate-200 hover:border-slate-400 opacity-85 hover:opacity-100'
+                      }`}
+                    >
+                      <div className="aspect-[16/9] bg-slate-900 overflow-hidden">
+                        <SmartModuleImage
+                          src={thumb.src}
+                          alt={`${scenario.title} - ${thumb.shortTitle}`}
+                          title={thumb.shortTitle}
+                          badge={thumb.shortTitle}
+                          tone={thumb.tone}
+                          aspect="16/9"
+                          className="w-full h-full object-cover group-hover:scale-[1.03] transition-transform duration-200"
+                        />
+                      </div>
+                      <div
+                        className={`px-2 py-1.5 text-[11px] font-bold text-center truncate ${
+                          isActive ? 'bg-blue-50 text-shield-blue' : 'text-slate-700'
+                        }`}
+                      >
+                        {thumb.shortTitle}
+                      </div>
+                    </button>
+                  );
+                })}
               </div>
             </div>
           )}
