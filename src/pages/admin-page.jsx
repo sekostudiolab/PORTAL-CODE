@@ -33,6 +33,7 @@ import {
   updatePortalSettings,
 } from '../services/dataAdapter';
 import {
+  exportDeprivationScratchCsv,
   exportDrivingEthicsCsv,
   exportInteractionsCsv,
   exportLikertCsv,
@@ -161,6 +162,32 @@ function AdminContent() {
         ? Math.round((m3Logs.filter((l) => Boolean(l.payload?.fallacy_type_correct)).length / m3Logs.length) * 100)
         : 0;
 
+    const m4Logs = interactions.filter(
+      (i) =>
+        i.module_id === 'modul-4' &&
+        (i.interaction_type === 'modul4_scratch_scene' ||
+          i.interaction_type === 'scratch_reality_completed' ||
+          String(i.item_id || '').startsWith('m4_k'))
+    );
+    const avgDeprivationDrop =
+      m4Logs.length > 0
+        ? Number(
+            (
+              m4Logs.reduce((s, l) => s + Number(l.payload?.deprivation_drop ?? l.payload?.envy_delta ?? 0), 0) /
+              m4Logs.length
+            ).toFixed(2)
+          )
+        : 0;
+    const m4WithTricks = m4Logs.filter((l) => l.payload?.tricks_correct_count !== undefined);
+    const tricksAccuracyPct =
+      m4WithTricks.length > 0
+        ? Math.round(
+            (m4WithTricks.reduce((s, l) => s + Number(l.payload?.tricks_correct_count ?? 0), 0) /
+              (m4WithTricks.length * 2)) *
+              100
+          )
+        : 0;
+
     return {
       m2Count: m2Logs.length,
       avgFalseMemory,
@@ -168,6 +195,9 @@ function AdminContent() {
       m3Count: m3Logs.length,
       avgFreezeMs,
       fallacyAccuracyPct,
+      m4Count: m4Logs.length,
+      avgDeprivationDrop,
+      tricksAccuracyPct,
     };
   }, [interactions]);
   const groupChartData = useMemo(() => {
@@ -241,7 +271,7 @@ function AdminContent() {
           </h1>
           <p className="mt-1 text-xs sm:text-sm text-slate-300">
             Hedef Örneklem: <strong>40 Öğrenci (20 Deney + 20 Kontrol; 8 nitel görüşme)</strong> • Tüm veriler anonim
-            Dedektif Kodu bazlıdır ve Excel/SPSS uyumlu 5 ayrı UTF-8 BOM dışa aktarımını destekler.
+            Dedektif Kodu bazlıdır ve Excel/SPSS uyumlu 6 ayrı UTF-8 BOM dışa aktarımını destekler.
           </p>
         </div>
       </div>
@@ -392,8 +422,8 @@ function AdminContent() {
         </div>
       </div>
 
-      {/* Modül 2 & Modül 3 Özet Kartları */}
-      <section className="grid grid-cols-1 md:grid-cols-2 gap-6">
+      {/* Modül 2, Modül 3 & Modül 4 Özet Kartları */}
+      <section className="grid grid-cols-1 md:grid-cols-3 gap-6">
         <div className="rounded-3xl bg-white border border-slate-200 p-6 lab-card-shadow space-y-4">
           <div className="flex items-center justify-between">
             <div>
@@ -439,6 +469,31 @@ function AdminContent() {
               <span className="text-xs font-bold text-immune-teal block">Safsata Tespit Doğruluğu (%)</span>
               <span className="mt-1 font-mono text-2xl font-extrabold text-slate-900 block">
                 %{module23Summary.fallacyAccuracyPct}
+              </span>
+            </div>
+          </div>
+        </div>
+
+        <div className="rounded-3xl bg-white border border-slate-200 p-6 lab-card-shadow space-y-4">
+          <div className="flex items-center justify-between">
+            <div>
+              <span className="text-xs font-bold uppercase tracking-wider text-rose-600">Modül 4 Özeti (40 Öğrenci Hedefi)</span>
+              <h2 className="font-display font-extrabold text-lg text-slate-900">
+                Kazı-Kazan & Göreli Yoksunluk ({module23Summary.m4Count} Kayıt)
+              </h2>
+            </div>
+          </div>
+          <div className="grid grid-cols-2 gap-3">
+            <div className="rounded-2xl bg-rose-50 border border-rose-200 p-4">
+              <span className="text-xs font-bold text-rose-900 block">Ortalama Göreli Yoksunluk Düşüşü</span>
+              <span className="mt-1 font-mono text-2xl font-extrabold text-slate-900 block">
+                {module23Summary.avgDeprivationDrop} puan
+              </span>
+            </div>
+            <div className="rounded-2xl bg-emerald-50 border border-emerald-200 p-4">
+              <span className="text-xs font-bold text-emerald-900 block">Mutfak Hilesi Tespit Doğruluğu (%)</span>
+              <span className="mt-1 font-mono text-2xl font-extrabold text-slate-900 block">
+                %{module23Summary.tricksAccuracyPct}
               </span>
             </div>
           </div>
@@ -580,11 +635,11 @@ function AdminContent() {
             SPSS / Jamovi / Excel Uyumlu UTF-8 BOM Dışa Aktarım
           </span>
           <h2 className="mt-1 font-display font-extrabold text-xl text-slate-900">
-            5 Ayrı Bilimsel Veri Seti ve Tam JSON Yedekleme
+            6 Ayrı Bilimsel Veri Seti ve Tam JSON Yedekleme
           </h2>
         </div>
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
           <button
             type="button"
             onClick={() => exportPrePostCsv(students, assessments)}
@@ -623,6 +678,16 @@ function AdminContent() {
             <Download className="w-5 h-5 text-glare-amber" />
             <span className="font-mono text-xs font-bold text-slate-900 block">piksel_sifat_ve_sahte_bellek.csv</span>
             <span className="text-xs text-slate-600 block">Modül 2 ışık çerçevesi, önyargılı sıfat ve sahte bellek</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => exportDeprivationScratchCsv(students, interactions)}
+            className="text-left rounded-2xl border border-rose-300 bg-rose-50/40 hover:border-rose-500 hover:bg-rose-50 p-4 transition space-y-1.5"
+          >
+            <Download className="w-5 h-5 text-rose-700" />
+            <span className="font-mono text-xs font-bold text-slate-900 block">goreli_yoksunluk_kazi_kazan.csv</span>
+            <span className="text-xs text-slate-600 block">Modül 4 kazıma öncesi/sonrası yoksunluk düşüşü ve mutfak hilesi</span>
           </button>
 
           <button

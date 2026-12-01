@@ -140,13 +140,21 @@ export function exportLikertCsv(students = [], assessments = [], interactions = 
     const postParsed = extractScoredList(lPost);
 
     const m4Logs = interactions.filter(
-      (i) => i.detective_code === st.detective_code && i.module_id === 'modul-4' && i.interaction_type === 'scratch_reality_completed'
+      (i) =>
+        i.detective_code === st.detective_code &&
+        i.module_id === 'modul-4' &&
+        (i.interaction_type === 'modul4_scratch_scene' || i.interaction_type === 'scratch_reality_completed')
     );
 
-    const avg = (arr, key) =>
-      arr.length > 0
-        ? (arr.reduce((sum, item) => sum + Number(item.payload?.[key] ?? 0), 0) / arr.length).toFixed(2)
-        : '';
+    const avg = (arr, keys) => {
+      if (!arr.length) return '';
+      const keyList = Array.isArray(keys) ? keys : [keys];
+      const total = arr.reduce((sum, item) => {
+        const val = keyList.map((k) => item.payload?.[k]).find((v) => v !== undefined);
+        return sum + Number(val ?? 0);
+      }, 0);
+      return (total / arr.length).toFixed(2);
+    };
 
     return [
       st.detective_code,
@@ -158,9 +166,9 @@ export function exportLikertCsv(students = [], assessments = [], interactions = 
       ...postParsed.items,
       postParsed.total,
       postParsed.avg,
-      avg(m4Logs, 'envy_before'),
-      avg(m4Logs, 'envy_after'),
-      avg(m4Logs, 'envy_delta'),
+      avg(m4Logs, ['pre_scratch_deprivation', 'envy_before']),
+      avg(m4Logs, ['post_scratch_deprivation', 'envy_after']),
+      avg(m4Logs, ['deprivation_drop', 'envy_delta']),
     ];
   });
 
@@ -173,9 +181,10 @@ export function exportInteractionsCsv(interactions = []) {
     ['modul-1', 'modul-2', 'modul-3', 'modul-4'].includes(item.module_id)
   );
 
-  // Öğrenci bazında Modül 2 & 3 özetleri (her satıra kontekst olarak eklenir)
+  // Öğrenci bazında Modül 2, 3 & 4 özetleri (her satıra kontekst olarak eklenir)
   const studentM2 = new Map();
   const studentM3 = new Map();
+  const studentM4 = new Map();
 
   m14Logs.forEach((item) => {
     const code = item.detective_code;
@@ -221,6 +230,35 @@ export function exportInteractionsCsv(interactions = []) {
       if (item.item_id === 'm3_matching') acc.matchingScore = p.matching_score ?? '';
       if (item.item_id === 'm3_closing') acc.reflection = p.reflection_text ?? '';
     }
+
+    if (item.module_id === 'modul-4') {
+      if (!studentM4.has(code)) {
+        studentM4.set(code, {
+          preVals: [],
+          postVals: [],
+          drops: [],
+          tricksScore: 0,
+          matchingScore: '',
+          reflection: '',
+        });
+      }
+      const acc = studentM4.get(code);
+      if (
+        item.item_id?.startsWith('m4_k') ||
+        item.interaction_type === 'modul4_scratch_scene' ||
+        item.interaction_type === 'scratch_reality_completed'
+      ) {
+        const preV = p.pre_scratch_deprivation ?? p.envy_before;
+        const postV = p.post_scratch_deprivation ?? p.envy_after;
+        const dropV = p.deprivation_drop ?? p.envy_delta;
+        if (preV !== undefined) acc.preVals.push(Number(preV));
+        if (postV !== undefined) acc.postVals.push(Number(postV));
+        if (dropV !== undefined) acc.drops.push(Number(dropV));
+        acc.tricksScore += Number(p.tricks_correct_count ?? 0);
+      }
+      if (item.item_id === 'm4_matching') acc.matchingScore = p.matching_score ?? '';
+      if (item.item_id === 'm4_closing') acc.reflection = p.reflection_text ?? '';
+    }
   });
 
   const headers = [
@@ -246,7 +284,14 @@ export function exportInteractionsCsv(interactions = []) {
     'm3_distractor_errors',
     'm3_fallacy_type_score',
     'm3_matching_score',
-    // Modül 4 + nitel yansıtma
+    // Modül 4 sütunları
+    'm4_pre_deprivation_avg',
+    'm4_post_deprivation_avg',
+    'm4_deprivation_drop_avg',
+    'm4_tricks_score',
+    'm4_matching_score',
+    'm4_reflection_text',
+    // Geriye dönük uyumluluk + nitel yansıtma
     'envy_delta',
     'reflection_text',
     'm3_reflection_text',
@@ -258,6 +303,7 @@ export function exportInteractionsCsv(interactions = []) {
     const p = item.payload || {};
     const m2 = studentM2.get(item.detective_code);
     const m3 = studentM3.get(item.detective_code);
+    const m4 = studentM4.get(item.detective_code);
 
     const m3AvgFreeze =
       m3 && m3.freezes.length > 0
@@ -265,6 +311,9 @@ export function exportInteractionsCsv(interactions = []) {
         : '';
     const m3MuteRate =
       m3 && m3.videoCount > 0 ? Math.round((m3.muteCount / m3.videoCount) * 100) : '';
+
+    const avgArr = (arr) =>
+      arr && arr.length > 0 ? (arr.reduce((a, b) => a + b, 0) / arr.length).toFixed(2) : '';
 
     return [
       item.id,
@@ -290,7 +339,13 @@ export function exportInteractionsCsv(interactions = []) {
       item.module_id === 'modul-3' ? (p.distractor_errors ?? m3?.distractorErr ?? '') : '',
       item.module_id === 'modul-3' && m3 ? m3.typeCorrect : '',
       item.module_id === 'modul-3' ? (p.matching_score ?? m3?.matchingScore ?? '') : '',
-      p.envy_delta ?? '',
+      item.module_id === 'modul-4' ? avgArr(m4?.preVals) : '',
+      item.module_id === 'modul-4' ? avgArr(m4?.postVals) : '',
+      item.module_id === 'modul-4' ? avgArr(m4?.drops) : '',
+      item.module_id === 'modul-4' && m4 ? m4.tricksScore : '',
+      item.module_id === 'modul-4' ? (p.matching_score ?? m4?.matchingScore ?? '') : '',
+      item.module_id === 'modul-4' ? (p.reflection_text ?? m4?.reflection ?? '') : '',
+      p.deprivation_drop ?? p.envy_delta ?? '',
       p.reflection_text ?? (item.module_id === 'modul-2' ? m2?.reflection ?? '' : ''),
       item.module_id === 'modul-3' ? (p.reflection_text ?? m3?.reflection ?? '') : '',
       JSON.stringify(p),
@@ -388,4 +443,48 @@ export function exportDrivingEthicsCsv(students = [], drivingLogs = []) {
   });
 
   downloadCsvFile('modul5_direksiyon_ve_etik.csv', toUtf8Csv(headers, rows));
+}
+
+// 6. goreli_yoksunluk_kazi_kazan.csv (Modül 4 Kazı-Kazan 10 sütun)
+export function exportDeprivationScratchCsv(students = [], interactions = []) {
+  const studentMap = new Map(students.map((s) => [s.detective_code, s]));
+  const headers = [
+    'dedektif_kodu',
+    'grup',
+    'sinif',
+    'sahne_id',
+    'kazima_oncesi_yoksunluk',
+    'kazima_sonrasi_yoksunluk',
+    'yoksunluk_dusus_farki',
+    'kazima_yuzdesi',
+    'kazima_suresi_sn',
+    'mutfak_hilesi_dogru_sayisi',
+  ];
+
+  const m4Logs = interactions.filter(
+    (i) =>
+      i.module_id === 'modul-4' &&
+      (i.interaction_type === 'modul4_scratch_scene' ||
+        i.interaction_type === 'scratch_reality_completed' ||
+        String(i.item_id || '').startsWith('m4_k'))
+  );
+
+  const rows = m4Logs.map((log) => {
+    const st = studentMap.get(log.detective_code);
+    const p = log.payload || {};
+    return [
+      log.detective_code,
+      st?.group_type || '',
+      st?.grade || '',
+      p.sceneCode || p.caseId || log.item_id || '',
+      p.pre_scratch_deprivation ?? p.envy_before ?? '',
+      p.post_scratch_deprivation ?? p.envy_after ?? '',
+      p.deprivation_drop ?? p.envy_delta ?? '',
+      p.scratch_percent ?? p.scratched_percent ?? '',
+      p.scratch_duration_sec ?? p.duration_sec ?? '',
+      p.tricks_correct_count ?? '',
+    ];
+  });
+
+  downloadCsvFile('goreli_yoksunluk_kazi_kazan.csv', toUtf8Csv(headers, rows));
 }

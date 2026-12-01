@@ -3,7 +3,7 @@
   { id: 'zaman-mekan-dedektifi', title: 'Zaman ve Mekân Dedektifi', minXp: 250, color: 'blue', description: 'Tarih ve coğrafya görsellerindeki sentetik hataları büyüteçle yakalıyorsun.' },
   { id: 'piksel-kalkani-muhafizi', title: 'Piksel Kalkanı Muhafızı', minXp: 500, color: 'teal', description: 'Işık çerçevesi ve bağlam kayması tuzaklarına karşı kalkanını açtın.' },
   { id: 'kanca-kirici-uzman', title: 'Kanca Kırıcı Uzman', minXp: 750, color: 'amber', description: 'İlk 3 saniye kancalarını dondurup Bilişsel Darbeyi durdurabiliyorsun.' },
-  { id: 'hakikat-aynasi-ustasi', title: 'Hakikat Aynası Ustası', minXp: 1000, color: 'rose', description: 'Kusursuzluk filtrelerinin arkasındaki sıradan gerçeği net görüyorsun.' },
+  { id: 'hakikat-aynasi-ustasi', title: 'Dijital Kalkan Ustası', minXp: 1000, color: 'rose', description: 'Kurgulanmış kusursuzluk vitrinlerini kazıyıp mutfak hilelerini çözdün ve 1000 XP ile Modül 5 kilidini açtın.' },
   { id: 'dijital-ehliyet-sahibi', title: '15 Yaş Öncesi Dijital Ehliyet Sahibi', minXp: 1250, color: 'emerald', description: 'Karma akışta gerçek ile manipülasyonu ayırıp 3 Değer Filtresiyle etik karar veren tam donanımlı dedektifsin.' },
 ];
 
@@ -40,12 +40,13 @@ export const BADGES = [
   },
   {
     id: 'hakikat-kaziyicisi',
-    title: 'Hakikat Aynası',
+    title: 'Gerçeklik Mimarı',
     moduleId: 'modul-4',
     icon: 'Eraser',
+    imageUrl: '/media/modul4/rozet-modul4-gerceklik-mimari.jpg',
     color: 'rose',
-    description: 'Aşırı parlak filtre katmanını kazıyıp sıradan gerçeği gördün ve kıyaslama baskısını azalttın.',
-    howToEarn: 'Modül 4: Gerçeği Kazı Laboratuvarı görevindeki 4 vakayı tamamla (+250 XP).',
+    description: '5 vitrin sahnesini kazıyıp mutfaktaki hileleri yakaladın ve göreli yoksunluk baskısını azalttın.',
+    howToEarn: 'Modül 4: Kurgulanmış Kusursuzluk Mutfağındaki 5 Kazı-Kazan sahnesini tamamla (+250 XP → 1000 XP).',
   },
   {
     id: 'bilissel-mimar',
@@ -126,11 +127,12 @@ export const MODULES = [
     id: 'modul-4',
     order: 4,
     route: '/modul-4',
-    title: 'Modül 4: Gerçeği Kazı Laboratuvarı',
+    title: 'Modül 4: Kurgulanmış Kusursuzluk ve Tersine İllüzyon Mutfağı',
     shortTitle: 'Gerçeği Kazı',
-    subtitle: 'Kazı-Kazan Tuvali ile Kusursuzluk İllüzyonunu Aş',
+    bannerImage: '/media/modul4/modul4-kapak-banner.jpg',
+    subtitle: '5 Kazı-Kazan Sahnesi, Göreli Yoksunluk Barometresi ve 1000 XP',
     description:
-      'Parlak vitrin katmanını kazı; altındaki sıradan ve doğal gerçekliği gör, kıyaslama duygusundaki değişimi ölç ve TYMM değerlerini yansıt.',
+      'Kusursuz Köşe ısınması ve 4 gizli mutfak malzemesinin ardından parlak vitrin katmanını HTML5 tuvalde kazı, samimi gerçeği gör.',
     duration: '15 dk',
     xpReward: 250,
     badgeId: 'hakikat-kaziyicisi',
@@ -306,127 +308,9 @@ export const HOME_GLARE_CARD_SCENARIOS = [
 
 
 // ============================================================================
-// MODÜL 1, 2 VE 3 V2 İÇERİK PAKETLERİ (İlgili modül veri dosyalarından aktarılır)
+// MODÜL 1, 2, 3 VE 4 V2 İÇERİK PAKETLERİ (İlgili modül veri dosyalarından aktarılır)
 // ============================================================================
 export * from './modul1Data';
 export * from './modul2Data';
 export * from './modul3Data';
-
-// ============================================================================
-// MODÜL 4: GERÇEĞİ KAZI LABORATUVARI (4 Kazı-Kazan Vakası + TYMM Yansıtma)
-// ============================================================================
-export const MODULE4_ANATOMY_EMBED = {
-  title: 'Kusursuzluğun Anatomisi: Filtre Nasıl Kurulur?',
-  description: 'Aşırı parlak yaşam karelerinin ardındaki ışık, açı ve kadraj hilelerini keşfet.',
-  toolLabel: 'Etkileşimli Web 2.0 Analiz Kartı',
-  web2EmbedUrl: '',
-  fallbackSlides: [
-    {
-      heading: 'Katman 1: Sadece En Parlak 10 Santimetre',
-      body: 'Kusursuz görünen çalışma masası veya oda fotoğrafları genellikle kadrajın yalnızca temizlenmiş küçük bir köşesini gösterir.',
-      tip: 'İpucu: Kadraj Dışı Gerçeklik',
-    },
-    {
-      heading: 'Katman 2: Altın Işık ve Renk Doygunluğu',
-      body: 'Renk filtreleri gri bir günü tropik bir tatile, yorgun bir anı masalsı bir başarı öyküsüne dönüştürebilir.',
-      tip: 'İpucu: Göreceli Yoksunluk Tuzağı',
-    },
-    {
-      heading: 'Katman 3: Kendini Filtreyle Kıyaslama',
-      body: 'Gerçek hayatımızdaki sıradan dağınıklığı başkalarının stüdyo ışıklı vitriniyle kıyaslamak haksız bir mutsuzluk yaratır.',
-      tip: 'Değer: Mütevazılık ve Şükür',
-    },
-  ],
-};
-
-export const MODULE4_CASES = [
-  {
-    id: 'm4-vaka-1',
-    title: 'Vaka 1: "Kusursuz Çalışma Masası" Vitrin İllüzyonu',
-    glareCaption: '"Her sabah saat 05.00’te böyle düzenli, çiçekli ve 5 ekranlı masamda çalışıyorum!"',
-    glareImageUrl: '',
-    realityImageUrl: '',
-    realityTitle: 'Kazınan Gerçek: Sadece Çekim İçin Temizlenen Köşe',
-    realityFacts: [
-      'Çerçevenin hemen dışında akşamdan kalma yarım defterler ve kablo yığını var.',
-      'Parlayan tablet aslında sadece 10 saniyelik çekim için ödünç alınmış.',
-      'Doğal gün ışığında masadaki pahalı filtre efekti yok; sıradan bir öğrenci masası.',
-    ],
-    tymmHint: 'Başarının sırrı pahalı masa dekoru değil, düzenli ve samimi çabadır.',
-  },
-  {
-    id: 'm4-vaka-2',
-    title: 'Vaka 2: "Issız Tropik Ada Tatili" Kadraj Hilesi',
-    glareCaption: '"Kimsenin bilmediği özel kumsalda tek başıma lüks yaz tatili!"',
-    glareImageUrl: '',
-    realityImageUrl: '',
-    realityTitle: 'Kazınan Gerçek: 2 Metre Ötede Kalabalık Halk Plajı',
-    realityFacts: [
-      'Kamera yalnızca 1 metrelik su kenarına yakın tutularak etraftaki yüzlerce kişi kadraj dışı bırakılmış.',
-      'Turkuaz renk yüksek doygunluk filtresiyle yapay olarak parlatılmış.',
-      'Gerçekte herkesin gittiği sıradan, sıcak ve kalabalık bir kıyı günü.',
-    ],
-    tymmHint: 'Başkalarının dar kadrajına bakıp kendi aile tatilimizi küçük görmemeliyiz.',
-  },
-  {
-    id: 'm4-vaka-3',
-    title: 'Vaka 3: "Sınırsız Alışveriş ve Marka Kuleleri"',
-    glareCaption: '"Bugün de dolabımı baştan yeniledim, eskileri hiç giymiyorum!"',
-    glareImageUrl: '',
-    realityImageUrl: '',
-    realityTitle: 'Kazınan Gerçek: İade Edilecek Boş Kutular ve İsraf Baskısı',
-    realityFacts: [
-      'Kule gibi dizilen kutuların bir kısmı boş dekor kutusu veya çekim sonrası iade edilecek ürünler.',
-      'Sürekli yeni eşya gösterimi öğrencilerde gereksiz tüketim ve tasarruf kaybı baskısı oluşturur.',
-      'Değerli olan etiket değil, ihtiyaca göre ölçülü ve sorumlu yaşamaktır.',
-    ],
-    tymmHint: 'Tasarruf ve ölçü, dijital gösteriş baskısına karşı en güçlü kalkanımızdır.',
-  },
-  {
-    id: 'm4-vaka-4',
-    title: 'Vaka 4: "Her Gün Kusursuz Aile Sofrası"',
-    glareCaption: '"Bizde her akşam 12 çeşit yemekle asla tartışmasız, sessiz, kusursuz bir ev!"',
-    glareImageUrl: '',
-    realityImageUrl: '',
-    realityTitle: 'Kazınan Gerçek: Paylaşılan Anın Öncesi ve Doğal Ev Hâli',
-    realityFacts: [
-      'Gerçek ve sıcak bir ailede bazen yemek soğur, bazen masa toplanır, bazen tatlı sohbet ve fikir ayrılığı olur.',
-      'Yemeklerin bir kısmı yalnızca çekim için sıralanmış, arka planda bulaşık yığını duruyor.',
-      'Sevgi ve aile bütünlüğü kusursuz fotoğraflarda değil, paylaşılan gerçek emekte saklıdır.',
-    ],
-    tymmHint: 'Gerçek aile sıcaklığı, kusursuz bir fotoğraf karesinden çok daha değerlidir.',
-  },
-];
-
-export const MODULE4_TYMM_VALUES = [
-  {
-    id: 'mutevazilik',
-    title: 'Mütevazılık ve Öz-Değer',
-    prompt: 'Filtreli vitrinlerle kendimi kıyaslamadığımda neleri daha iyi fark ediyorum?',
-    choices: [
-      'Kendi emeğimin ve gerçek hayatımın değerli olduğunu hatırlarım.',
-      'Başkalarının sadece en parlak 5 saniyesini paylaştığını bilirim.',
-      'Kusursuz görünmek zorunda olmadığım için daha huzurlu hissederim.',
-    ],
-  },
-  {
-    id: 'tasarruf',
-    title: 'Tasarruf ve Ölçülülük',
-    prompt: 'Gösteriş odaklı alışveriş akışlarına karşı hangi ölçülü kararı alabilirim?',
-    choices: [
-      'İhtiyacım olmayan bir şeyi yalnızca ekranda parlak göründüğü için istemem.',
-      'Elimdeki eşyaların değerini bilir, israftan kaçınırım.',
-      'Reklam ve sponsorlu vitrinleri gerçek ihtiyaçtan ayırırım.',
-    ],
-  },
-  {
-    id: 'aile-butunlugu',
-    title: 'Aile Bütünlüğü ve Şükür',
-    prompt: 'Evdeki gerçek anları ekran illüzyonlarından nasıl koruyabilirim?',
-    choices: [
-      'Aile sofrasında telefonu bir kenara bırakıp gerçek sohbete katılırım.',
-      'Evdeki küçük yardımlaşmaların herhangi bir fotoğraftan değerli olduğunu bilirim.',
-      'Aile içi anıları beğeni sayısı için değil, birbirimize destek için yaşarım.',
-    ],
-  },
-];
+export * from './modul4Data';

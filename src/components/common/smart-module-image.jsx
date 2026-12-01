@@ -66,6 +66,22 @@ const TONE_PALETTES = {
     text: '#fefce8',
     badgeLabel: 'SICAK / HALO IŞIĞI (B)',
   },
+  staged: {
+    top: '#4c1d95',
+    bottom: '#d97706',
+    panel: '#2e1065',
+    accent: '#fde047',
+    text: '#fef3c7',
+    badgeLabel: 'ÜST KATMAN: KUSURSUZ VİTRİN',
+  },
+  real: {
+    top: '#115e59',
+    bottom: '#d97706',
+    panel: '#064e3b',
+    accent: '#a7f3d0',
+    text: '#ecfdf5',
+    badgeLabel: 'ALT KATMAN: SAMİMİ GERÇEKLİK',
+  },
   reel: {
     top: '#0f172a',
     bottom: '#7f1d1d',

@@ -332,7 +332,7 @@ export function AuthProvider({ children }) {
       if (moduleId === 'modul-5') {
         const firstFourDone = ['modul-1', 'modul-2', 'modul-3', 'modul-4'].every((m) => completed.includes(m));
         const hasEnoughXp = (user?.xp || 0) >= 1000;
-        if ((firstFourDone && hasEnoughXp) || completed.includes('modul-5')) {
+        if ((firstFourDone && hasEnoughXp) || Boolean(user?.module5Unlocked) || completed.includes('modul-5')) {
           return { status: 'unlocked', unlocked: true, reason: 'İlk 4 modül ve 1000 XP tamamlandığı için açık.' };
         }
         return {
