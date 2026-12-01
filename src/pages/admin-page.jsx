@@ -127,6 +127,49 @@ function AdminContent() {
       };
     });
   }, [drivingLogs]);
+
+  // Modül 2 & Modül 3 özet göstergeleri (40 öğrencilik deney verisi üzerinden)
+  const module23Summary = useMemo(() => {
+    const m2Logs = interactions.filter(
+      (i) => i.module_id === 'modul-2' && (i.interaction_type === 'modul2_curtain_scenario' || String(i.item_id || '').startsWith('m2_s'))
+    );
+    const byStudentFm = new Map();
+    let initialPolSum = 0;
+    let shiftSum = 0;
+    m2Logs.forEach((log) => {
+      const p = log.payload || {};
+      const code = log.detective_code;
+      byStudentFm.set(code, (byStudentFm.get(code) || 0) + Number(p.false_memory_errors ?? 0));
+      initialPolSum += Number(p.initial_polarized_count ?? 0);
+      shiftSum += Number(p.polarized_bias_shift ?? 0);
+    });
+    const avgFalseMemory =
+      byStudentFm.size > 0
+        ? Number((Array.from(byStudentFm.values()).reduce((a, b) => a + b, 0) / byStudentFm.size).toFixed(1))
+        : 0;
+    const polarizedDropPct = initialPolSum > 0 ? Math.round((shiftSum / initialPolSum) * 100) : 0;
+
+    const m3Logs = interactions.filter(
+      (i) => i.module_id === 'modul-3' && (i.interaction_type === 'modul3_reel_completed' || String(i.item_id || '').startsWith('m3_v'))
+    );
+    const avgFreezeMs =
+      m3Logs.length > 0
+        ? Math.round(m3Logs.reduce((s, l) => s + Number(l.payload?.freeze_time_ms ?? 0), 0) / m3Logs.length)
+        : 0;
+    const fallacyAccuracyPct =
+      m3Logs.length > 0
+        ? Math.round((m3Logs.filter((l) => Boolean(l.payload?.fallacy_type_correct)).length / m3Logs.length) * 100)
+        : 0;
+
+    return {
+      m2Count: m2Logs.length,
+      avgFalseMemory,
+      polarizedDropPct,
+      m3Count: m3Logs.length,
+      avgFreezeMs,
+      fallacyAccuracyPct,
+    };
+  }, [interactions]);
   const groupChartData = useMemo(() => {
     const avgGroup = (groupType, testType) => {
       const codes = new Set(students.filter((s) => s.group_type === groupType).map((s) => s.detective_code));
@@ -348,6 +391,59 @@ function AdminContent() {
           </div>
         </div>
       </div>
+
+      {/* Modül 2 & Modül 3 Özet Kartları */}
+      <section className="grid grid-cols-1 md:grid-cols-2 gap-6">
+        <div className="rounded-3xl bg-white border border-slate-200 p-6 lab-card-shadow space-y-4">
+          <div className="flex items-center justify-between">
+            <div>
+              <span className="text-xs font-bold uppercase tracking-wider text-shield-blue">Modül 2 Özeti (40 Öğrenci Hedefi)</span>
+              <h2 className="font-display font-extrabold text-lg text-slate-900">
+                Üçlü Bağlam Perdesi & Sahte Bellek ({module23Summary.m2Count} Kayıt)
+              </h2>
+            </div>
+          </div>
+          <div className="grid grid-cols-2 gap-3">
+            <div className="rounded-2xl bg-amber-50 border border-amber-200 p-4">
+              <span className="text-xs font-bold text-amber-900 block">Ortalama Sahte Bellek Hatası (0–10)</span>
+              <span className="mt-1 font-mono text-2xl font-extrabold text-slate-900 block">
+                {module23Summary.avgFalseMemory}
+              </span>
+            </div>
+            <div className="rounded-2xl bg-emerald-50 border border-emerald-200 p-4">
+              <span className="text-xs font-bold text-emerald-900 block">Perde Sonrası Kutuplu Sıfat Düşüşü (%)</span>
+              <span className="mt-1 font-mono text-2xl font-extrabold text-slate-900 block">
+                %{module23Summary.polarizedDropPct}
+              </span>
+            </div>
+          </div>
+        </div>
+
+        <div className="rounded-3xl bg-white border border-slate-200 p-6 lab-card-shadow space-y-4">
+          <div className="flex items-center justify-between">
+            <div>
+              <span className="text-xs font-bold uppercase tracking-wider text-immune-teal">Modül 3 Özeti (40 Öğrenci Hedefi)</span>
+              <h2 className="font-display font-extrabold text-lg text-slate-900">
+                İlk 3 Saniye Freni & Safsata Avı ({module23Summary.m3Count} Kayıt)
+              </h2>
+            </div>
+          </div>
+          <div className="grid grid-cols-2 gap-3">
+            <div className="rounded-2xl bg-blue-50 border border-blue-200 p-4">
+              <span className="text-xs font-bold text-shield-blue block">Ortalama 3S Fren Süresi (ms)</span>
+              <span className="mt-1 font-mono text-2xl font-extrabold text-slate-900 block">
+                {module23Summary.avgFreezeMs} ms
+              </span>
+            </div>
+            <div className="rounded-2xl bg-teal-50 border border-teal-200 p-4">
+              <span className="text-xs font-bold text-immune-teal block">Safsata Tespit Doğruluğu (%)</span>
+              <span className="mt-1 font-mono text-2xl font-extrabold text-slate-900 block">
+                %{module23Summary.fallacyAccuracyPct}
+              </span>
+            </div>
+          </div>
+        </div>
+      </section>
 
       {/* YENİ V2 BÖLÜM: Modül 5: Dijital Direksiyon & Etik Karar Analizi */}
       <section className="rounded-3xl bg-white border border-slate-200 p-6 sm:p-8 lab-card-shadow space-y-6">

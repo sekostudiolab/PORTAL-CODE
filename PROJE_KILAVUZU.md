@@ -75,21 +75,27 @@ dijital-ehliyet-101/
 ├── src/
 │   ├── components/
 │   │   ├── layout/                 # Navbar, Footer, AuthGuard, DemoBanner
-│   │   ├── common/                 # Web2EmbedCard (Fallback'li), BadgeCard, XpBar, GlossaryTooltip
-│   │   ├── modul1/                 # EvidenceMagnifier (Kanıt Büyüteci)
-│   │   ├── modul2/                 # TripleContextSlider (Üçlü Bağlam Perdesi)
-│   │   ├── modul3/                 # ThreeSSimulator (Dikey Video + 3S Paneli)
+│   │   ├── common/                 # SmartModuleImage (SVG fallback), Web2EmbedCard, BadgeCard, XpBar, GlossaryTooltip
+│   │   ├── modul1/                 # EvidenceMagnifier (4 mikro adım, 2,5x büyüteç, Admin Kalibrasyon Modu)
+│   │   ├── modul2/                 # TripleContextCurtain (körlemeli Üçlü Bağlam Perdesi ve Sahte Bellek testi)
+│   │   ├── modul3/                 # ThreeSReelSimulator (çift katmanlı 9:16 video + Web Audio API 3S Paneli)
 │   │   ├── modul4/                 # ScratchRealityCanvas (HTML5 Kazı-Kazan Tuvali)
 │   │   └── modul5/                 # DigitalDrivingExam.jsx (Model 2C) Dijital Direksiyon Simülasyonu
 │   ├── context/
 │   │   └── AuthContext.jsx         # Oturum, Rol, Demo Modu ve 25 dk otomatik çıkış
 │   ├── data/
-│   │   ├── contentConfig.js        # Tüm modül soruları, koordinatlar, rütbe/rozet tanımları
+│   │   ├── contentConfig.js        # Ana konfigürasyon ve Modül 1–3 re-export'ları
+│   │   ├── modul1Data.js           # Modül 1: 4 aşamalı akış, Abant ısınma, 3 slayt, 8 vaka (T1-T4, C1-C4 / 24 hedef), kapanış
+│   │   ├── modul2Data.js           # Modül 2: 4 aşamalı akış, Kedi ısınma, 3 slayt, 5 senaryo (S1-S5), Çapraz Sorgu Matrisi
+│   │   ├── modul3Data.js           # Modül 3: 4 aşamalı akış, 6 sn ısınma klibi, 4 silah, 6 dikey video (V1-V6), safsata eşleştirme
 │   │   ├── assessmentItems.js      # 10 Ön Test + 10 Eşdeğer Son Test + 8 Likert (M7-M8 ters, 8-40)
 │   │   ├── drivingEthicsData.js    # Modül 5 (Model 2C) 6 karma akış kartı + 4 etik ikilem
 │   │   ├── glossaryData.js         # 14 kavramlı 11 yaş sözlüğü (4 kategori, ilgili modül linkli)
 │   │   ├── educationData.js        # 4 eğitim dersi, 4 yazdırılabilir A5 cep kartı, APA 7 kaynakça
 │   │   └── promptLogbookData.js    # Proje ekibinin (Öğrenci 1/2/3) Vibe Coding İstem Günlüğü
+│   ├── utils/
+│   │   ├── scene-art.js            # Modül 4 ve Modül 5 çevrimdışı SVG/Canvas çizimleri
+│   │   └── hookAudioEngine.js      # Modül 3 için harici MP3 gerektirmeyen Web Audio API ses sentez motoru
 │   ├── services/
 │   │   ├── dataAdapter.js          # Hibrit Veri Motoru (Supabase <-> LocalStorage otomatik geçiş)
 │   │   ├── supabaseClient.js       # Supabase istemci başlatıcı

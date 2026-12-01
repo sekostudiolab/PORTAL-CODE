@@ -167,8 +167,62 @@ export function exportLikertCsv(students = [], assessments = [], interactions = 
   downloadCsvFile('goreceli_yoksunluk_likert.csv', toUtf8Csv(headers, rows));
 }
 
-// 3. modul_1_4_etkilesim_loglari.csv (Büyüteç, Üçlü Perde, 3S, Kazı-Kazan envy_delta)
+// 3. modul_1_4_etkilesim_loglari.csv (Modül 1, 2, 3 ve 4 detaylı öğrenci metrikleri + ham log)
 export function exportInteractionsCsv(interactions = []) {
+  const m14Logs = interactions.filter((item) =>
+    ['modul-1', 'modul-2', 'modul-3', 'modul-4'].includes(item.module_id)
+  );
+
+  // Öğrenci bazında Modül 2 & 3 özetleri (her satıra kontekst olarak eklenir)
+  const studentM2 = new Map();
+  const studentM3 = new Map();
+
+  m14Logs.forEach((item) => {
+    const code = item.detective_code;
+    const p = item.payload || {};
+
+    if (item.module_id === 'modul-2') {
+      if (!studentM2.has(code)) {
+        studentM2.set(code, { fmTotal: 0, hasFm: false, crossExam: '', reflection: '' });
+      }
+      const acc = studentM2.get(code);
+      if (item.item_id?.startsWith('m2_s') || item.interaction_type === 'modul2_curtain_scenario') {
+        acc.fmTotal += Number(p.false_memory_errors ?? 0);
+        acc.hasFm = true;
+      }
+      if (item.item_id === 'm2_cross_exam') acc.crossExam = p.cross_exam_score ?? '';
+      if (item.item_id === 'm2_closing') acc.reflection = p.reflection_text ?? '';
+    }
+
+    if (item.module_id === 'modul-3') {
+      if (!studentM3.has(code)) {
+        studentM3.set(code, {
+          freezes: [],
+          earlyCount: 0,
+          muteCount: 0,
+          videoCount: 0,
+          fallacyHits: 0,
+          distractorErr: 0,
+          typeCorrect: 0,
+          matchingScore: '',
+          reflection: '',
+        });
+      }
+      const acc = studentM3.get(code);
+      if (item.item_id?.startsWith('m3_v') || item.interaction_type === 'modul3_reel_completed') {
+        acc.videoCount += 1;
+        if (p.freeze_time_ms !== undefined) acc.freezes.push(Number(p.freeze_time_ms));
+        if (p.early_freeze) acc.earlyCount += 1;
+        if (p.mute_used) acc.muteCount += 1;
+        acc.fallacyHits += Number(p.fallacy_hits ?? 0);
+        acc.distractorErr += Number(p.distractor_errors ?? 0);
+        if (p.fallacy_type_correct) acc.typeCorrect += 1;
+      }
+      if (item.item_id === 'm3_matching') acc.matchingScore = p.matching_score ?? '';
+      if (item.item_id === 'm3_closing') acc.reflection = p.reflection_text ?? '';
+    }
+  });
+
   const headers = [
     'log_id',
     'dedektif_kodu',
@@ -177,61 +231,122 @@ export function exportInteractionsCsv(interactions = []) {
     'item_id',
     'etkilesim_turu',
     'puan',
+    // Modül 1 sütunları
+    'first_glance_fooled',
+    'wrong_clicks',
+    'classification_score',
+    // Modül 2 sütunları
+    'false_memory_total',
+    'cross_exam_score',
+    // Modül 3 sütunları
+    'm3_avg_freeze_ms',
+    'm3_early_freeze_count',
+    'm3_mute_rate',
+    'm3_fallacy_hits',
+    'm3_distractor_errors',
+    'm3_fallacy_type_score',
+    'm3_matching_score',
+    // Modül 4 + nitel yansıtma
     'envy_delta',
+    'reflection_text',
+    'm3_reflection_text',
     'detay_json',
     'tarih',
   ];
 
-  const m14Logs = interactions.filter((item) =>
-    ['modul-1', 'modul-2', 'modul-3', 'modul-4'].includes(item.module_id)
-  );
+  const rows = m14Logs.map((item) => {
+    const p = item.payload || {};
+    const m2 = studentM2.get(item.detective_code);
+    const m3 = studentM3.get(item.detective_code);
 
-  const rows = m14Logs.map((item) => [
-    item.id,
-    item.detective_code,
-    item.module_id,
-    item.module_no ?? item.module_id?.replace('modul-', '') ?? '',
-    item.item_id ?? item.payload?.caseId ?? '',
-    item.interaction_type,
-    item.score ?? 0,
-    item.payload?.envy_delta ?? '',
-    JSON.stringify(item.payload || {}),
-    item.created_at || '',
-  ]);
+    const m3AvgFreeze =
+      m3 && m3.freezes.length > 0
+        ? Math.round(m3.freezes.reduce((a, b) => a + b, 0) / m3.freezes.length)
+        : '';
+    const m3MuteRate =
+      m3 && m3.videoCount > 0 ? Math.round((m3.muteCount / m3.videoCount) * 100) : '';
+
+    return [
+      item.id,
+      item.detective_code,
+      item.module_id,
+      item.module_no ?? item.module_id?.replace('modul-', '') ?? '',
+      item.item_id ?? p.caseId ?? '',
+      item.interaction_type,
+      item.score ?? 0,
+      item.module_id === 'modul-1' && p.first_glance_fooled !== undefined
+        ? p.first_glance_fooled
+          ? 1
+          : 0
+        : '',
+      item.module_id === 'modul-1' ? (p.wrong_clicks ?? '') : '',
+      item.module_id === 'modul-1' ? (p.classification_score ?? '') : '',
+      item.module_id === 'modul-2' && m2?.hasFm ? m2.fmTotal : '',
+      item.module_id === 'modul-2' ? (p.cross_exam_score ?? m2?.crossExam ?? '') : '',
+      item.module_id === 'modul-3' ? m3AvgFreeze : '',
+      item.module_id === 'modul-3' && m3 ? m3.earlyCount : '',
+      item.module_id === 'modul-3' ? m3MuteRate : '',
+      item.module_id === 'modul-3' ? (p.fallacy_hits ?? m3?.fallacyHits ?? '') : '',
+      item.module_id === 'modul-3' ? (p.distractor_errors ?? m3?.distractorErr ?? '') : '',
+      item.module_id === 'modul-3' && m3 ? m3.typeCorrect : '',
+      item.module_id === 'modul-3' ? (p.matching_score ?? m3?.matchingScore ?? '') : '',
+      p.envy_delta ?? '',
+      p.reflection_text ?? (item.module_id === 'modul-2' ? m2?.reflection ?? '' : ''),
+      item.module_id === 'modul-3' ? (p.reflection_text ?? m3?.reflection ?? '') : '',
+      JSON.stringify(p),
+      item.created_at || '',
+    ];
+  });
+
   downloadCsvFile('modul_1_4_etkilesim_loglari.csv', toUtf8Csv(headers, rows));
 }
 
-// 4. piksel_sifat_ve_sahte_bellek.csv
+// 4. piksel_sifat_ve_sahte_bellek.csv (Modül 2 13 sütun)
 export function exportPixelMemoryCsv(students = [], interactions = []) {
   const studentMap = new Map(students.map((s) => [s.detective_code, s]));
   const headers = [
     'dedektif_kodu',
     'grup',
     'sinif',
-    'vaka_id',
-    'atanan_isik_cercevesi',
-    'secilen_sifatlar',
-    'onyargili_sifat_sayisi',
-    'sahte_bellek_hatasi_sayisi',
-    'tarih',
+    'senaryo_id',
+    'ilk_isik_cercevesi',
+    'ilk_sifatlar',
+    'ilk_kutuplu_sayi',
+    'son_sifatlar',
+    'son_kutuplu_sayi',
+    'onyargi_dusus_farki',
+    'sahte_bellek_hata_sayisi',
+    'perde_etkilesim_sayisi',
+    'sure_sn',
   ];
 
   const m2Logs = interactions.filter(
-    (i) => i.module_id === 'modul-2' && i.interaction_type === 'triple_context_stage1'
+    (i) =>
+      i.module_id === 'modul-2' &&
+      (i.interaction_type === 'modul2_curtain_scenario' ||
+        i.interaction_type === 'triple_context_stage1' ||
+        String(i.item_id || '').startsWith('m2_s'))
   );
+
   const rows = m2Logs.map((log) => {
     const st = studentMap.get(log.detective_code);
     const p = log.payload || {};
+    const initialList = p.initial_adjectives || p.selectedAdjectives || [];
+    const finalList = p.final_adjectives || [];
     return [
       log.detective_code,
       st?.group_type || '',
       st?.grade || '',
-      p.caseId || '',
-      p.assignedTone || '',
-      Array.isArray(p.selectedAdjectives) ? p.selectedAdjectives.join(' | ') : '',
-      p.biasedCount ?? '',
-      p.falseMemoryErrorCount ?? '',
-      log.created_at || '',
+      p.scenario_id || p.caseId || log.item_id || '',
+      p.initial_frame || p.assignedTone || '',
+      Array.isArray(initialList) ? initialList.join(' | ') : '',
+      p.initial_polarized_count ?? p.biasedCount ?? '',
+      Array.isArray(finalList) ? finalList.join(' | ') : '',
+      p.final_polarized_count ?? '',
+      p.polarized_bias_shift ?? '',
+      p.false_memory_errors ?? p.falseMemoryErrorCount ?? '',
+      p.slider_interactions ?? '',
+      p.duration_sec ?? '',
     ];
   });
 
