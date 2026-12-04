@@ -412,7 +412,7 @@ function Module2Content() {
                   key={sl.id}
                   type="button"
                   onClick={() => handleSelectSlide(idx)}
-                  className={`rounded-xl border px-4 py-2 text-xs font-bold transition ${
+                  className={`min-h-[44px] rounded-xl border px-4 py-2 text-xs font-bold transition ${
                     activeSlideIdx === idx
                       ? 'border-shield-blue bg-blue-50 text-shield-blue'
                       : viewedSlides.includes(idx)

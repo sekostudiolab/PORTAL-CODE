@@ -146,7 +146,7 @@ export default function HomePage() {
                         key={sc.id}
                         type="button"
                         onClick={() => handleSelectScenario(idx)}
-                        className={`px-2.5 py-1 rounded-lg text-xs font-bold transition ${
+                        className={`px-3 min-h-[44px] sm:min-h-[32px] rounded-lg text-xs font-bold transition ${
                           idx === scenarioIdx
                             ? 'bg-lab-navy text-white'
                             : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
@@ -209,7 +209,7 @@ export default function HomePage() {
                   <button
                     type="button"
                     onClick={() => setCurtainOpen((prev) => !prev)}
-                    className="mt-4 w-full inline-flex items-center justify-center gap-2 rounded-xl bg-lab-navy text-white px-4 py-2.5 text-sm font-bold hover:bg-slate-800 transition"
+                    className="mt-4 w-full min-h-[44px] inline-flex items-center justify-center gap-2 rounded-xl bg-lab-navy text-white px-4 py-2.5 text-sm font-bold hover:bg-slate-800 transition"
                   >
                     <SearchCheck className="w-4 h-4 text-teal-400" />
                     {curtainOpen ? 'Otopsi Perdesini Kapat' : 'Otopsi Perdesini Aç'}
@@ -294,8 +294,8 @@ export default function HomePage() {
             </p>
           </div>
           <Link
-            to="/modul-0"
-            className="inline-flex items-center gap-1.5 rounded-xl bg-blue-50 text-shield-blue px-4 py-2 text-xs font-bold hover:bg-blue-100 transition shrink-0"
+            to="/on-test"
+            className="inline-flex items-center justify-center gap-1.5 rounded-xl bg-blue-50 text-shield-blue px-4 py-2.5 min-h-[44px] text-xs font-bold hover:bg-blue-100 transition shrink-0"
           >
             Başlangıç: Modül 0 Ön Test
             <ArrowRight className="w-4 h-4" />

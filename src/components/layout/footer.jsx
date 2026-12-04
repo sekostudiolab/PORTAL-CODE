@@ -23,34 +23,34 @@ export default function Footer() {
 
           <div>
             <h3 className="text-sm font-display font-bold text-white uppercase tracking-wider">Portal Bağlantıları</h3>
-            <ul className="mt-3 grid grid-cols-2 gap-2 text-sm">
+            <ul className="mt-3 grid grid-cols-2 gap-1 text-sm">
               <li>
-                <Link to="/panel" className="hover:text-white transition">
+                <Link to="/panel" className="inline-flex items-center min-h-[44px] py-2 hover:text-white transition">
                   Yolculuk Paneli
                 </Link>
               </li>
               <li>
-                <Link to="/egitim" className="hover:text-white transition">
+                <Link to="/egitim" className="inline-flex items-center min-h-[44px] py-2 hover:text-white transition">
                   Eğitim Merkezi
                 </Link>
               </li>
               <li>
-                <Link to="/proje" className="hover:text-white transition">
+                <Link to="/proje" className="inline-flex items-center min-h-[44px] py-2 hover:text-white transition">
                   İstem Günlüğü
                 </Link>
               </li>
               <li>
-                <Link to="/veli-ogretmen" className="hover:text-white transition">
+                <Link to="/veli-ogretmen" className="inline-flex items-center min-h-[44px] py-2 hover:text-white transition">
                   Veli & Öğretmen
                 </Link>
               </li>
               <li>
-                <Link to="/etik" className="hover:text-white transition">
+                <Link to="/etik" className="inline-flex items-center min-h-[44px] py-2 hover:text-white transition">
                   Etik & KVKK
                 </Link>
               </li>
               <li>
-                <Link to="/giris" className="hover:text-white transition">
+                <Link to="/giris" className="inline-flex items-center min-h-[44px] py-2 hover:text-white transition">
                   Anonim Giriş
                 </Link>
               </li>

@@ -449,7 +449,7 @@ function AdminContent() {
                         moduleLocks: { [item.key]: !isOpen },
                       })
                     }
-                    className={`flex items-center justify-between rounded-xl border px-3 py-2 text-xs font-bold transition ${
+                    className={`min-h-[44px] flex items-center justify-between rounded-xl border px-3 py-2 text-xs font-bold transition ${
                       isOpen
                         ? 'border-emerald-300 bg-emerald-50 text-emerald-900'
                         : 'border-rose-300 bg-rose-50 text-rose-900'
@@ -469,7 +469,7 @@ function AdminContent() {
                   unlockControlAfterPostTest: !settings.unlockControlAfterPostTest,
                 })
               }
-              className={`w-full mt-2 flex items-center justify-between rounded-xl border px-4 py-2.5 text-xs font-bold transition ${
+              className={`w-full min-h-[44px] mt-2 flex items-center justify-between rounded-xl border px-4 py-2.5 text-xs font-bold transition ${
                 settings.unlockControlAfterPostTest
                   ? 'border-teal-400 bg-teal-50 text-teal-950'
                   : 'border-slate-300 bg-slate-50 text-slate-700'
@@ -886,13 +886,13 @@ function AdminContent() {
           <button
             type="button"
             onClick={handleExportJsonBackup}
-            className="inline-flex items-center gap-2 rounded-xl bg-lab-navy text-white px-4 py-2.5 text-xs font-bold hover:bg-slate-800 transition"
+            className="min-h-[44px] inline-flex items-center gap-2 rounded-xl bg-lab-navy text-white px-4 py-2.5 text-xs font-bold hover:bg-slate-800 transition"
           >
             <Download className="w-4 h-4" />
             Yerel JSON Yedek İndir
           </button>
 
-          <label className="inline-flex items-center gap-2 rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-xs font-bold text-slate-800 cursor-pointer hover:bg-slate-50 transition">
+          <label className="min-h-[44px] inline-flex items-center gap-2 rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-xs font-bold text-slate-800 cursor-pointer hover:bg-slate-50 transition">
             <Upload className="w-4 h-4" />
             Yerel JSON Yedek Yükle
             <input

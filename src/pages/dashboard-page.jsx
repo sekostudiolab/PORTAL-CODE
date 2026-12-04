@@ -55,27 +55,27 @@ function DashboardContent() {
 
   const chartData = [
     {
-      axis: 'Tarih/Coğrafya',
+      axis: 'Tarih/Coğ.',
       Baslangic: baselineProfile.modul1 ?? baselineProfile.gorselSuphe ?? 25,
       Guncel: currentProfile.modul1 ?? currentProfile.gorselSuphe ?? 25,
     },
     {
-      axis: 'Piksel Önyargısı',
+      axis: 'Piksel',
       Baslangic: baselineProfile.modul2 ?? baselineProfile.baglamKontrolu ?? 25,
       Guncel: currentProfile.modul2 ?? currentProfile.baglamKontrolu ?? 25,
     },
     {
-      axis: '3S Kancası',
+      axis: '3S Freni',
       Baslangic: baselineProfile.modul3 ?? baselineProfile.ucSaniyeFreni ?? 25,
       Guncel: currentProfile.modul3 ?? currentProfile.ucSaniyeFreni ?? 25,
     },
     {
-      axis: 'Kusursuzluk',
+      axis: 'Öz Değer',
       Baslangic: baselineProfile.modul4 ?? baselineProfile.kanitUretimi ?? 25,
       Guncel: currentProfile.modul4 ?? currentProfile.kanitUretimi ?? 25,
     },
     {
-      axis: 'Direksiyon & Etik',
+      axis: 'Direksiyon',
       Baslangic: baselineProfile.modul5 ?? baselineProfile.kanitUretimi ?? 25,
       Guncel: currentProfile.modul5 ?? currentProfile.kanitUretimi ?? 25,
     },
@@ -119,22 +119,22 @@ function DashboardContent() {
         <div className="flex flex-wrap gap-2.5">
           <Link
             to="/rehber-ai"
-            className="inline-flex items-center gap-1.5 rounded-xl bg-white/10 hover:bg-white/20 px-4 py-2.5 text-xs font-semibold transition"
+            className="inline-flex items-center gap-1.5 rounded-xl bg-white/10 hover:bg-white/20 px-4 py-2.5 min-h-[44px] text-xs font-semibold transition"
           >
             <Bot className="w-4 h-4 text-sky-300" />
             Sokratik Rehber
           </Link>
           <Link
-            to="/mezuniyet"
-            className="inline-flex items-center gap-1.5 rounded-xl bg-immune-teal hover:bg-teal-600 px-4 py-2.5 text-xs font-bold transition"
+            to="/son-test"
+            className="inline-flex items-center gap-1.5 rounded-xl bg-immune-teal hover:bg-teal-600 px-4 py-2.5 min-h-[44px] text-xs font-bold transition"
           >
             <GraduationCap className="w-4 h-4" />
-            Mezuniyet & Ehliyet
+            Son Test & Gelişim
           </Link>
           {(role === 'admin' || role === 'jury_demo') && (
             <Link
               to="/admin"
-              className="inline-flex items-center gap-1.5 rounded-xl bg-amber-400 text-slate-950 hover:bg-amber-300 px-4 py-2.5 text-xs font-bold transition"
+              className="inline-flex items-center gap-1.5 rounded-xl bg-amber-400 text-slate-950 hover:bg-amber-300 px-4 py-2.5 min-h-[44px] text-xs font-bold transition"
             >
               <BarChart3 className="w-4 h-4" />
               Araştırmacı Analiz
@@ -159,7 +159,7 @@ function DashboardContent() {
               <button
                 type="button"
                 onClick={() => setChartType('radar')}
-                className={`px-3 py-1 rounded-lg transition ${
+                className={`px-3.5 min-h-[44px] sm:min-h-[36px] rounded-lg transition ${
                   chartType === 'radar' ? 'bg-white text-shield-blue shadow-sm' : 'text-slate-600'
                 }`}
               >
@@ -168,7 +168,7 @@ function DashboardContent() {
               <button
                 type="button"
                 onClick={() => setChartType('bar')}
-                className={`px-3 py-1 rounded-lg transition ${
+                className={`px-3.5 min-h-[44px] sm:min-h-[36px] rounded-lg transition ${
                   chartType === 'bar' ? 'bg-white text-shield-blue shadow-sm' : 'text-slate-600'
                 }`}
               >
@@ -177,12 +177,12 @@ function DashboardContent() {
             </div>
           </div>
 
-          <div className="h-72 w-full">
+          <div className="h-72 w-full overflow-hidden">
             <ResponsiveContainer width="100%" height="100%">
               {chartType === 'radar' ? (
-                <RadarChart data={chartData}>
+                <RadarChart data={chartData} outerRadius="62%" margin={{ top: 8, right: 24, bottom: 8, left: 24 }}>
                   <PolarGrid stroke="#cbd5e1" />
-                  <PolarAngleAxis dataKey="axis" tick={{ fill: '#0f172a', fontSize: 12, fontWeight: 600 }} />
+                  <PolarAngleAxis dataKey="axis" tick={{ fill: '#0f172a', fontSize: 11, fontWeight: 600 }} />
                   <PolarRadiusAxis angle={30} domain={[0, 100]} tick={{ fontSize: 10 }} />
                   <Radar name="Başlangıç" dataKey="Baslangic" stroke="#94a3b8" fill="#94a3b8" fillOpacity={0.25} />
                   <Radar name="Güncel Kalkan" dataKey="Guncel" stroke="#0d9488" fill="#0d9488" fillOpacity={0.45} />
@@ -316,7 +316,7 @@ function DashboardContent() {
                   {lockInfo.unlocked ? (
                     <Link
                       to={mod.route}
-                      className="w-full inline-flex items-center justify-center gap-1.5 rounded-xl bg-lab-navy text-white py-2.5 text-xs font-bold hover:bg-shield-blue transition"
+                      className="w-full min-h-[44px] inline-flex items-center justify-center gap-1.5 rounded-xl bg-lab-navy text-white py-2.5 text-xs font-bold hover:bg-shield-blue transition"
                     >
                       {isDone ? 'Görevi Tekrar İncele' : 'Görevi Başlat'}
                       <ArrowRight className="w-4 h-4" />

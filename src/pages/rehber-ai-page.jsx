@@ -194,16 +194,16 @@ function RehberAiContent() {
         </div>
 
         {/* Hazır Başlangıç Soruları */}
-        <div className="px-5 py-3 border-t border-slate-100 bg-white flex flex-wrap gap-2">
+        <div className="px-4 sm:px-5 py-3 border-t border-slate-100 bg-white flex flex-wrap gap-2">
           {currentModeObj.starters.map((st) => (
             <button
               key={st}
               type="button"
               disabled={busy || quota.remaining <= 0}
               onClick={() => handleSend(st)}
-              className="inline-flex items-center gap-1 rounded-full bg-slate-100 hover:bg-blue-50 hover:text-shield-blue px-3 py-1 text-xs font-medium text-slate-700 transition disabled:opacity-40"
+              className="inline-flex items-center gap-1.5 rounded-full bg-slate-100 hover:bg-blue-50 hover:text-shield-blue px-3.5 py-2.5 min-h-[44px] text-xs font-medium text-slate-700 transition disabled:opacity-40 text-left"
             >
-              <Sparkles className="w-3 h-3 text-immune-teal shrink-0" />
+              <Sparkles className="w-3.5 h-3.5 text-immune-teal shrink-0" />
               {st}
             </button>
           ))}
@@ -215,7 +215,7 @@ function RehberAiContent() {
             e.preventDefault();
             handleSend();
           }}
-          className="p-4 border-t border-slate-200 bg-white flex items-center gap-3"
+          className="p-3 sm:p-4 border-t border-slate-200 bg-white flex items-center gap-2 sm:gap-3"
         >
           <input
             type="text"
@@ -227,12 +227,12 @@ function RehberAiContent() {
                 ? `${currentModeObj.title} modunda sorunu yaz...`
                 : 'Günlük 15 mesaj limitine ulaştın.'
             }
-            className="flex-1 rounded-xl border border-slate-300 px-4 py-2.5 text-sm outline-none focus:border-shield-blue"
+            className="min-w-0 flex-1 min-h-[44px] rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm outline-none focus:border-shield-blue"
           />
           <button
             type="submit"
             disabled={busy || !input.trim() || quota.remaining <= 0}
-            className="inline-flex items-center gap-1.5 rounded-xl bg-lab-navy text-white px-5 py-2.5 text-sm font-bold hover:bg-shield-blue transition disabled:opacity-40"
+            className="shrink-0 min-h-[44px] inline-flex items-center gap-1.5 rounded-xl bg-lab-navy text-white px-4 sm:px-5 py-2.5 text-sm font-bold hover:bg-shield-blue transition disabled:opacity-40"
           >
             <Send className="w-4 h-4" />
             Gönder

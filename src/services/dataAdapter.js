@@ -1088,7 +1088,15 @@ export async function updateStudentProgress(detectiveCode, patch) {
 
   if (isSupabaseConfigured && navigator.onLine && updated) {
     try {
-      const { baseline_profile: _bp, pin_hash: _ph, ...dbPatch } = updated;
+      const dbPatch = {
+        xp: Number(updated.xp || 0),
+        rank_title: updated.rank_title || RANKS[0].title,
+        badges: Array.isArray(updated.badges) ? updated.badges : [],
+        completed_modules: Array.isArray(updated.completed_modules) ? updated.completed_modules : [],
+        module5_unlocked: Boolean(updated.module5Unlocked || updated.module5_unlocked),
+        glare_profile: updated.glare_profile || {},
+        updated_at: now,
+      };
       await supabase.from('students').update(dbPatch).eq('detective_code', code);
     } catch {
       // Yerel güncelleme korundu
@@ -1169,7 +1177,7 @@ export async function saveModuleInteraction(interaction) {
         score: entry.score || 0,
         payload: entry.payload || {},
       };
-      if (entry.module_no >= 1 && entry.module_no <= 5) {
+      if (entry.module_no >= 0 && entry.module_no <= 5) {
         dbRow.module_no = entry.module_no;
       }
       if (entry.item_id) {
@@ -1185,6 +1193,16 @@ export async function saveModuleInteraction(interaction) {
 
 export async function getModuleInteractions(detectiveCode = null) {
   ensureSeeded();
+  if (isSupabaseConfigured && navigator.onLine) {
+    try {
+      let query = supabase.from('module_interactions').select('*').order('created_at', { ascending: true });
+      if (detectiveCode) query = query.eq('detective_code', detectiveCode);
+      const { data, error } = await query;
+      if (!error && Array.isArray(data) && data.length > 0) return data;
+    } catch {
+      // Yerel yedek
+    }
+  }
   const list = readLocal(STORAGE_KEYS.INTERACTIONS, []);
   return detectiveCode ? list.filter((item) => item.detective_code === detectiveCode) : list;
 }
@@ -1198,6 +1216,19 @@ export async function saveAiChatLog(logItem) {
   };
   const list = readLocal(STORAGE_KEYS.AI_LOGS, []);
   writeLocal(STORAGE_KEYS.AI_LOGS, [entry, ...list].slice(0, 200));
+
+  if (isSupabaseConfigured && navigator.onLine && entry.detective_code) {
+    try {
+      await supabase.from('ai_chat_logs').insert({
+        detective_code: entry.detective_code,
+        user_message: String(entry.user_message || '').slice(0, 1200),
+        assistant_reply: String(entry.assistant_reply || '').slice(0, 2000),
+        mode: entry.mode || 'cloud',
+      });
+    } catch {
+      // Yerel yedek
+    }
+  }
   return entry;
 }
 

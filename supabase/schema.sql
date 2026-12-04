@@ -14,9 +14,10 @@ CREATE TABLE IF NOT EXISTS public.students (
   group_type TEXT NOT NULL CHECK (group_type IN ('deney', 'kontrol', 'admin', 'demo')),
   consent_confirmed BOOLEAN NOT NULL DEFAULT FALSE,
   xp INTEGER NOT NULL DEFAULT 0,
-  rank_title TEXT NOT NULL DEFAULT 'Çırak Gözlemci',
+  rank_title TEXT NOT NULL DEFAULT 'Ekran Yolcusu',
   badges JSONB NOT NULL DEFAULT '[]'::jsonb,
   completed_modules JSONB NOT NULL DEFAULT '[]'::jsonb,
+  module5_unlocked BOOLEAN NOT NULL DEFAULT FALSE,
   glare_profile JSONB NOT NULL DEFAULT '{"gorselSuphe": 25, "baglamKontrolu": 25, "ucSaniyeFreni": 25, "kanitUretimi": 25}'::jsonb,
   created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
   updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
@@ -40,7 +41,7 @@ CREATE TABLE IF NOT EXISTS public.module_interactions (
   id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
   detective_code TEXT NOT NULL REFERENCES public.students(detective_code) ON DELETE CASCADE,
   module_id TEXT NOT NULL,
-  module_no INTEGER CHECK (module_no BETWEEN 1 AND 5),
+  module_no INTEGER CHECK (module_no BETWEEN 0 AND 5),
   item_id TEXT,
   interaction_type TEXT NOT NULL,
   score INTEGER NOT NULL DEFAULT 0,
@@ -108,7 +109,7 @@ ALTER TABLE public.driving_ethics_logs ENABLE ROW LEVEL SECURITY;
 -- Anonim portal akışı için kontrollü RLS politikaları
 CREATE POLICY "Anonim öğrenci profili okuma" ON public.students FOR SELECT USING (true);
 CREATE POLICY "Anonim öğrenci profili ekleme" ON public.students FOR INSERT WITH CHECK (consent_confirmed = true);
-CREATE POLICY "Anonim öğrenci ilerleme güncelleme" ON public.students FOR UPDATE USING (true);
+CREATE POLICY "Anonim öğrenci ilerleme güncelleme" ON public.students FOR UPDATE USING (true) WITH CHECK (true);
 
 CREATE POLICY "Ölçüm sonuçları okuma" ON public.assessment_results FOR SELECT USING (true);
 CREATE POLICY "Ölçüm sonuçları ekleme" ON public.assessment_results FOR INSERT WITH CHECK (true);

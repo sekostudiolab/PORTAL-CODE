@@ -17,10 +17,10 @@ export default function DemoBanner() {
                 <strong>TÜBİTAK 2204-B Jüri Demo Modu Aktif:</strong> Tüm modüller, Göz Kamaşması Karnesi ve rozetler kilitsiz olarak incelenebilir.
               </span>
             </div>
-            <div className="flex items-center gap-2">
+            <div className="flex flex-wrap items-center gap-2">
               <Link
                 to="/panel"
-                className="inline-flex items-center gap-1 rounded-md bg-slate-900 text-white px-2.5 py-1 text-xs font-semibold hover:bg-slate-800 transition"
+                className="inline-flex items-center gap-1.5 rounded-lg bg-slate-900 text-white px-3 py-2 min-h-[44px] sm:min-h-0 sm:py-1.5 text-xs font-semibold hover:bg-slate-800 transition"
               >
                 <Sparkles className="w-3.5 h-3.5" />
                 Yolculuk Paneli
@@ -28,7 +28,7 @@ export default function DemoBanner() {
               <button
                 type="button"
                 onClick={() => logout('manual')}
-                className="inline-flex items-center gap-1 rounded-md bg-amber-100/90 text-slate-900 px-2.5 py-1 text-xs font-semibold hover:bg-white transition"
+                className="inline-flex items-center gap-1.5 rounded-lg bg-amber-100/90 text-slate-900 px-3 py-2 min-h-[44px] sm:min-h-0 sm:py-1.5 text-xs font-semibold hover:bg-white transition"
               >
                 <LogOut className="w-3.5 h-3.5" />
                 Demo Çıkışı

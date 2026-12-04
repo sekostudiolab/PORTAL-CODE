@@ -238,7 +238,7 @@ export default function ProjectPage() {
                   key={st}
                   type="button"
                   onClick={() => setStudentFilter(st)}
-                  className={`px-3 py-1.5 rounded-xl text-xs font-bold transition ${
+                  className={`min-h-[44px] px-3.5 py-2 rounded-xl text-xs font-bold transition ${
                     studentFilter === st
                       ? 'bg-lab-navy text-white'
                       : 'bg-slate-100 text-slate-700 hover:bg-slate-200'
@@ -259,7 +259,7 @@ export default function ProjectPage() {
                   key={cat}
                   type="button"
                   onClick={() => setCategoryFilter(cat)}
-                  className={`px-3 py-1.5 rounded-xl text-xs font-bold transition ${
+                  className={`min-h-[44px] px-3.5 py-2 rounded-xl text-xs font-bold transition ${
                     categoryFilter === cat
                       ? 'bg-shield-blue text-white'
                       : 'bg-slate-100 text-slate-700 hover:bg-slate-200'

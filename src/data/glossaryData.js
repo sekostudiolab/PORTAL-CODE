@@ -144,7 +144,7 @@ export const GLOSSARY_ITEMS = [
     easyTurkish: 'Sabitle – Sessize Al – Sorgula',
     category: 'Modül 3–4',
     simpleDefinition:
-      'Şüpheli ve hızlı bir kısa video akışı karşısında Bilişsel Sıkışmayı kıran 3 adımlı zihin frenidir: Görüntüyü Sabitle, Sesi Sessize Al ve Kaynağı Sorgula.',
+      'Şüpheli ve hızlı bir kısa video akışındaki ilk 3 saniye kancasına ve Bilişsel Sıkışmaya karşı kullanılan 3 adımlı zihin frenidir: Görüntüyü Sabitle, Sesi Sessize Al ve Kaynağı Sorgula.',
     example:
       'Siren çalan "Yarın okullar kapanıyor!" videosunu dondurup sesi kapatarak Millî Eğitim Bakanlığı duyurusuna bakmak.',
     shieldTip: 'Trafik ışığı kuralı: Kırmızı Sabitle, Sarı Sessize Al, Yeşil Sorgula.',
