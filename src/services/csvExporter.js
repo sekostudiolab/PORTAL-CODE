@@ -488,3 +488,92 @@ export function exportDeprivationScratchCsv(students = [], interactions = []) {
 
   downloadCsvFile('goreli_yoksunluk_kazi_kazan.csv', toUtf8Csv(headers, rows));
 }
+
+// 7. on_son_test_ve_yoksunluk_spss.csv (Faz 7 SPSS Hazır 19 sütunlu Ön/Son Test + Likert çıktı)
+export function exportPrePostSpssCsv(students = [], phase7Assessments = []) {
+  const studentMap = new Map(students.map((s) => [s.detective_code, s]));
+  const headers = [
+    'dedektif_kodu',
+    'grup',
+    'sinif',
+    'test_turu',
+    'boyut1_puan',
+    'boyut2_puan',
+    'boyut3_puan',
+    'boyut4_puan',
+    'bilissel_kalkan_toplam',
+    'y1',
+    'y2',
+    'y3',
+    'y4',
+    'y5',
+    'y6_ters',
+    'y7',
+    'y8_ters',
+    'goreli_yoksunluk_toplam',
+    'sure_sn',
+  ];
+
+  const rows = phase7Assessments.map((rec) => {
+    const st = studentMap.get(rec.student_code);
+    const sc = rec.likert_scored_items || {};
+    return [
+      rec.student_code,
+      rec.group_name || st?.group_type || '',
+      rec.grade || st?.grade || '',
+      rec.assessment_type === 'post' ? 'SON_TEST' : 'ON_TEST',
+      rec.dim1_score ?? 0,
+      rec.dim2_score ?? 0,
+      rec.dim3_score ?? 0,
+      rec.dim4_score ?? 0,
+      rec.total_cognitive_score ?? 0,
+      sc.y1 ?? '',
+      sc.y2 ?? '',
+      sc.y3 ?? '',
+      sc.y4 ?? '',
+      sc.y5 ?? '',
+      sc.y6 ?? '',
+      sc.y7 ?? '',
+      sc.y8 ?? '',
+      rec.deprivation_total ?? '',
+      rec.duration_sec ?? '',
+    ];
+  });
+
+  downloadCsvFile('on_son_test_ve_yoksunluk_spss.csv', toUtf8Csv(headers, rows));
+}
+
+// 8. modul5_direksiyon_sinavi.csv (Faz 7 Modül 5 Ehliyet Sınavı 10 sütunlu çıktı)
+export function exportModul5ExamCsv(students = [], m5Results = []) {
+  const studentMap = new Map(students.map((s) => [s.detective_code, s]));
+  const headers = [
+    'dedektif_kodu',
+    'grup',
+    'sinif',
+    'ilk_deneme_puani',
+    'final_puani',
+    'deneme_sayisi',
+    'durtu_tuzagi_tiklama_sayisi',
+    'm3_video_fren_ms_ort',
+    'ehliyet_kazandi_mi',
+    'sure_sn',
+  ];
+
+  const rows = m5Results.map((rec) => {
+    const st = studentMap.get(rec.student_code);
+    return [
+      rec.student_code,
+      rec.group_name || st?.group_type || '',
+      rec.grade || st?.grade || '',
+      rec.first_attempt_score ?? 0,
+      rec.final_score ?? 0,
+      rec.attempt_count ?? 1,
+      rec.impulse_trap_clicks ?? 0,
+      rec.avg_video_freeze_ms ?? 0,
+      rec.passed ? 'EVET' : 'HAYIR',
+      rec.duration_sec ?? 0,
+    ];
+  });
+
+  downloadCsvFile('modul5_direksiyon_sinavi.csv', toUtf8Csv(headers, rows));
+}

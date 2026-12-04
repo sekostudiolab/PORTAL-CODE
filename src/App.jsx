@@ -12,6 +12,8 @@ import ProjectPage from './pages/project-page';
 import ParentTeacherPage from './pages/parent-teacher-page';
 import EthicsPage from './pages/ethics-page';
 import Modul0Page from './pages/modul-0-page';
+import OnTestPage from './pages/on-test-page';
+import SonTestPage from './pages/son-test-page';
 import Modul1Page from './pages/modul-1-page';
 import Modul2Page from './pages/modul-2-page';
 import Modul3Page from './pages/modul-3-page';
@@ -40,6 +42,8 @@ export default function App() {
 
               {/* Faz 2 ve Faz 3 tüm modül ve alt sayfa rotaları (16 sayfa aktif) */}
               <Route path="/modul-0" element={<Modul0Page />} />
+              <Route path="/on-test" element={<OnTestPage />} />
+              <Route path="/son-test" element={<SonTestPage />} />
               <Route path="/modul-1" element={<Modul1Page />} />
               <Route path="/modul-2" element={<Modul2Page />} />
               <Route path="/modul-3" element={<Modul3Page />} />

@@ -27,7 +27,9 @@ import {
   getAllStudents,
   getAssessmentResults,
   getDrivingEthicsLogs,
+  getModule5Results,
   getModuleInteractions,
+  getPhase7Assessments,
   getPortalSettings,
   importAllLocalDataJson,
   updatePortalSettings,
@@ -37,8 +39,10 @@ import {
   exportDrivingEthicsCsv,
   exportInteractionsCsv,
   exportLikertCsv,
+  exportModul5ExamCsv,
   exportPixelMemoryCsv,
   exportPrePostCsv,
+  exportPrePostSpssCsv,
 } from '../services/csvExporter';
 import { useAuth } from '../context/AuthContext';
 
@@ -56,22 +60,28 @@ function AdminContent() {
 
   const [students, setStudents] = useState([]);
   const [assessments, setAssessments] = useState([]);
+  const [phase7Assessments, setPhase7Assessments] = useState([]);
   const [interactions, setInteractions] = useState([]);
   const [drivingLogs, setDrivingLogs] = useState([]);
+  const [m5Results, setM5Results] = useState([]);
   const [settings, setSettings] = useState(() => getPortalSettings());
   const [notice, setNotice] = useState('');
 
   const loadAll = async () => {
-    const [st, asm, inter, drv] = await Promise.all([
+    const [st, asm, p7Asm, inter, drv, m5Res] = await Promise.all([
       getAllStudents(),
       getAssessmentResults(),
+      getPhase7Assessments(),
       getModuleInteractions(),
       getDrivingEthicsLogs(),
+      getModule5Results(),
     ]);
     setStudents(st);
     setAssessments(asm);
+    setPhase7Assessments(p7Asm);
     setInteractions(inter);
     setDrivingLogs(drv);
+    setM5Results(m5Res);
     setSettings(getPortalSettings());
   };
 
@@ -200,6 +210,56 @@ function AdminContent() {
       tricksAccuracyPct,
     };
   }, [interactions]);
+
+  // Faz 7: Ön Test vs. Son Test Bilimsel Karşılaştırma Özeti (Deney & Kontrol)
+  const phase7Comparison = useMemo(() => {
+    const calcGroup = (group) => {
+      const pre = phase7Assessments.filter((a) => a.group_name === group && a.assessment_type === 'pre');
+      const post = phase7Assessments.filter((a) => a.group_name === group && a.assessment_type === 'post');
+      const avgField = (arr, field) =>
+        arr.length > 0 ? Number((arr.reduce((s, r) => s + Number(r[field] ?? 0), 0) / arr.length).toFixed(2)) : null;
+
+      return {
+        preCount: pre.length,
+        postCount: post.length,
+        cogPre: avgField(pre, 'total_cognitive_score'),
+        cogPost: avgField(post, 'total_cognitive_score'),
+        depPre: avgField(pre, 'deprivation_total'),
+        depPost: avgField(post, 'deprivation_total'),
+      };
+    };
+    return {
+      deney: calcGroup('deney'),
+      kontrol: calcGroup('kontrol'),
+    };
+  }, [phase7Assessments]);
+
+  // Faz 7: Modül 5 Direksiyon Sınavı Özeti (8 Durak, 100 Puan, >=70 Geçti)
+  const m5ExamSummary = useMemo(() => {
+    if (m5Results.length === 0) {
+      return { count: 0, passRatePct: 0, avgFinalScore: 0, avgImpulseTraps: 0, avgFreezeMs: 0 };
+    }
+    const passCount = m5Results.filter((r) => Boolean(r.passed)).length;
+    const avgScore = Number(
+      (m5Results.reduce((s, r) => s + Number(r.final_score || 0), 0) / m5Results.length).toFixed(1)
+    );
+    const avgTraps = Number(
+      (m5Results.reduce((s, r) => s + Number(r.impulse_trap_clicks || 0), 0) / m5Results.length).toFixed(2)
+    );
+    const withFreeze = m5Results.filter((r) => Number(r.avg_video_freeze_ms || 0) > 0);
+    const avgFreeze =
+      withFreeze.length > 0
+        ? Math.round(withFreeze.reduce((s, r) => s + Number(r.avg_video_freeze_ms || 0), 0) / withFreeze.length)
+        : 0;
+
+    return {
+      count: m5Results.length,
+      passRatePct: Math.round((passCount / m5Results.length) * 100),
+      avgFinalScore: avgScore,
+      avgImpulseTraps: avgTraps,
+      avgFreezeMs: avgFreeze,
+    };
+  }, [m5Results]);
   const groupChartData = useMemo(() => {
     const avgGroup = (groupType, testType) => {
       const codes = new Set(students.filter((s) => s.group_type === groupType).map((s) => s.detective_code));
@@ -271,7 +331,7 @@ function AdminContent() {
           </h1>
           <p className="mt-1 text-xs sm:text-sm text-slate-300">
             Hedef Örneklem: <strong>40 Öğrenci (20 Deney + 20 Kontrol; 8 nitel görüşme)</strong> • Tüm veriler anonim
-            Dedektif Kodu bazlıdır ve Excel/SPSS uyumlu 6 ayrı UTF-8 BOM dışa aktarımını destekler.
+            Dedektif Kodu bazlıdır ve Excel/SPSS uyumlu 8 ayrı UTF-8 BOM dışa aktarımını destekler.
           </p>
         </div>
       </div>
@@ -421,6 +481,108 @@ function AdminContent() {
           </div>
         </div>
       </div>
+
+      {/* Faz 7: Bilimsel Karşılaştırma Özeti (Ön Test vs. Son Test) & Modül 5 Direksiyon Sınavı Özeti */}
+      <section className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <div className="rounded-3xl bg-white border border-slate-200 p-6 lab-card-shadow space-y-4">
+          <div>
+            <span className="text-xs font-bold uppercase tracking-wider text-shield-blue">
+              Faz 7 • 12 Madde (0–12) & 8 Likert (8–40)
+            </span>
+            <h2 className="font-display font-extrabold text-lg text-slate-900">
+              Bilimsel Karşılaştırma Özeti (Ön Test vs. Son Test)
+            </h2>
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs">
+            {[
+              { key: 'deney', title: 'Deney Grubu', cls: 'bg-blue-50 border-blue-200', data: phase7Comparison.deney },
+              { key: 'kontrol', title: 'Kontrol Grubu', cls: 'bg-slate-50 border-slate-200', data: phase7Comparison.kontrol },
+            ].map((grp) => {
+              const cogDelta =
+                grp.data.cogPre !== null && grp.data.cogPost !== null
+                  ? Number((grp.data.cogPost - grp.data.cogPre).toFixed(2))
+                  : null;
+              const depDelta =
+                grp.data.depPre !== null && grp.data.depPost !== null
+                  ? Number((grp.data.depPost - grp.data.depPre).toFixed(2))
+                  : null;
+
+              return (
+                <div key={grp.key} className={`rounded-2xl border p-4 space-y-2 ${grp.cls}`}>
+                  <div className="flex items-center justify-between font-bold text-slate-900">
+                    <span>{grp.title}</span>
+                    <span className="font-mono text-[11px] text-slate-600">
+                      Ön:{grp.data.preCount} / Son:{grp.data.postCount}
+                    </span>
+                  </div>
+                  <div className="space-y-1">
+                    <span className="text-slate-600 block">Bilişsel Kalkan (0–12)</span>
+                    <span className="font-mono font-bold text-slate-900 block">
+                      Ön: {grp.data.cogPre ?? '-'} → Son: {grp.data.cogPost ?? '-'}{' '}
+                      {cogDelta !== null && (
+                        <strong className="text-emerald-700">({cogDelta >= 0 ? `+${cogDelta}` : cogDelta})</strong>
+                      )}
+                    </span>
+                  </div>
+                  <div className="space-y-1 pt-1 border-t border-slate-200/70">
+                    <span className="text-slate-600 block">Göreli Yoksunluk (8–40)</span>
+                    <span className="font-mono font-bold text-slate-900 block">
+                      Ön: {grp.data.depPre ?? '-'} → Son: {grp.data.depPost ?? '-'}{' '}
+                      {depDelta !== null && (
+                        <strong className={depDelta < 0 ? 'text-emerald-700' : 'text-slate-700'}>
+                          ({depDelta > 0 ? `+${depDelta}` : depDelta})
+                        </strong>
+                      )}
+                    </span>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        </div>
+
+        <div className="rounded-3xl bg-white border border-slate-200 p-6 lab-card-shadow space-y-4">
+          <div className="flex items-center justify-between">
+            <div>
+              <span className="text-xs font-bold uppercase tracking-wider text-emerald-700">
+                Faz 7 • 8 Durak (100 Puan, ≥ 70 Ehliyet)
+              </span>
+              <h2 className="font-display font-extrabold text-lg text-slate-900">
+                Modül 5 Direksiyon Sınavı Özeti ({m5ExamSummary.count} Kayıt)
+              </h2>
+            </div>
+            <Car className="w-6 h-6 text-emerald-700" />
+          </div>
+
+          <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs">
+            <div className="rounded-2xl bg-emerald-50 border border-emerald-200 p-3">
+              <span className="font-bold text-emerald-900 block">Geçme Oranı</span>
+              <span className="mt-1 font-mono text-xl font-extrabold text-slate-900 block">
+                %{m5ExamSummary.passRatePct}
+              </span>
+            </div>
+            <div className="rounded-2xl bg-blue-50 border border-blue-200 p-3">
+              <span className="font-bold text-shield-blue block">Ortalama Puan</span>
+              <span className="mt-1 font-mono text-xl font-extrabold text-slate-900 block">
+                {m5ExamSummary.avgFinalScore}
+              </span>
+            </div>
+            <div className="rounded-2xl bg-amber-50 border border-amber-200 p-3">
+              <span className="font-bold text-amber-900 block">Dürtü Tuzağı Ort.</span>
+              <span className="mt-1 font-mono text-xl font-extrabold text-slate-900 block">
+                {m5ExamSummary.avgImpulseTraps}
+              </span>
+            </div>
+            <div className="rounded-2xl bg-teal-50 border border-teal-200 p-3">
+              <span className="font-bold text-immune-teal block">Video Fren Ort.</span>
+              <span className="mt-1 font-mono text-xl font-extrabold text-slate-900 block">
+                {m5ExamSummary.avgFreezeMs} ms
+              </span>
+            </div>
+          </div>
+        </div>
+      </section>
 
       {/* Modül 2, Modül 3 & Modül 4 Özet Kartları */}
       <section className="grid grid-cols-1 md:grid-cols-3 gap-6">
@@ -635,11 +797,30 @@ function AdminContent() {
             SPSS / Jamovi / Excel Uyumlu UTF-8 BOM Dışa Aktarım
           </span>
           <h2 className="mt-1 font-display font-extrabold text-xl text-slate-900">
-            6 Ayrı Bilimsel Veri Seti ve Tam JSON Yedekleme
+            8 Ayrı Bilimsel Veri Seti (SPSS Hazır) ve Tam JSON Yedekleme
           </h2>
         </div>
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+          <button
+            type="button"
+            onClick={() => exportPrePostSpssCsv(students, phase7Assessments)}
+            className="text-left rounded-2xl border-2 border-shield-blue bg-blue-50/50 hover:bg-blue-50 p-4 transition space-y-1.5"
+          >
+            <Download className="w-5 h-5 text-shield-blue" />
+            <span className="font-mono text-xs font-bold text-slate-900 block">on_son_test_ve_yoksunluk_spss.csv</span>
+            <span className="text-xs text-slate-600 block">Faz 7 SPSS: 4 Boyut (0–12) + Y1–Y8 (8–40) + Süre</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => exportModul5ExamCsv(students, m5Results)}
+            className="text-left rounded-2xl border-2 border-emerald-500 bg-emerald-50/50 hover:bg-emerald-50 p-4 transition space-y-1.5"
+          >
+            <Download className="w-5 h-5 text-emerald-700" />
+            <span className="font-mono text-xs font-bold text-slate-900 block">modul5_direksiyon_sinavi.csv</span>
+            <span className="text-xs text-slate-600 block">Faz 7 SPSS: 8 Durak, Dürtü Tuzağı, Video Fren (ms)</span>
+          </button>
           <button
             type="button"
             onClick={() => exportPrePostCsv(students, assessments)}

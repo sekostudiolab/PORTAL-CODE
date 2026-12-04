@@ -1,636 +1,426 @@
-import React, { useEffect, useRef, useState } from 'react';
-import { Link } from 'react-router-dom';
+import React, { useMemo, useRef, useState } from 'react';
 import {
   AlertTriangle,
   ArrowRight,
-  Award,
-  Car,
   CheckCircle2,
-  Clock,
-  Filter,
-  OctagonAlert,
+  Compass,
+  Flag,
   RotateCcw,
   ShieldCheck,
-  ThumbsUp,
+  Zap,
 } from 'lucide-react';
-import {
-  ETHICS_DILEMMAS,
-  FEED_CARDS,
-  FEED_REASON_OPTIONS,
-  VALUE_FILTERS,
-} from '../../data/drivingEthicsData';
-import { getModule5FeedSceneDataUrl } from '../../utils/scene-art';
-import { saveDrivingEthicsLog } from '../../services/dataAdapter';
+import SmartModuleImage from '../common/smart-module-image';
+import DualLayerHookVideo from '../common/dual-layer-hook-video';
+import DigitalLicenseCertificate from './DigitalLicenseCertificate';
+import { MODUL5_CONFIG, MODUL5_STOPS } from '../../data/modul5Data';
+import { saveModule5Result } from '../../services/dataAdapter';
 
-export default function DigitalDrivingExam({ detectiveCode, onPass }) {
-  const [phase, setPhase] = useState('etap1'); // etap1 | etap2 | result
+export default function DigitalDrivingExam({
+  detectiveCode,
+  groupName = 'deney',
+  grade = 7,
+  earnedXp = 1000,
+  onPass,
+}) {
+  const startRef = useRef(performance.now());
 
-  // Etap 1 Durumu (6 Karma Akış Kartı)
-  const [cardIndex, setCardIndex] = useState(0);
-  const [pendingBrake, setPendingBrake] = useState(false);
-  const [selectedReason, setSelectedReason] = useState('');
-  const [cardFeedback, setCardFeedback] = useState(null);
-  const [cardLogs, setCardLogs] = useState([]);
-  const cardStartRef = useRef(performance.now());
+  const [stopIdx, setStopIdx] = useState(0);
+  const [attemptCount, setAttemptCount] = useState(1);
+  const [firstAttemptScore, setFirstAttemptScore] = useState(null);
 
-  // Etap 2 Durumu (3 Değer Filtresi + 4 Etik İkilem)
-  const [dilemmaIndex, setDilemmaIndex] = useState(0);
-  const [checkedFilters, setCheckedFilters] = useState([]);
-  const [filterClickCount, setFilterClickCount] = useState(0);
-  const [selectedDilemmaOpt, setSelectedDilemmaOpt] = useState(null);
-  const [dilemmaLogs, setDilemmaLogs] = useState([]);
+  const [stopOutcomes, setStopOutcomes] = useState({}); // { D1: { isCorrect, impulseTrap, chosenLabel, score, freezeMs } }
+  const [freezeMap, setFreezeMap] = useState({}); // { D5: ms, D6: ms }
+  const [impulseTrapClicks, setImpulseTrapClicks] = useState(0);
+  const [activeFeedback, setActiveFeedback] = useState(null); // { isCorrect, impulseTrap, text }
 
-  // Sınav Sonucu
-  const [examSummary, setExamSummary] = useState(null);
-  const [saving, setSaving] = useState(false);
+  const [finishedScore, setFinishedScore] = useState(null);
+  const [passed, setPassed] = useState(false);
 
-  useEffect(() => {
-    if (phase === 'etap1') {
-      cardStartRef.current = performance.now();
-    }
-  }, [phase, cardIndex]);
+  const activeStop = MODUL5_STOPS[stopIdx] || MODUL5_STOPS[0];
 
-  const currentCard = FEED_CARDS[cardIndex];
-  const currentDilemma = ETHICS_DILEMMAS[dilemmaIndex];
+  const liveScore = useMemo(() => {
+    return Object.values(stopOutcomes).reduce((sum, item) => sum + Number(item.score || 0), 0);
+  }, [stopOutcomes]);
 
-  const cardImageSrc = currentCard?.imageUrl?.trim()
-    ? currentCard.imageUrl
-    : getModule5FeedSceneDataUrl(currentCard?.id);
+  const isVideo3SReady = !activeStop.requires3S || freezeMap[activeStop.id] !== undefined;
+  const currentOutcome = stopOutcomes[activeStop.id];
 
-  const finalizeCardDecision = (action, reason = '') => {
-    if (cardFeedback) return;
-    const reactionMs = Math.max(150, Math.round(performance.now() - cardStartRef.current));
-    const isMan = currentCard.isManipulative;
-
-    let statusType = 'correct_pass';
-    let message = '';
-
-    if (action === 'continue') {
-      if (!isMan) {
-        statusType = 'correct_pass';
-        message = currentCard.evidenceSummary;
-      } else {
-        statusType = 'missed_manipulation';
-        message = `Kaçırdın! Bu paylaşımda manipülasyon vardı (${currentCard.correctReason}). ${currentCard.evidenceSummary}`;
-      }
-    } else {
-      if (isMan) {
-        const reasonMatch = reason === currentCard.correctReason;
-        statusType = reasonMatch ? 'correct_brake' : 'partial_brake';
-        message = reasonMatch
-          ? currentCard.evidenceSummary
-          : `Fren yapman doğruydu! Ancak asıl sebep "${currentCard.correctReason}" idi. ${currentCard.evidenceSummary}`;
-      } else {
-        statusType = 'false_alarm';
-        message = currentCard.falseAlarmWarning;
-      }
-    }
-
-    const logItem = {
-      cardId: currentCard.id,
-      isManipulative: isMan,
-      action,
-      reason: reason || null,
-      correctReason: currentCard.correctReason,
-      reasonMatch: isMan && action === 'brake' && reason === currentCard.correctReason,
-      reaction_time_ms: reactionMs,
-      statusType,
+  const recordOutcome = (outcomeObj) => {
+    if (currentOutcome) return;
+    const nextOutcomes = {
+      ...stopOutcomes,
+      [activeStop.id]: outcomeObj,
     };
-
-    setCardLogs((prev) => [...prev, logItem]);
-    setCardFeedback({ statusType, message });
+    setStopOutcomes(nextOutcomes);
+    setActiveFeedback({
+      isCorrect: outcomeObj.isCorrect,
+      impulseTrap: outcomeObj.impulseTrap,
+      text: outcomeObj.impulseTrap
+        ? 'Dürtü Tuzağına Yakalandın! Direksiyonda acele tepki vermek yerine kanıtı denetlemelisin.'
+        : outcomeObj.isCorrect
+          ? 'Doğru Direksiyon Hamlesi (+12.5 Puan)! Kanıtı ve bağlamı başarıyla doğruladın.'
+          : activeStop.autopsyNote,
+    });
   };
 
-  const handleNextCard = () => {
-    setPendingBrake(false);
-    setSelectedReason('');
-    setCardFeedback(null);
-    if (cardIndex + 1 < FEED_CARDS.length) {
-      setCardIndex((prev) => prev + 1);
-    } else {
-      setPhase('etap2');
-    }
+  const handleChooseOption = (opt) => {
+    if (currentOutcome) return;
+    if (activeStop.requires3S && !isVideo3SReady) return;
+    recordOutcome({
+      isCorrect: opt.isCorrect,
+      impulseTrap: false,
+      chosenLabel: opt.label,
+      score: opt.isCorrect ? MODUL5_CONFIG.pointsPerStop : 0,
+      freezeMs: freezeMap[activeStop.id] ?? null,
+    });
   };
 
-  const handleToggleValueFilter = (filterId) => {
-    setFilterClickCount((prev) => prev + 1);
-    setCheckedFilters((prev) =>
-      prev.includes(filterId) ? prev.filter((id) => id !== filterId) : [...prev, filterId]
-    );
+  const handleClickImpulseTrap = () => {
+    if (currentOutcome) return;
+    setImpulseTrapClicks((prev) => prev + 1);
+    recordOutcome({
+      isCorrect: false,
+      impulseTrap: true,
+      chosenLabel: activeStop.impulseTrapLabel,
+      score: 0,
+      freezeMs: freezeMap[activeStop.id] ?? null,
+    });
   };
 
-  const handleSelectDilemmaOption = (opt) => {
-    if (selectedDilemmaOpt) return;
-    setSelectedDilemmaOpt(opt);
-    setDilemmaLogs((prev) => [
-      ...prev,
-      {
-        dilemmaId: currentDilemma.id,
-        optionId: opt.id,
-        points: opt.points,
-        filtersActiveCount: checkedFilters.length,
-      },
-    ]);
-  };
+  const handleNextStop = async () => {
+    if (!currentOutcome) return;
+    setActiveFeedback(null);
 
-  const handleNextDilemmaOrFinish = async () => {
-    if (!selectedDilemmaOpt || saving) return;
-
-    if (dilemmaIndex + 1 < ETHICS_DILEMMAS.length) {
-      setDilemmaIndex((prev) => prev + 1);
-      setSelectedDilemmaOpt(null);
-      setCheckedFilters([]);
+    if (stopIdx + 1 < MODUL5_STOPS.length) {
+      setStopIdx((prev) => prev + 1);
       return;
     }
 
-    setSaving(true);
-    try {
-      const feedTruePositive = cardLogs.filter((c) => c.isManipulative && c.action === 'brake').length;
-      const feedFalsePositive = cardLogs.filter((c) => !c.isManipulative && c.action === 'brake').length;
-      const feedTrueNegative = 2 - feedFalsePositive;
-      const feedReasonCorrect = cardLogs.filter((c) => c.reasonMatch).length;
-      const avgReactionMs = Math.round(
-        cardLogs.reduce((sum, c) => sum + c.reaction_time_ms, 0) / Math.max(1, cardLogs.length)
-      );
+    // 8 durak tamamlandı -> Puan hesapla ve kaydet
+    const finalScore = Object.values(stopOutcomes).reduce((s, o) => s + Number(o.score || 0), 0);
+    const firstScore = firstAttemptScore === null ? finalScore : firstAttemptScore;
+    if (firstAttemptScore === null) {
+      setFirstAttemptScore(finalScore);
+    }
 
-      // Etap 1 Puanı (0–100): 4 manipülatif doğru fren (15'er = 60), 2 gerçek doğru geçiş (12'şer = 24), 4 doğru gerekçe (4'er = 16)
-      const stage1Score = Math.min(
-        100,
-        feedTruePositive * 15 + feedTrueNegative * 12 + feedReasonCorrect * 4
-      );
-      const ethicsDecisionScore = Math.min(
-        100,
-        dilemmaLogs.reduce((sum, d) => sum + Number(d.points || 0), 0)
-      );
+    const d5Freeze = freezeMap.D5 ?? null;
+    const d6Freeze = freezeMap.D6 ?? null;
+    const freezeVals = [d5Freeze, d6Freeze].filter((v) => typeof v === 'number');
+    const avgFreezeMs =
+      freezeVals.length > 0
+        ? Math.round(freezeVals.reduce((a, b) => a + b, 0) / freezeVals.length)
+        : 0;
 
-      const totalPercent = Math.round(stage1Score * 0.5 + ethicsDecisionScore * 0.5);
-      const passed = totalPercent >= 70;
+    const didPass = finalScore >= MODUL5_CONFIG.passThreshold;
+    const durationSec = Math.max(10, Math.round((performance.now() - startRef.current) / 1000));
 
-      const summary = {
-        detective_code: detectiveCode,
-        feed_true_positive: feedTruePositive,
-        feed_false_positive: feedFalsePositive,
-        feed_total_manipulative: 4,
-        feed_total_real: 2,
-        feed_reason_correct: feedReasonCorrect,
-        feed_reaction_time_ms: avgReactionMs,
-        ethics_decision_score: ethicsDecisionScore,
-        value_filter_usage: filterClickCount,
-        stage1_score: stage1Score,
-        total_percent: totalPercent,
-        passed,
-        details_json: {
-          feed_reason_correct: feedReasonCorrect,
-          card_logs: cardLogs,
-          dilemma_logs: dilemmaLogs,
-        },
-      };
+    await saveModule5Result({
+      student_code: detectiveCode,
+      group_name: groupName,
+      grade: Number(grade || 7),
+      first_attempt_score: firstScore,
+      final_score: finalScore,
+      attempt_count: attemptCount,
+      impulse_trap_clicks: impulseTrapClicks,
+      d5_freeze_ms: d5Freeze,
+      d6_freeze_ms: d6Freeze,
+      avg_video_freeze_ms: avgFreezeMs,
+      passed: didPass,
+      duration_sec: durationSec,
+      stop_details: stopOutcomes,
+      created_at: new Date().toISOString(),
+    });
 
-      await saveDrivingEthicsLog(summary);
-      setExamSummary(summary);
-      setPhase('result');
+    setFinishedScore(finalScore);
+    setPassed(didPass);
 
-      if (passed && onPass) {
-        await onPass(summary);
-      }
-    } finally {
-      setSaving(false);
+    if (didPass && onPass) {
+      onPass({ finalScore, firstAttemptScore: firstScore, attemptCount });
     }
   };
 
   const handleRetryExam = () => {
-    setPhase('etap1');
-    setCardIndex(0);
-    setPendingBrake(false);
-    setSelectedReason('');
-    setCardFeedback(null);
-    setCardLogs([]);
-    setDilemmaIndex(0);
-    setCheckedFilters([]);
-    setFilterClickCount(0);
-    setSelectedDilemmaOpt(null);
-    setDilemmaLogs([]);
-    setExamSummary(null);
-    cardStartRef.current = performance.now();
+    startRef.current = performance.now();
+    setAttemptCount((prev) => prev + 1);
+    setStopIdx(0);
+    setStopOutcomes({});
+    setFreezeMap({});
+    setActiveFeedback(null);
+    setFinishedScore(null);
+    setPassed(false);
   };
 
-  const progressSteps = [
-    { id: 'etap1', label: 'Etap 1/2: Dijital Direksiyon Parkuru' },
-    { id: 'etap2', label: 'Etap 2/2: Trafik Etiği Parkuru' },
-    { id: 'result', label: 'Sınav Sonucu' },
-  ];
+  // SINAV TAMAMLANDI EKRANI
+  if (finishedScore !== null) {
+    if (passed) {
+      return (
+        <div className="space-y-6">
+          <div className="no-print rounded-3xl bg-emerald-50 border-2 border-emerald-300 p-6 flex flex-wrap items-center justify-between gap-4">
+            <div className="space-y-1">
+              <span className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-emerald-800">
+                <CheckCircle2 className="w-4 h-4" />
+                Dijital Direksiyon Sınavı Geçildi!
+              </span>
+              <h2 className="font-display font-extrabold text-xl text-slate-900">
+                Tebrikler! {finishedScore} / 100 Puan ile Dijital Ehliyet 101 Belgeni Kazandın!
+              </h2>
+              <p className="text-xs sm:text-sm text-emerald-900">
+                Deneme: {attemptCount} • Dürtü Tuzağı Tıklaması: {impulseTrapClicks}
+              </p>
+            </div>
+            <span className="font-mono text-2xl font-extrabold rounded-2xl bg-emerald-700 text-white px-5 py-2.5">
+              {finishedScore} / 100
+            </span>
+          </div>
 
-  const activeStepIdx = progressSteps.findIndex((s) => s.id === phase);
+          <DigitalLicenseCertificate
+            studentCode={detectiveCode}
+            groupName={groupName}
+            grade={grade}
+            finalScore={finishedScore}
+            earnedXp={earnedXp}
+          />
+        </div>
+      );
+    }
 
+    // 70 altı -> Hatalı durakların 1 cümlelik otopsisi + Yeniden Direksiyona Geç
+    const missedStops = MODUL5_STOPS.filter((st) => !stopOutcomes[st.id]?.isCorrect);
+
+    return (
+      <div className="rounded-3xl bg-white border-2 border-amber-300 p-6 sm:p-8 lab-card-shadow space-y-6">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <span className="inline-flex items-center gap-1.5 rounded-full bg-amber-100 text-amber-950 px-3 py-1 text-xs font-bold">
+              <AlertTriangle className="w-4 h-4" />
+              Geçme Barajı: {MODUL5_CONFIG.passThreshold} Puan ({attemptCount}. Deneme)
+            </span>
+            <h2 className="mt-2 font-display font-extrabold text-2xl text-slate-900">
+              Sınav Puanın: {finishedScore} / 100 — Tekrar Deneyebilirsin!
+            </h2>
+            <p className="mt-1 text-sm text-slate-600">
+              Ehliyet belgeni almak için 8 duraktan en az 6’sında doğru karar vererek 70 puan barajını geçmelisin.
+            </p>
+          </div>
+          <span className="font-mono text-2xl font-extrabold rounded-2xl bg-slate-900 text-amber-300 px-5 py-3">
+            {finishedScore} / 100
+          </span>
+        </div>
+
+        <div className="space-y-2.5">
+          <h3 className="font-display font-bold text-sm uppercase tracking-wider text-rose-700">
+            Hatalı Durakların 1 Cümlelik Otopsisi ({missedStops.length} Durak)
+          </h3>
+          {missedStops.map((st) => (
+            <div key={st.id} className="rounded-2xl bg-rose-50/70 border border-rose-200 p-4 text-xs sm:text-sm">
+              <span className="font-mono font-bold text-rose-800 block mb-0.5">
+                {st.title} ({st.moduleTag})
+              </span>
+              <p className="text-slate-800">{st.autopsyNote}</p>
+            </div>
+          ))}
+        </div>
+
+        <div className="flex justify-end">
+          <button
+            type="button"
+            onClick={handleRetryExam}
+            className="inline-flex items-center gap-2 rounded-xl bg-shield-blue text-white px-7 py-3.5 text-sm font-bold hover:bg-blue-800 transition shadow-sm"
+          >
+            <RotateCcw className="w-4 h-4" />
+            Yeniden Direksiyona Geç
+          </button>
+        </div>
+      </div>
+    );
+  }
+
+  // AKTİF PARKUR DURAK EKRANI
   return (
     <div className="space-y-6">
-      {/* Üst İlerleme Çubuğu */}
-      <div className="rounded-2xl bg-white border border-slate-200 p-4 shadow-sm">
-        <div className="grid grid-cols-3 gap-2">
-          {progressSteps.map((step, idx) => {
-            const isActive = idx === activeStepIdx;
-            const isDone = idx < activeStepIdx || (phase === 'result' && idx === 2);
+      {/* 8 Duraklık "Dijital Şehir Parkuru" İlerleme Göstergesi + Anlık Puan */}
+      <div className="rounded-2xl bg-white border border-slate-200 p-4 shadow-sm space-y-3">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <span className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-shield-blue">
+            <Compass className="w-4 h-4" />
+            Dijital Şehir Parkuru • Durak {stopIdx + 1} / {MODUL5_STOPS.length}
+          </span>
+          <div className="flex items-center gap-3 text-xs font-mono font-bold">
+            <span className="text-slate-500">Baraj: {MODUL5_CONFIG.passThreshold}</span>
+            <span className="rounded-xl bg-slate-900 text-amber-300 px-3 py-1">
+              Anlık Puan: {liveScore} / 100
+            </span>
+          </div>
+        </div>
+
+        <div className="grid grid-cols-4 sm:grid-cols-8 gap-2">
+          {MODUL5_STOPS.map((st, idx) => {
+            const done = stopOutcomes[st.id];
+            const active = idx === stopIdx;
             return (
               <div
-                key={step.id}
-                className={`rounded-xl px-3 py-2.5 text-center text-xs font-bold border transition ${
-                  isActive
-                    ? 'bg-lab-navy text-white border-lab-navy'
-                    : isDone
-                      ? 'bg-emerald-50 text-emerald-900 border-emerald-300'
-                      : 'bg-slate-50 text-slate-500 border-slate-200'
+                key={st.id}
+                className={`rounded-xl border px-2.5 py-2 text-center font-mono text-xs font-bold transition ${
+                  active
+                    ? 'border-shield-blue bg-blue-50 text-shield-blue ring-2 ring-blue-200'
+                    : done
+                      ? done.isCorrect
+                        ? 'border-emerald-300 bg-emerald-50 text-emerald-800'
+                        : 'border-rose-300 bg-rose-50 text-rose-800'
+                      : 'border-slate-200 bg-slate-50 text-slate-400'
                 }`}
               >
-                {step.label}
+                <Flag className="w-3 h-3 mx-auto mb-0.5" />
+                {st.id}
               </div>
             );
           })}
         </div>
       </div>
 
-      {/* ETAP 1: DİJİTAL DİREKSİYON PARKURU (6 KARMA AKIŞ KARTI) */}
-      {phase === 'etap1' && currentCard && (
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-          {/* Sosyal Akış Kartı */}
-          <div className="lg:col-span-7 rounded-3xl bg-white border border-slate-200 overflow-hidden lab-card-shadow">
-            <div className="px-5 py-3.5 bg-slate-900 text-white flex items-center justify-between">
-              <div className="flex items-center gap-2 text-xs font-bold">
-                <Car className="w-4 h-4 text-teal-300" />
-                <span>Karma Medya Akışı</span>
-              </div>
-              <span className="font-mono text-xs text-amber-300 font-bold">
-                Kart {cardIndex + 1} / {FEED_CARDS.length}
-              </span>
-            </div>
-
-            <div className="p-5 sm:p-6 space-y-4">
-              <div className="flex items-center justify-between text-xs text-slate-500">
-                <span className="font-mono font-bold text-slate-800">{currentCard.handle}</span>
-                <span>{currentCard.timeLabel}</span>
-              </div>
-
-              <h2 className="font-display font-extrabold text-lg sm:text-xl text-slate-900">
-                {currentCard.headline}
-              </h2>
-
-              <img
-                src={cardImageSrc}
-                alt={currentCard.headline}
-                className="w-full aspect-[800/420] object-cover rounded-2xl border border-slate-200 bg-slate-100"
+      {/* Aktif Durak Kartı */}
+      <div className="rounded-3xl bg-white border border-slate-200 p-5 sm:p-8 lab-card-shadow grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+        {/* Sol: Görsel veya Çift Katmanlı 9:16 Video */}
+        <div className="lg:col-span-5 space-y-3">
+          {activeStop.mediaType === 'video' ? (
+            <DualLayerHookVideo
+              itemId={`exam-${attemptCount}-${activeStop.id}`}
+              code={activeStop.id}
+              title={activeStop.title}
+              videoUrl={activeStop.videoUrl}
+              posterUrl={activeStop.posterUrl}
+              duration={activeStop.duration}
+              audioProfile={activeStop.audioProfile}
+              kineticCues={activeStop.kineticCues}
+              interactive3S={Boolean(activeStop.requires3S)}
+              transcript={activeStop.transcript}
+              onFreeze={(ms) => setFreezeMap((prev) => ({ ...prev, [activeStop.id]: ms }))}
+            />
+          ) : (
+            <div className="rounded-2xl overflow-hidden border border-slate-200 bg-slate-900 aspect-[16/9]">
+              <SmartModuleImage
+                src={activeStop.imageUrl}
+                alt={activeStop.title}
+                title={activeStop.title}
+                subtitle={activeStop.moduleTag}
+                badge={activeStop.id}
+                aspect="16/9"
+                className="w-full h-full object-cover"
               />
-
-              <p className="text-sm text-slate-700 leading-relaxed">{currentCard.bodyText}</p>
-
-              <div className="rounded-xl bg-slate-50 border border-slate-200 px-3.5 py-2 text-xs font-medium text-slate-600">
-                {currentCard.sourceStrip}
-              </div>
             </div>
+          )}
+
+          {activeStop.topHeadline && (
+            <div className="rounded-xl bg-rose-50 border border-rose-200 px-3.5 py-2.5 text-xs font-bold text-rose-900">
+              {activeStop.topHeadline}
+            </div>
+          )}
+
+          {activeStop.neutralText && (
+            <div className="rounded-xl bg-blue-50 border border-blue-200 px-3.5 py-2.5 text-xs sm:text-sm text-slate-900">
+              <strong>Nötr Bilgi / Etiket:</strong> “{activeStop.neutralText}”
+            </div>
+          )}
+
+          {activeStop.captionText && (
+            <div className="rounded-xl bg-slate-100 border border-slate-200 px-3.5 py-2.5 text-xs sm:text-sm text-slate-800">
+              Paylaşım Yazısı: “{activeStop.captionText}”
+            </div>
+          )}
+        </div>
+
+        {/* Sağ: Senaryo, 3 Akılcı Seçenek + Dürtü Tuzağı */}
+        <div className="lg:col-span-7 space-y-5">
+          <div>
+            <span className="inline-block rounded-full bg-teal-50 text-immune-teal px-3 py-1 text-xs font-bold">
+              {activeStop.id} • {activeStop.moduleTag}
+            </span>
+            <h2 className="mt-2 font-display font-extrabold text-xl text-slate-900">{activeStop.title}</h2>
+            <p className="mt-2 text-sm text-slate-700 leading-relaxed">{activeStop.scenario}</p>
           </div>
 
-          {/* Direksiyon Karar Paneli */}
-          <div className="lg:col-span-5 rounded-3xl bg-white border border-slate-200 p-5 sm:p-6 lab-card-shadow space-y-5">
-            <div>
-              <span className="text-xs font-bold uppercase tracking-wider text-shield-blue">
-                Sürücü Karar Konsolu
-              </span>
-              <h3 className="mt-1 font-display font-bold text-lg text-slate-900">
-                Bu Paylaşımda Nasıl Karar Verirsin?
-              </h3>
-              <p className="mt-1 text-xs text-slate-600">
-                Manipülasyon varsa fren yap; gerçekten güvenilir bilgiyse yanlış alarma düşmeden akışa devam et.
-              </p>
+          {activeStop.requires3S && !isVideo3SReady && !currentOutcome && (
+            <div className="rounded-2xl bg-amber-50 border border-amber-300 p-4 text-xs sm:text-sm text-amber-950 font-semibold">
+              Önce sol taraftaki kısa dikey videoyu başlatıp kırmızı <strong>[S]ABİTLE & SESSİZE AL</strong> butonuna
+              basarak gürültüyü durdur; ardından karar seçenekleri açılacaktır.
             </div>
+          )}
 
-            {!cardFeedback && (
-              <div className="space-y-3">
+          <div className="space-y-2.5">
+            {activeStop.options.map((opt) => {
+              const disabled = Boolean(currentOutcome) || (activeStop.requires3S && !isVideo3SReady);
+              const isChosen = currentOutcome?.chosenLabel === opt.label;
+              let cardCls = 'border-slate-200 bg-slate-50 text-slate-800 hover:bg-white hover:border-shield-blue';
+              if (currentOutcome) {
+                if (opt.isCorrect) {
+                  cardCls = 'border-emerald-500 bg-emerald-50 text-emerald-950 font-semibold';
+                } else if (isChosen) {
+                  cardCls = 'border-rose-400 bg-rose-50 text-rose-900';
+                } else {
+                  cardCls = 'border-slate-200 bg-slate-50/50 text-slate-400';
+                }
+              }
+
+              return (
                 <button
+                  key={opt.id}
                   type="button"
-                  onClick={() => finalizeCardDecision('continue')}
-                  className="w-full inline-flex items-center justify-center gap-2 rounded-2xl bg-emerald-600 text-white py-3.5 px-4 text-sm font-bold hover:bg-emerald-700 transition shadow-sm"
+                  disabled={disabled}
+                  onClick={() => handleChooseOption(opt)}
+                  className={`w-full text-left rounded-2xl border p-4 text-xs sm:text-sm transition disabled:opacity-60 ${cardCls}`}
                 >
-                  <ThumbsUp className="w-4 h-4" />
-                  Güvenilir – Akışa Devam Et
+                  {opt.label}
                 </button>
+              );
+            })}
 
-                <button
-                  type="button"
-                  onClick={() => setPendingBrake(true)}
-                  className={`w-full inline-flex items-center justify-center gap-2 rounded-2xl py-3.5 px-4 text-sm font-bold transition border ${
-                    pendingBrake
-                      ? 'bg-rose-600 text-white border-rose-700'
-                      : 'bg-amber-50 text-amber-950 border-amber-300 hover:bg-amber-100'
-                  }`}
-                >
-                  <OctagonAlert className="w-4 h-4" />
-                  Manipülasyon Var – Fren Yap / Durdur
-                </button>
+            {/* Dürtü Tuzağı Butonu (Her durakta cazip acele tepki tuzağı) */}
+            <button
+              type="button"
+              disabled={Boolean(currentOutcome)}
+              onClick={handleClickImpulseTrap}
+              className={`w-full text-left rounded-2xl border-2 p-4 text-xs sm:text-sm font-extrabold transition flex items-center gap-2.5 ${
+                currentOutcome?.impulseTrap
+                  ? 'border-rose-600 bg-rose-100 text-rose-950'
+                  : 'border-amber-400 bg-gradient-to-r from-amber-50 to-rose-50 text-amber-950 hover:border-rose-500 disabled:opacity-50'
+              }`}
+            >
+              <Zap className="w-4 h-4 text-amber-600 shrink-0" />
+              <span>{activeStop.impulseTrapLabel}</span>
+            </button>
+          </div>
 
-                {pendingBrake && (
-                  <div className="rounded-2xl bg-slate-50 border border-slate-200 p-4 space-y-2.5">
-                    <p className="text-xs font-bold text-slate-800">
-                      Neden fren yaptın? En uygun gerekçeyi seç:
-                    </p>
-                    <div className="grid grid-cols-1 gap-2">
-                      {FEED_REASON_OPTIONS.map((opt) => (
-                        <button
-                          key={opt.id}
-                          type="button"
-                          onClick={() => {
-                            setSelectedReason(opt.id);
-                            finalizeCardDecision('brake', opt.id);
-                          }}
-                          className={`text-left rounded-xl border px-3.5 py-2.5 text-xs font-bold transition ${
-                            selectedReason === opt.id
-                              ? 'border-shield-blue bg-blue-50 text-shield-blue'
-                              : 'border-slate-200 bg-white text-slate-700 hover:bg-slate-100'
-                          }`}
-                        >
-                          {opt.label}
-                        </button>
-                      ))}
-                    </div>
-                  </div>
+          {activeFeedback && (
+            <div
+              className={`rounded-2xl border p-4 text-xs sm:text-sm space-y-3 ${
+                activeFeedback.isCorrect
+                  ? 'bg-emerald-50 border-emerald-300 text-emerald-950'
+                  : 'bg-rose-50 border-rose-300 text-rose-950'
+              }`}
+            >
+              <div className="flex items-start gap-2">
+                {activeFeedback.isCorrect ? (
+                  <ShieldCheck className="w-5 h-5 text-emerald-700 shrink-0 mt-0.5" />
+                ) : (
+                  <AlertTriangle className="w-5 h-5 text-rose-700 shrink-0 mt-0.5" />
                 )}
+                <span className="font-semibold">{activeFeedback.text}</span>
               </div>
-            )}
 
-            {/* Anlık Pedagojik Geri Bildirim */}
-            {cardFeedback && (
-              <div className="space-y-4">
-                <div
-                  className={`rounded-2xl border p-4 text-xs sm:text-sm leading-relaxed flex items-start gap-2.5 ${
-                    cardFeedback.statusType === 'false_alarm'
-                      ? 'bg-amber-50 border-amber-300 text-amber-950'
-                      : cardFeedback.statusType === 'missed_manipulation'
-                        ? 'bg-rose-50 border-rose-300 text-rose-950'
-                        : 'bg-emerald-50 border-emerald-300 text-emerald-950'
-                  }`}
-                >
-                  {cardFeedback.statusType === 'false_alarm' || cardFeedback.statusType === 'missed_manipulation' ? (
-                    <AlertTriangle className="w-5 h-5 shrink-0 mt-0.5 text-amber-700" />
-                  ) : (
-                    <CheckCircle2 className="w-5 h-5 shrink-0 mt-0.5 text-emerald-700" />
-                  )}
-                  <div>
-                    <strong className="block mb-1">
-                      {cardFeedback.statusType === 'false_alarm'
-                        ? 'Yanlış Alarm (Dijital Paranoya) Uyarısı'
-                        : cardFeedback.statusType === 'missed_manipulation'
-                          ? 'Dikkat: Manipülasyon Kaçırıldı'
-                          : 'Doğru Sürücü Kararı!'}
-                    </strong>
-                    <span>{cardFeedback.message}</span>
-                  </div>
-                </div>
-
+              <div className="flex justify-end">
                 <button
                   type="button"
-                  onClick={handleNextCard}
-                  className="w-full inline-flex items-center justify-center gap-2 rounded-xl bg-lab-navy text-white py-3 text-sm font-bold hover:bg-shield-blue transition"
+                  onClick={handleNextStop}
+                  className="inline-flex items-center gap-2 rounded-xl bg-lab-navy text-white px-5 py-2.5 text-xs sm:text-sm font-bold hover:bg-shield-blue transition"
                 >
-                  {cardIndex + 1 < FEED_CARDS.length ? 'Sonraki Karta Geç' : 'Etap 2: Trafik Etiği Parkuruna Geç'}
+                  {stopIdx + 1 < MODUL5_STOPS.length ? 'Sonraki Durağa Geç' : 'Sınav Sonucunu Gör'}
                   <ArrowRight className="w-4 h-4" />
                 </button>
               </div>
-            )}
-
-            <div className="pt-2 border-t border-slate-100 flex items-center gap-1.5 text-xs text-slate-500">
-              <Clock className="w-3.5 h-3.5" />
-              Her kartta tepki süren (ms) otomatik kaydedilir.
             </div>
-          </div>
+          )}
         </div>
-      )}
-
-      {/* ETAP 2: TRAFİK ETİĞİ PARKURU ("PAYLAŞMADAN ÖNCE 3 DEĞER FİLTRESİ") */}
-      {phase === 'etap2' && currentDilemma && (
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-          {/* Sol: 3 Değer Filtresi Kontrol Paneli */}
-          <div className="lg:col-span-5 rounded-3xl bg-white border border-slate-200 p-5 sm:p-6 lab-card-shadow space-y-4">
-            <div className="flex items-center justify-between">
-              <span className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-immune-teal">
-                <Filter className="w-4 h-4" />
-                3 Değer Filtresi Kontrol Paneli
-              </span>
-              <span className="font-mono text-xs font-bold bg-slate-100 text-slate-700 px-2.5 py-1 rounded-lg">
-                Kontrol: {checkedFilters.length}/3
-              </span>
-            </div>
-            <p className="text-xs text-slate-600">
-              Karar vermeden önce aşağıdaki 3 değer filtresini tıklayarak kontrol et (tıklama sayısı loglanır):
-            </p>
-
-            <div className="space-y-2.5">
-              {VALUE_FILTERS.map((vf) => {
-                const isChecked = checkedFilters.includes(vf.id);
-                return (
-                  <button
-                    key={vf.id}
-                    type="button"
-                    onClick={() => handleToggleValueFilter(vf.id)}
-                    className={`w-full text-left rounded-2xl border p-3.5 transition ${
-                      isChecked
-                        ? 'border-immune-teal bg-teal-50/80 shadow-sm'
-                        : 'border-slate-200 bg-slate-50 hover:bg-slate-100'
-                    }`}
-                  >
-                    <div className="flex items-center justify-between gap-2">
-                      <span className="font-display font-bold text-xs sm:text-sm text-slate-900">
-                        {isChecked ? '[✓] ' : '[ ] '}
-                        {vf.title}
-                      </span>
-                      <span
-                        className={`text-[11px] font-bold px-2 py-0.5 rounded-full ${
-                          isChecked ? 'bg-immune-teal text-white' : 'bg-white text-slate-500 border border-slate-200'
-                        }`}
-                      >
-                        {isChecked ? 'Açık' : 'Kontrol Et'}
-                      </span>
-                    </div>
-                    <span className="text-[11px] font-semibold text-shield-blue block mt-0.5">{vf.subtitle}</span>
-                    <p className="mt-1.5 text-xs text-slate-700">{vf.prompt}</p>
-                  </button>
-                );
-              })}
-            </div>
-          </div>
-
-          {/* Sağ: Etik İkilem Senaryosu */}
-          <div className="lg:col-span-7 rounded-3xl bg-white border border-slate-200 p-6 sm:p-8 lab-card-shadow space-y-5">
-            <div className="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-slate-200">
-              <span className="rounded-full bg-blue-50 text-shield-blue px-3 py-1 text-xs font-bold">
-                {currentDilemma.valuesFocus}
-              </span>
-              <span className="font-mono text-xs font-bold text-slate-600">
-                İkilem {dilemmaIndex + 1} / {ETHICS_DILEMMAS.length}
-              </span>
-            </div>
-
-            <div>
-              <h2 className="font-display font-extrabold text-xl text-slate-900">{currentDilemma.title}</h2>
-              <p className="mt-2 text-sm sm:text-base text-slate-700 leading-relaxed">{currentDilemma.scenario}</p>
-            </div>
-
-            <div className="space-y-2.5">
-              {currentDilemma.options.map((opt, idx) => {
-                const picked = selectedDilemmaOpt?.id === opt.id;
-                return (
-                  <button
-                    key={opt.id}
-                    type="button"
-                    disabled={Boolean(selectedDilemmaOpt)}
-                    onClick={() => handleSelectDilemmaOption(opt)}
-                    className={`w-full text-left rounded-2xl border p-4 text-xs sm:text-sm transition flex items-start gap-3 ${
-                      picked
-                        ? opt.points === 25
-                          ? 'border-emerald-500 bg-emerald-50 text-emerald-950 font-semibold'
-                          : opt.points > 0
-                            ? 'border-amber-400 bg-amber-50 text-amber-950 font-semibold'
-                            : 'border-rose-400 bg-rose-50 text-rose-950 font-semibold'
-                        : 'border-slate-200 bg-white text-slate-800 hover:bg-slate-50'
-                    }`}
-                  >
-                    <span className="w-6 h-6 rounded-lg bg-slate-100 text-slate-700 font-mono text-xs font-bold flex items-center justify-center shrink-0">
-                      {String.fromCharCode(65 + idx)}
-                    </span>
-                    <span>{opt.text}</span>
-                  </button>
-                );
-              })}
-            </div>
-
-            {selectedDilemmaOpt && (
-              <div className="space-y-4">
-                <div
-                  className={`rounded-2xl border p-4 text-xs sm:text-sm ${
-                    selectedDilemmaOpt.points === 25
-                      ? 'bg-emerald-50 border-emerald-200 text-emerald-950'
-                      : selectedDilemmaOpt.points > 0
-                        ? 'bg-amber-50 border-amber-200 text-amber-950'
-                        : 'bg-rose-50 border-rose-200 text-rose-950'
-                  }`}
-                >
-                  <strong className="block mb-1">
-                    Kararının Toplumsal / Değer Sonucu (+{selectedDilemmaOpt.points} Puan):
-                  </strong>
-                  <span>{selectedDilemmaOpt.outcome}</span>
-                </div>
-
-                <div className="flex justify-end">
-                  <button
-                    type="button"
-                    disabled={saving}
-                    onClick={handleNextDilemmaOrFinish}
-                    className="inline-flex items-center gap-2 rounded-xl bg-lab-navy text-white px-6 py-3 text-sm font-bold hover:bg-shield-blue transition disabled:opacity-50"
-                  >
-                    {dilemmaIndex + 1 < ETHICS_DILEMMAS.length
-                      ? 'Sonraki Etik İkileme Geç'
-                      : saving
-                        ? 'Karne Hazırlanıyor...'
-                        : 'Direksiyon Sınavını Tamamla'}
-                    <ArrowRight className="w-4 h-4" />
-                  </button>
-                </div>
-              </div>
-            )}
-          </div>
-        </div>
-      )}
-
-      {/* SINAV SONUCU: DİJİTAL DİREKSİYON KARNESİ */}
-      {phase === 'result' && examSummary && (
-        <div className="rounded-3xl bg-white border border-slate-200 p-6 sm:p-8 lab-card-shadow space-y-6">
-          <div
-            className={`rounded-2xl border p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4 ${
-              examSummary.passed
-                ? 'bg-emerald-50 border-emerald-300 text-emerald-950'
-                : 'bg-amber-50 border-amber-300 text-amber-950'
-            }`}
-          >
-            <div className="flex items-start gap-3">
-              {examSummary.passed ? (
-                <Award className="w-9 h-9 text-emerald-600 shrink-0" />
-              ) : (
-                <AlertTriangle className="w-9 h-9 text-amber-600 shrink-0" />
-              )}
-              <div>
-                <h2 className="font-display font-extrabold text-xl">
-                  {examSummary.passed
-                    ? 'Tebrikler! "Dijital Direksiyon ve Etik Sürücü" Rozetini Kazandın!'
-                    : 'Başarı Puanı %70’in Altında Kaldı — Tekrar Deneyebilirsin'}
-                </h2>
-                <p className="text-xs sm:text-sm mt-1">
-                  Genel Başarı Puanın: <strong className="font-mono">%{examSummary.total_percent}</strong> (Geçme barajı:
-                  %70).
-                </p>
-              </div>
-            </div>
-            <span className="font-mono text-3xl font-extrabold shrink-0">%{examSummary.total_percent}</span>
-          </div>
-
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-            <div className="rounded-2xl bg-slate-50 border border-slate-200 p-4">
-              <span className="text-xs font-bold text-slate-500 block">Manipülasyon Yakalama</span>
-              <span className="mt-1 font-mono text-2xl font-extrabold text-shield-blue block">
-                {examSummary.feed_true_positive} / 4
-              </span>
-              <span className="text-[11px] text-slate-600">
-                Doğru gerekçe: {examSummary.feed_reason_correct} / 4
-              </span>
-            </div>
-
-            <div className="rounded-2xl bg-slate-50 border border-slate-200 p-4">
-              <span className="text-xs font-bold text-slate-500 block">Doğru Bilgiyi Tanıma</span>
-              <span className="mt-1 font-mono text-2xl font-extrabold text-immune-teal block">
-                {2 - examSummary.feed_false_positive} / 2
-              </span>
-              <span className="text-[11px] text-slate-600">
-                Yanlış alarm (Dijital Paranoya): {examSummary.feed_false_positive}
-              </span>
-            </div>
-
-            <div className="rounded-2xl bg-slate-50 border border-slate-200 p-4">
-              <span className="text-xs font-bold text-slate-500 block">3 Değer Filtresi Etik Puanı</span>
-              <span className="mt-1 font-mono text-2xl font-extrabold text-emerald-700 block">
-                {examSummary.ethics_decision_score} / 100
-              </span>
-              <span className="text-[11px] text-slate-600">
-                Filtre kullanımı: {examSummary.value_filter_usage} tıklama
-              </span>
-            </div>
-
-            <div className="rounded-2xl bg-slate-50 border border-slate-200 p-4">
-              <span className="text-xs font-bold text-slate-500 block">Ortalama Karar Hızı</span>
-              <span className="mt-1 font-mono text-2xl font-extrabold text-slate-900 block">
-                {examSummary.feed_reaction_time_ms} ms
-              </span>
-              <span className="text-[11px] text-slate-600">Kart başına ortalama refleks süresi</span>
-            </div>
-          </div>
-
-          <div className="flex flex-wrap items-center justify-between gap-3 pt-2">
-            <button
-              type="button"
-              onClick={handleRetryExam}
-              className="inline-flex items-center gap-2 rounded-xl border border-slate-300 bg-white px-5 py-2.5 text-sm font-bold text-slate-800 hover:bg-slate-50 transition"
-            >
-              <RotateCcw className="w-4 h-4" />
-              Parkuru Tekrar Dene
-            </button>
-
-            {examSummary.passed && (
-              <Link
-                to="/mezuniyet"
-                className="inline-flex items-center gap-2 rounded-xl bg-immune-teal text-white px-6 py-3 text-sm font-bold hover:bg-teal-700 transition shadow-sm"
-              >
-                <ShieldCheck className="w-4 h-4" />
-                Son Test ve Dijital Ehliyete Geç
-                <ArrowRight className="w-4 h-4" />
-              </Link>
-            )}
-          </div>
-        </div>
-      )}
+      </div>
     </div>
   );
 }

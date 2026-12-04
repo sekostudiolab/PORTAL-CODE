@@ -69,40 +69,44 @@ dijital-ehliyet-101/
 │       ├── modul2/
 │       ├── modul3/
 │       ├── modul4/
+│       ├── modul5/                 # Birleşik Faz 7 klasörü: M0 Test (T01–T12 .jpg/.mp4) + Modül 5 (D1–D8, kapak, belge fonu, mühür)
 │       └── kaynaklar/
 ├── supabase/
 │   └── schema.sql                  # Supabase PostgreSQL kurulum ve RLS kuralları
 ├── src/
 │   ├── components/
 │   │   ├── layout/                 # Navbar, Footer, AuthGuard, DemoBanner
-│   │   ├── common/                 # SmartModuleImage (SVG fallback), Web2EmbedCard, BadgeCard, XpBar, GlossaryTooltip
+│   │   ├── common/                 # SmartModuleImage, DualLayerHookVideo, Web2EmbedCard, BadgeCard, XpBar, GlossaryTooltip
+│   │   ├── assessment/             # AssessmentBattery (M0 körlemeli Ön Test / Son Test + Gelişim Karnesi)
 │   │   ├── modul1/                 # EvidenceMagnifier (4 mikro adım, 2,5x büyüteç, Admin Kalibrasyon Modu)
 │   │   ├── modul2/                 # TripleContextCurtain (körlemeli Üçlü Bağlam Perdesi ve Sahte Bellek testi)
 │   │   ├── modul3/                 # ThreeSReelSimulator (çift katmanlı 9:16 video + Web Audio API 3S Paneli)
 │   │   ├── modul4/                 # ScratchRealityCanvas (4 mikro adımlı HTML5 Kazı-Kazan Tuvali + 1–3 barometre)
-│   │   └── modul5/                 # DigitalDrivingExam.jsx (Model 2C) Dijital Direksiyon Simülasyonu
+│   │   └── modul5/                 # DigitalDrivingExam (8 durak + Dürtü Tuzağı) + DigitalLicenseCertificate (PNG Canvas + Print)
 │   ├── context/
 │   │   └── AuthContext.jsx         # Oturum, Rol, Demo Modu ve 25 dk otomatik çıkış
 │   ├── data/
-│   │   ├── contentConfig.js        # Ana konfigürasyon ve Modül 1–4 re-export'ları
+│   │   ├── contentConfig.js        # Ana konfigürasyon ve Modül 1–5 / Ölçme re-export'ları
 │   │   ├── modul1Data.js           # Modül 1: 4 aşamalı akış, Abant ısınma, 3 slayt, 8 vaka (T1-T4, C1-C4 / 24 hedef), kapanış
 │   │   ├── modul2Data.js           # Modül 2: 4 aşamalı akış, Kedi ısınma, 3 slayt, 5 senaryo (S1-S5), Çapraz Sorgu Matrisi
 │   │   ├── modul3Data.js           # Modül 3: 4 aşamalı akış, 6 sn ısınma klibi, 4 silah, 6 dikey video (V1-V6 .mp4/.jpg çift katman + Web Audio), safsata eşleştirme, 8 m3 CSV metriği
 │   │   ├── modul4Data.js           # Modül 4: Kusursuz Köşe ısınma, 4 malzeme, 5 Kazı-Kazan sahnesi (K1-K5), eşleştirme, 1000 XP / Modül 5 kilidi
-│   │   ├── assessmentItems.js      # 10 Ön Test + 10 Eşdeğer Son Test + 8 Likert (M7-M8 ters, 8-40)
-│   │   ├── drivingEthicsData.js    # Modül 5 (Model 2C) 6 karma akış kartı + 4 etik ikilem
+│   │   ├── modul5Data.js           # Modül 5 (Faz 7): 8 Duraklık Dijital Şehir Parkuru (.jpg + D5/D6 .mp4), Dürtü Tuzağı, Ehliyet Belgesi varlıkları
+│   │   ├── assessmentData.js       # M0 Ölçme Bataryası (Faz 7): 12 madde (4 boyut x 3, 0-12 puan) + 8 Göreli Yoksunluk Likert (y6/y8 ters, 8-40)
+│   │   ├── assessmentItems.js      # Önceki ölçek yardımcı sabitleri
+│   │   ├── drivingEthicsData.js    # Eski Model 2C destek verileri
 │   │   ├── glossaryData.js         # 14 kavramlı 11 yaş sözlüğü (4 kategori, ilgili modül linkli)
 │   │   ├── educationData.js        # 4 eğitim dersi, 4 yazdırılabilir A5 cep kartı, APA 7 kaynakça
 │   │   └── promptLogbookData.js    # Proje ekibinin (Öğrenci 1/2/3) Vibe Coding İstem Günlüğü
 │   ├── utils/
-│   │   ├── scene-art.js            # Modül 5 çevrimdışı SVG/Canvas çizimleri
-│   │   └── hookAudioEngine.js      # Modül 3 için harici MP3 gerektirmeyen Web Audio API ses sentez motoru
+│   │   ├── scene-art.js            # Çevrimdışı SVG/Canvas çizimleri
+│   │   └── hookAudioEngine.js      # Modül 3, T07 ve Modül 5 D5/D6 için Web Audio API ses sentez motoru
 │   ├── services/
 │   │   ├── dataAdapter.js          # Hibrit Veri Motoru (Supabase <-> LocalStorage otomatik geçiş)
 │   │   ├── supabaseClient.js       # Supabase istemci başlatıcı
-│   │   ├── csvExporter.js          # SPSS/Jamovi/Excel uyumlu 6 ayrı UTF-8 BOM CSV dışa aktarıcı (goreli_yoksunluk_kazi_kazan.csv dahil)
+│   │   ├── csvExporter.js          # SPSS/Jamovi/Excel uyumlu 8 ayrı UTF-8 BOM CSV dışa aktarıcı (on_son_test_ve_yoksunluk_spss.csv, modul5_direksiyon_sinavi.csv dahil)
 │   │   └── aiService.js            # /api/chat istemcisi + çevrimdışı/demo simülasyon (kavram, 3s_kocu, etik_koc)
-│   ├── pages/                      # Aktif 15 rota (/vitrin kaldırılmıştır)
+│   ├── pages/                      # /on-test, /son-test, /modul-0..5, /mezuniyet, /admin vb. aktif rotalar (/vitrin kaldırılmıştır)
 │   ├── App.jsx
 │   ├── main.jsx
 │   └── index.css

@@ -50,12 +50,13 @@ export const BADGES = [
   },
   {
     id: 'bilissel-mimar',
-    title: 'Dijital Direksiyon ve Etik Sürücü',
+    title: 'Dijital Sürücü',
     moduleId: 'modul-5',
     icon: 'Sparkles',
+    imageUrl: '/media/modul5/rozet-modul5-ehliyet-muhru.jpg',
     color: 'emerald',
-    description: 'Karma akışta gerçek ile manipülasyonu ayırıp 3 Değer Filtresiyle etik karar vererek dijital direksiyon sınavını başardın.',
-    howToEarn: 'Modül 5: Dijital Direksiyon ve Etik Karar Simülasyonu görevini tamamla (+250 XP).',
+    description: '8 duraklık Dijital Şehir Parkurunda dürtü tuzaklarını aşarak >= 70 puanla Dijital Ehliyet 101 Belgesini kazandın.',
+    howToEarn: 'Modül 5: Dijital Direksiyon — Ehliyet Sınavını 70 ve üzeri puanla tamamla (+250 XP).',
   },
 ];
 
@@ -63,16 +64,16 @@ export const MODULES = [
   {
     id: 'modul-0',
     order: 0,
-    route: '/modul-0',
-    title: 'Modül 0: Tanı ve Başlangıç Karnesi',
-    shortTitle: 'Başlangıç Ölçümü',
-    subtitle: '10 Soruluk Medya Otopsisi Ön Testi ve 8 Maddelik Göreceli Yoksunluk Ölçeği',
+    route: '/on-test',
+    title: 'Modül 0: Tanı ve Bilişsel Kalkan Ölçümü',
+    shortTitle: 'Ön Test & Ölçek',
+    subtitle: '12 Soruluk Bilişsel Kalkan Testi (4 Boyut) ve 8 Maddelik Göreli Yoksunluk Ölçeği',
     description:
-      'Yolculuğa başlamadan önce Algoritmik Göz Kamaşması ve Bilişsel Sıkışma karşısındaki başlangıç karneni ve karar hızını ölçer, "Ekran Yolcusu" rütbesini alırsın.',
+      'Yolculuğa başlamadan önce 4 temel boyuttaki başlangıç durumunu ve Göreli Yoksunluk düzeyini körlemeli biçimde ölçer.',
     duration: '15 dk',
     xpReward: 0,
     badgeId: null,
-    skillTarget: 'Öz-Farkındalık ve Başlangıç Haritası',
+    skillTarget: 'Öz-Farkındalık ve Başlangıç Ölçümü',
     prerequisite: null,
   },
   {
@@ -143,15 +144,16 @@ export const MODULES = [
     id: 'modul-5',
     order: 5,
     route: '/modul-5',
-    title: 'Modül 5: Dijital Direksiyon ve Etik Karar Simülasyonu',
+    title: 'Modül 5: Dijital Direksiyon — Ehliyet Sınavı',
     shortTitle: 'Dijital Direksiyon',
-    subtitle: 'Karma Akışta Gerçek–Manipülasyon Ayrımı ve 3 Değer Filtresi (Model 2C)',
+    bannerImage: '/media/modul5/modul5-kapak-banner.jpg',
+    subtitle: '8 Duraklık Dijital Şehir Parkuru, 3S Video Kontrolü ve Anonim Dijital Ehliyet Belgesi',
     description:
-      'Gerçek ile manipülasyonu karma akışta ayır, Dijital Paranoya (yanlış alarm) tuzağına düşmeden 3 Değer Filtresiyle etik karar ver.',
+      'M1–M4 kazanımlarını 8 karma durakta test et, dürtü tuzağına düşmeden >= 70 puan al ve yazdırılabilir Dijital Ehliyet 101 Belgeni kazan.',
     duration: '20 dk',
     xpReward: 250,
     badgeId: 'bilissel-mimar',
-    skillTarget: 'Gerçek–Manipülasyon Ayrımı ve Etik Karar Verme',
+    skillTarget: 'Gerçek–Manipülasyon Ayrımı ve Dijital Öz Denetim',
     prerequisite: 'modul-4',
   },
 ];
@@ -308,9 +310,11 @@ export const HOME_GLARE_CARD_SCENARIOS = [
 
 
 // ============================================================================
-// MODÜL 1, 2, 3 VE 4 V2 İÇERİK PAKETLERİ (İlgili modül veri dosyalarından aktarılır)
+// MODÜL 1–5 VE ÖLÇME VERİ PAKETLERİ (İlgili veri dosyalarından aktarılır)
 // ============================================================================
 export * from './modul1Data';
 export * from './modul2Data';
 export * from './modul3Data';
 export * from './modul4Data';
+export * from './modul5Data';
+export * from './assessmentData';

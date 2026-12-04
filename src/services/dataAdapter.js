@@ -5,10 +5,12 @@ import { RANKS } from '../data/contentConfig';
 const STORAGE_KEYS = {
   STUDENTS: 'de101_students_v3',
   ASSESSMENTS: 'de101_assessments_v3',
+  PHASE7_ASSESSMENTS: 'de101_phase7_assessments_v1',
   INTERACTIONS: 'de101_interactions_v5',
   PORTAL_SETTINGS: 'de101_portal_settings_v1',
   AI_LOGS: 'de101_ai_logs_v1',
   DRIVING_ETHICS: 'de101_driving_ethics_v3',
+  MODULE5_RESULTS: 'de101_module5_results_v1',
 };
 
 const DEFAULT_SETTINGS = {
@@ -622,6 +624,194 @@ function buildSeedDrivingEthicsLogs() {
   ];
 }
 
+function buildSeedPhase7Assessments() {
+  const now = new Date().toISOString();
+  return [
+    {
+      id: 'p7-pre-d101',
+      student_code: 'DK-D101',
+      group_name: 'deney',
+      grade: 7,
+      assessment_type: 'pre',
+      dim1_score: 2,
+      dim2_score: 1,
+      dim3_score: 1,
+      dim4_score: 2,
+      total_cognitive_score: 6,
+      likert_raw_items: { y1: 4, y2: 4, y3: 3, y4: 4, y5: 4, y6: 2, y7: 4, y8: 2 },
+      likert_scored_items: { y1: 4, y2: 4, y3: 3, y4: 4, y5: 4, y6: 4, y7: 4, y8: 4 },
+      deprivation_total: 31,
+      duration_sec: 410,
+      item_answers: [],
+      created_at: now,
+    },
+    {
+      id: 'p7-post-d101',
+      student_code: 'DK-D101',
+      group_name: 'deney',
+      grade: 7,
+      assessment_type: 'post',
+      dim1_score: 3,
+      dim2_score: 3,
+      dim3_score: 3,
+      dim4_score: 2,
+      total_cognitive_score: 11,
+      likert_raw_items: { y1: 2, y2: 2, y3: 2, y4: 2, y5: 2, y6: 5, y7: 2, y8: 4 },
+      likert_scored_items: { y1: 2, y2: 2, y3: 2, y4: 2, y5: 2, y6: 1, y7: 2, y8: 2 },
+      deprivation_total: 15,
+      duration_sec: 320,
+      item_answers: [],
+      created_at: now,
+    },
+    {
+      id: 'p7-pre-d102',
+      student_code: 'DK-D102',
+      group_name: 'deney',
+      grade: 7,
+      assessment_type: 'pre',
+      dim1_score: 1,
+      dim2_score: 2,
+      dim3_score: 1,
+      dim4_score: 1,
+      total_cognitive_score: 5,
+      likert_raw_items: { y1: 4, y2: 4, y3: 3, y4: 3, y5: 4, y6: 2, y7: 3, y8: 2 },
+      likert_scored_items: { y1: 4, y2: 4, y3: 3, y4: 3, y5: 4, y6: 4, y7: 3, y8: 4 },
+      deprivation_total: 29,
+      duration_sec: 395,
+      item_answers: [],
+      created_at: now,
+    },
+    {
+      id: 'p7-post-d102',
+      student_code: 'DK-D102',
+      group_name: 'deney',
+      grade: 7,
+      assessment_type: 'post',
+      dim1_score: 3,
+      dim2_score: 3,
+      dim3_score: 3,
+      dim4_score: 3,
+      total_cognitive_score: 12,
+      likert_raw_items: { y1: 1, y2: 2, y3: 1, y4: 2, y5: 2, y6: 5, y7: 1, y8: 5 },
+      likert_scored_items: { y1: 1, y2: 2, y3: 1, y4: 2, y5: 2, y6: 1, y7: 1, y8: 1 },
+      deprivation_total: 11,
+      duration_sec: 290,
+      item_answers: [],
+      created_at: now,
+    },
+    {
+      id: 'p7-pre-k201',
+      student_code: 'DK-K201',
+      group_name: 'kontrol',
+      grade: 6,
+      assessment_type: 'pre',
+      dim1_score: 2,
+      dim2_score: 1,
+      dim3_score: 1,
+      dim4_score: 2,
+      total_cognitive_score: 6,
+      likert_raw_items: { y1: 4, y2: 4, y3: 4, y4: 3, y5: 4, y6: 2, y7: 3, y8: 3 },
+      likert_scored_items: { y1: 4, y2: 4, y3: 4, y4: 3, y5: 4, y6: 4, y7: 3, y8: 3 },
+      deprivation_total: 29,
+      duration_sec: 425,
+      item_answers: [],
+      created_at: now,
+    },
+    {
+      id: 'p7-post-k201',
+      student_code: 'DK-K201',
+      group_name: 'kontrol',
+      grade: 6,
+      assessment_type: 'post',
+      dim1_score: 2,
+      dim2_score: 1,
+      dim3_score: 2,
+      dim4_score: 1,
+      total_cognitive_score: 6,
+      likert_raw_items: { y1: 4, y2: 3, y3: 4, y4: 3, y5: 4, y6: 2, y7: 3, y8: 3 },
+      likert_scored_items: { y1: 4, y2: 3, y3: 4, y4: 3, y5: 4, y6: 4, y7: 3, y8: 3 },
+      deprivation_total: 28,
+      duration_sec: 405,
+      item_answers: [],
+      created_at: now,
+    },
+  ];
+}
+
+function buildSeedModule5Results() {
+  const now = new Date().toISOString();
+  return [
+    {
+      id: 'm5-seed-1',
+      student_code: 'DK-D101',
+      group_name: 'deney',
+      grade: 7,
+      first_attempt_score: 87.5,
+      final_score: 87.5,
+      attempt_count: 1,
+      impulse_trap_clicks: 0,
+      d5_freeze_ms: 2350,
+      d6_freeze_ms: 1920,
+      avg_video_freeze_ms: 2135,
+      passed: true,
+      duration_sec: 165,
+      stop_details: {},
+      created_at: now,
+    },
+    {
+      id: 'm5-seed-2',
+      student_code: 'DK-D102',
+      group_name: 'deney',
+      grade: 7,
+      first_attempt_score: 100,
+      final_score: 100,
+      attempt_count: 1,
+      impulse_trap_clicks: 0,
+      d5_freeze_ms: 1840,
+      d6_freeze_ms: 1690,
+      avg_video_freeze_ms: 1765,
+      passed: true,
+      duration_sec: 142,
+      stop_details: {},
+      created_at: now,
+    },
+    {
+      id: 'm5-seed-3',
+      student_code: 'DK-D103',
+      group_name: 'deney',
+      grade: 8,
+      first_attempt_score: 62.5,
+      final_score: 75,
+      attempt_count: 2,
+      impulse_trap_clicks: 1,
+      d5_freeze_ms: 2890,
+      d6_freeze_ms: 2410,
+      avg_video_freeze_ms: 2650,
+      passed: true,
+      duration_sec: 215,
+      stop_details: {},
+      created_at: now,
+    },
+    {
+      id: 'm5-seed-4',
+      student_code: 'DK-JURI',
+      group_name: 'demo',
+      grade: 7,
+      first_attempt_score: 100,
+      final_score: 100,
+      attempt_count: 1,
+      impulse_trap_clicks: 0,
+      d5_freeze_ms: 1720,
+      d6_freeze_ms: 1580,
+      avg_video_freeze_ms: 1650,
+      passed: true,
+      duration_sec: 130,
+      stop_details: {},
+      created_at: now,
+    },
+  ];
+}
+
 function readLocal(key, fallback = []) {
   try {
     const raw = window.localStorage.getItem(key);
@@ -656,6 +846,14 @@ export function ensureSeeded() {
   const existingDriving = readLocal(STORAGE_KEYS.DRIVING_ETHICS, null);
   if (!existingDriving) {
     writeLocal(STORAGE_KEYS.DRIVING_ETHICS, buildSeedDrivingEthicsLogs());
+  }
+  const existingPhase7Asm = readLocal(STORAGE_KEYS.PHASE7_ASSESSMENTS, null);
+  if (!existingPhase7Asm) {
+    writeLocal(STORAGE_KEYS.PHASE7_ASSESSMENTS, buildSeedPhase7Assessments());
+  }
+  const existingM5Results = readLocal(STORAGE_KEYS.MODULE5_RESULTS, null);
+  if (!existingM5Results) {
+    writeLocal(STORAGE_KEYS.MODULE5_RESULTS, buildSeedModule5Results());
   }
   const existingSettings = readLocal(STORAGE_KEYS.PORTAL_SETTINGS, null);
   if (!existingSettings) {
@@ -1082,14 +1280,153 @@ export async function getDrivingEthicsLogs(detectiveCode = null) {
   return detectiveCode ? list.filter((item) => item.detective_code === detectiveCode) : list;
 }
 
+export async function savePhase7Assessment(record) {
+  ensureSeeded();
+  const entry = {
+    id: `p7-${Date.now()}`,
+    created_at: record.created_at || new Date().toISOString(),
+    ...record,
+  };
+  const list = readLocal(STORAGE_KEYS.PHASE7_ASSESSMENTS, []);
+  writeLocal(STORAGE_KEYS.PHASE7_ASSESSMENTS, [...list, entry]);
+
+  const isPost = entry.assessment_type === 'post';
+  const subscoresCompat = {
+    modul1: Math.round((Number(entry.dim1_score || 0) / 3) * 100),
+    modul2: Math.round((Number(entry.dim2_score || 0) / 3) * 100),
+    modul3: Math.round((Number(entry.dim3_score || 0) / 3) * 100),
+    modul4: Math.round((Number(entry.dim4_score || 0) / 3) * 100),
+    modul5: Math.round((Number(entry.total_cognitive_score || 0) / 12) * 100),
+    dim1_score: entry.dim1_score,
+    dim2_score: entry.dim2_score,
+    dim3_score: entry.dim3_score,
+    dim4_score: entry.dim4_score,
+    total_cognitive_score: entry.total_cognitive_score,
+  };
+
+  await saveAssessmentResult({
+    detective_code: entry.student_code,
+    test_type: isPost ? 'son_test' : 'on_test',
+    total_score: Math.round((Number(entry.total_cognitive_score || 0) / 12) * 100),
+    max_score: 100,
+    subscores: subscoresCompat,
+    answers: { items: entry.item_answers || [] },
+    duration_seconds: entry.duration_sec || 0,
+  });
+
+  await saveAssessmentResult({
+    detective_code: entry.student_code,
+    test_type: isPost ? 'likert_son' : 'likert_olcek',
+    total_score: Number(entry.deprivation_total || 0),
+    max_score: 40,
+    subscores: {
+      relative_deprivation_avg: Number(((entry.deprivation_total || 0) / 8).toFixed(2)),
+      scored_items: entry.likert_scored_items || {},
+    },
+    answers: entry.likert_raw_items || {},
+    duration_seconds: entry.duration_sec || 0,
+  });
+
+  await saveModuleInteraction({
+    detective_code: entry.student_code,
+    module_id: isPost ? 'son-test' : 'modul-0',
+    item_id: isPost ? 'm0_son_test' : 'm0_on_test',
+    interaction_type: isPost ? 'phase7_post_completed' : 'phase7_pre_completed',
+    score: entry.total_cognitive_score,
+    payload: {
+      dim1_score: entry.dim1_score,
+      dim2_score: entry.dim2_score,
+      dim3_score: entry.dim3_score,
+      dim4_score: entry.dim4_score,
+      deprivation_total: entry.deprivation_total,
+      duration_sec: entry.duration_sec,
+    },
+  });
+
+  return entry;
+}
+
+export async function getPhase7Assessments(studentCode = null) {
+  ensureSeeded();
+  const list = readLocal(STORAGE_KEYS.PHASE7_ASSESSMENTS, []);
+  return studentCode ? list.filter((r) => r.student_code === studentCode) : list;
+}
+
+export async function saveModule5Result(record) {
+  ensureSeeded();
+  const entry = {
+    id: `m5-${Date.now()}`,
+    created_at: record.created_at || new Date().toISOString(),
+    ...record,
+  };
+  const list = readLocal(STORAGE_KEYS.MODULE5_RESULTS, []);
+  writeLocal(STORAGE_KEYS.MODULE5_RESULTS, [...list, entry]);
+
+  await saveModuleInteraction({
+    detective_code: entry.student_code,
+    module_id: 'modul-5',
+    module_no: 5,
+    item_id: 'modul5_direksiyon_sinavi',
+    interaction_type: 'modul5_direksiyon_sinavi',
+    score: Math.round(entry.final_score || 0),
+    payload: {
+      first_attempt_score: entry.first_attempt_score,
+      final_score: entry.final_score,
+      attempt_count: entry.attempt_count,
+      impulse_trap_clicks: entry.impulse_trap_clicks,
+      d5_freeze_ms: entry.d5_freeze_ms,
+      d6_freeze_ms: entry.d6_freeze_ms,
+      avg_video_freeze_ms: entry.avg_video_freeze_ms,
+      passed: entry.passed,
+      duration_sec: entry.duration_sec,
+    },
+  });
+
+  if (isSupabaseConfigured && navigator.onLine) {
+    try {
+      const { data: studentRow } = await supabase
+        .from('students')
+        .select('id')
+        .eq('detective_code', entry.student_code)
+        .maybeSingle();
+
+      await supabase.from('driving_ethics_logs').insert({
+        student_id: studentRow?.id || null,
+        detective_code: entry.student_code,
+        feed_true_positive: Math.round(Number(entry.final_score || 0) / 12.5),
+        feed_false_positive: entry.impulse_trap_clicks || 0,
+        feed_total_manipulative: 8,
+        feed_total_real: 0,
+        feed_reaction_time_ms: entry.avg_video_freeze_ms || 0,
+        ethics_decision_score: Math.round(entry.final_score || 0),
+        value_filter_usage: entry.attempt_count || 1,
+        passed: Boolean(entry.passed),
+        details_json: entry,
+      });
+    } catch {
+      // Yerel kayıt yeterli
+    }
+  }
+
+  return entry;
+}
+
+export async function getModule5Results(studentCode = null) {
+  ensureSeeded();
+  const list = readLocal(STORAGE_KEYS.MODULE5_RESULTS, []);
+  return studentCode ? list.filter((r) => r.student_code === studentCode) : list;
+}
+
 export function exportAllLocalDataJson() {
   ensureSeeded();
   return {
     exportedAt: new Date().toISOString(),
     students: readLocal(STORAGE_KEYS.STUDENTS, []),
     assessments: readLocal(STORAGE_KEYS.ASSESSMENTS, []),
+    phase7Assessments: readLocal(STORAGE_KEYS.PHASE7_ASSESSMENTS, []),
     interactions: readLocal(STORAGE_KEYS.INTERACTIONS, []),
     drivingEthicsLogs: readLocal(STORAGE_KEYS.DRIVING_ETHICS, []),
+    module5Results: readLocal(STORAGE_KEYS.MODULE5_RESULTS, []),
     portalSettings: getPortalSettings(),
   };
 }
@@ -1100,8 +1437,12 @@ export function importAllLocalDataJson(payload) {
   }
   if (Array.isArray(payload.students)) writeLocal(STORAGE_KEYS.STUDENTS, payload.students);
   if (Array.isArray(payload.assessments)) writeLocal(STORAGE_KEYS.ASSESSMENTS, payload.assessments);
+  if (Array.isArray(payload.phase7Assessments)) {
+    writeLocal(STORAGE_KEYS.PHASE7_ASSESSMENTS, payload.phase7Assessments);
+  }
   if (Array.isArray(payload.interactions)) writeLocal(STORAGE_KEYS.INTERACTIONS, payload.interactions);
   if (Array.isArray(payload.drivingEthicsLogs)) writeLocal(STORAGE_KEYS.DRIVING_ETHICS, payload.drivingEthicsLogs);
+  if (Array.isArray(payload.module5Results)) writeLocal(STORAGE_KEYS.MODULE5_RESULTS, payload.module5Results);
   if (payload.portalSettings) writeLocal(STORAGE_KEYS.PORTAL_SETTINGS, payload.portalSettings);
   return true;
 }
