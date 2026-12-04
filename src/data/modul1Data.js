@@ -84,9 +84,10 @@ export const MODUL1_HISTORY_CASES = [
     flaws: [
       {
         id: 't1-1',
-        x: 18,
-        y: 24,
-        radius: 9,
+        x: 20,
+        y: 17,
+        radius: 11,
+        hitZones: [{ x: 20, y: 17, r: 12 }],
         title: 'Modern Klima Dış Ünitesi',
         region: 'Sol Üst — Ahşap Cumba Duvarı',
         explanation:
@@ -94,9 +95,10 @@ export const MODUL1_HISTORY_CASES = [
       },
       {
         id: 't1-2',
-        x: 50,
-        y: 78,
-        radius: 8,
+        x: 43,
+        y: 80,
+        radius: 10,
+        hitZones: [{ x: 43, y: 80, r: 11 }],
         title: 'Plastik Trafik Dubası (Konisi)',
         region: 'Alt Orta — Taş Kaldırım Kenarı',
         explanation:
@@ -104,9 +106,13 @@ export const MODUL1_HISTORY_CASES = [
       },
       {
         id: 't1-3',
-        x: 78,
-        y: 82,
-        radius: 9,
+        x: 76,
+        y: 92,
+        radius: 10,
+        hitZones: [
+          { x: 76, y: 91, r: 11 },
+          { x: 80, y: 93, r: 9 },
+        ],
         title: 'Modern Kalın Tabanlı Spor Ayakkabı',
         region: 'Sağ Ön — Yürüyen Çocuğun Ayağı',
         explanation:
@@ -136,9 +142,13 @@ export const MODUL1_HISTORY_CASES = [
     flaws: [
       {
         id: 't2-1',
-        x: 18,
-        y: 52,
-        radius: 9,
+        x: 20,
+        y: 31,
+        radius: 11,
+        hitZones: [
+          { x: 20, y: 30, r: 12 },
+          { x: 20, y: 47, r: 9 },
+        ],
         title: 'Modern Reflektörlü Otoyol Yön Tabelası',
         region: 'Sol Orta — Toprak Yol Kenarı',
         explanation:
@@ -146,9 +156,10 @@ export const MODUL1_HISTORY_CASES = [
       },
       {
         id: 't2-2',
-        x: 58,
-        y: 74,
-        radius: 9,
+        x: 76,
+        y: 64,
+        radius: 11,
+        hitZones: [{ x: 76, y: 64, r: 12 }],
         title: 'Koli Bantlı ve Barkodlu Karton Kargo Kutusu',
         region: 'Orta-Sağ Ön — Kağnı Arabasının İçi',
         explanation:
@@ -156,9 +167,14 @@ export const MODUL1_HISTORY_CASES = [
       },
       {
         id: 't2-3',
-        x: 82,
-        y: 22,
-        radius: 9,
+        x: 79,
+        y: 17,
+        radius: 10,
+        hitZones: [
+          { x: 68, y: 19, r: 10 },
+          { x: 79, y: 17, r: 10 },
+          { x: 93, y: 18, r: 11 },
+        ],
         title: 'Modern Rüzgâr Enerjisi Türbinleri',
         region: 'Sağ Üst — Uzak Dağ Sırtı',
         explanation:
@@ -188,9 +204,13 @@ export const MODUL1_HISTORY_CASES = [
     flaws: [
       {
         id: 't3-1',
-        x: 20,
-        y: 22,
-        radius: 9,
+        x: 12,
+        y: 15,
+        radius: 10,
+        hitZones: [
+          { x: 7, y: 13, r: 11 },
+          { x: 18, y: 17, r: 10 },
+        ],
         title: 'Modern Güvenlik Kamerası ve LED Projektör',
         region: 'Sol Üst — Taş Kemer Altı',
         explanation:
@@ -198,9 +218,10 @@ export const MODUL1_HISTORY_CASES = [
       },
       {
         id: 't3-2',
-        x: 52,
-        y: 46,
-        radius: 9,
+        x: 54,
+        y: 42,
+        radius: 10,
+        hitZones: [{ x: 54, y: 42, r: 11 }],
         title: 'Modern "OTOPARK" Tabelası',
         region: 'Orta Arka — Taş Avlu Duvarı',
         explanation:
@@ -208,9 +229,13 @@ export const MODUL1_HISTORY_CASES = [
       },
       {
         id: 't3-3',
-        x: 78,
-        y: 76,
-        radius: 9,
+        x: 69,
+        y: 82,
+        radius: 11,
+        hitZones: [
+          { x: 69, y: 82, r: 11 },
+          { x: 85, y: 83, r: 11 },
+        ],
         title: 'Katlanır Alüminyum Kamp Sandalyesi',
         region: 'Sağ Alt Ön — Halı Tüccarının Altı',
         explanation:
@@ -240,9 +265,13 @@ export const MODUL1_HISTORY_CASES = [
     flaws: [
       {
         id: 't4-1',
-        x: 22,
-        y: 78,
-        radius: 9,
+        x: 33,
+        y: 89,
+        radius: 12,
+        hitZones: [
+          { x: 24, y: 89, r: 11 },
+          { x: 39, y: 88, r: 12 },
+        ],
         title: 'Spiral Telli Defter ve Sarı Fosforlu Kalem',
         region: 'Sol Alt — Ahşap Çalışma Masası',
         explanation:
@@ -250,9 +279,14 @@ export const MODUL1_HISTORY_CASES = [
       },
       {
         id: 't4-2',
-        x: 64,
-        y: 58,
-        radius: 9,
+        x: 75,
+        y: 46,
+        radius: 10,
+        hitZones: [
+          { x: 69, y: 37, r: 10 },
+          { x: 78, y: 46, r: 10 },
+          { x: 77, y: 62, r: 10 },
+        ],
         title: 'Kablolu Modern Metal Masa Lambası',
         region: 'Orta-Sağ — Masa Köşesi',
         explanation:
@@ -260,9 +294,10 @@ export const MODUL1_HISTORY_CASES = [
       },
       {
         id: 't4-3',
-        x: 82,
-        y: 28,
-        radius: 9,
+        x: 83,
+        y: 24,
+        radius: 11,
+        hitZones: [{ x: 83, y: 24, r: 12 }],
         title: 'Modern Boğaz Asma Köprüsü',
         region: 'Sağ Üst — Pencereden Görünen Boğaz',
         explanation:
@@ -295,9 +330,14 @@ export const MODUL1_GEOGRAPHY_CASES = [
     flaws: [
       {
         id: 'c1-1',
-        x: 20,
-        y: 74,
-        radius: 9,
+        x: 27,
+        y: 67,
+        radius: 10,
+        hitZones: [
+          { x: 21, y: 68, r: 9 },
+          { x: 27, y: 67, r: 9 },
+          { x: 33, y: 67, r: 9 },
+        ],
         title: '3 Adet Antarktika İmparator Pengueni',
         region: 'Sol Ön — Termal Havuz Kenarı',
         explanation:
@@ -305,9 +345,14 @@ export const MODUL1_GEOGRAPHY_CASES = [
       },
       {
         id: 'c1-2',
-        x: 76,
-        y: 48,
-        radius: 10,
+        x: 63,
+        y: 38,
+        radius: 13,
+        hitZones: [
+          { x: 58, y: 27, r: 13 },
+          { x: 63, y: 44, r: 13 },
+          { x: 72, y: 40, r: 12 },
+        ],
         title: 'Dev Tropikal Muz Ağaçları ve Sık Bambu',
         region: 'Sağ Orta — Beyaz Traverten Kayaları',
         explanation:
@@ -315,9 +360,15 @@ export const MODUL1_GEOGRAPHY_CASES = [
       },
       {
         id: 'c1-3',
-        x: 52,
-        y: 78,
-        radius: 10,
+        x: 53,
+        y: 76,
+        radius: 11,
+        hitZones: [
+          { x: 53, y: 75, r: 12 },
+          { x: 46, y: 85, r: 11 },
+          { x: 63, y: 76, r: 11 },
+          { x: 11, y: 90, r: 9 },
+        ],
         title: 'Güneşe Doğru Ters Düşen Gölgeler',
         region: 'Alt Orta — Kaya Gölgeleri',
         explanation:
@@ -347,9 +398,13 @@ export const MODUL1_GEOGRAPHY_CASES = [
     flaws: [
       {
         id: 'c2-1',
-        x: 22,
-        y: 52,
-        radius: 9,
+        x: 23,
+        y: 60,
+        radius: 10,
+        hitZones: [
+          { x: 20, y: 60, r: 9 },
+          { x: 28, y: 61, r: 9 },
+        ],
         title: 'Otlayan 3 Adet Afrika Savan Zebrası',
         region: 'Sol Orta — Yeşil Dağ Yamacı',
         explanation:
@@ -357,9 +412,15 @@ export const MODUL1_GEOGRAPHY_CASES = [
       },
       {
         id: 'c2-2',
-        x: 78,
-        y: 38,
-        radius: 10,
+        x: 75,
+        y: 37,
+        radius: 11,
+        hitZones: [
+          { x: 84, y: 25, r: 9 },
+          { x: 76, y: 36, r: 10 },
+          { x: 67, y: 46, r: 10 },
+          { x: 60, y: 52, r: 8 },
+        ],
         title: 'Akan Kızgın Volkanik Lav Nehri',
         region: 'Sağ Üst — Ladin Ormanı Yamacı',
         explanation:
@@ -367,9 +428,14 @@ export const MODUL1_GEOGRAPHY_CASES = [
       },
       {
         id: 'c2-3',
-        x: 50,
-        y: 80,
-        radius: 10,
+        x: 63,
+        y: 81,
+        radius: 12,
+        hitZones: [
+          { x: 50, y: 82, r: 13 },
+          { x: 65, y: 79, r: 13 },
+          { x: 74, y: 84, r: 12 },
+        ],
         title: 'Farklı Sivri Dağ ve Yıldızlı Gece Yansıması',
         region: 'Alt Orta — Buzul Gölü Yüzeyi',
         explanation:
@@ -399,9 +465,15 @@ export const MODUL1_GEOGRAPHY_CASES = [
     flaws: [
       {
         id: 'c3-1',
-        x: 26,
-        y: 56,
-        radius: 10,
+        x: 29,
+        y: 52,
+        radius: 12,
+        hitZones: [
+          { x: 24, y: 44, r: 10 },
+          { x: 36, y: 43, r: 10 },
+          { x: 29, y: 57, r: 12 },
+          { x: 22, y: 64, r: 10 },
+        ],
         title: 'Sudan Sıçrayan Okyanus Kambur Balinası',
         region: 'Sol Orta — Turkuaz Göl Yüzeyi',
         explanation:
@@ -409,9 +481,15 @@ export const MODUL1_GEOGRAPHY_CASES = [
       },
       {
         id: 'c3-2',
-        x: 78,
-        y: 78,
-        radius: 10,
+        x: 82,
+        y: 79,
+        radius: 12,
+        hitZones: [
+          { x: 75, y: 80, r: 11 },
+          { x: 86, y: 79, r: 12 },
+          { x: 92, y: 67, r: 11 },
+          { x: 64, y: 88, r: 11 },
+        ],
         title: 'Altın Sarısı Sahra Çölü Kumulları ve Deve Kervanı',
         region: 'Sağ Ön — Göl Kıyısı',
         explanation:
@@ -419,9 +497,15 @@ export const MODUL1_GEOGRAPHY_CASES = [
       },
       {
         id: 'c3-3',
-        x: 52,
-        y: 20,
-        radius: 10,
+        x: 60,
+        y: 17,
+        radius: 12,
+        hitZones: [
+          { x: 48, y: 12, r: 10 },
+          { x: 60, y: 17, r: 11 },
+          { x: 76, y: 13, r: 12 },
+          { x: 89, y: 24, r: 12 },
+        ],
         title: 'Öğle Güneşiyle Aynı Anda Dev Dolunay ve Gece Samanyolu',
         region: 'Üst Orta — Mavi Öğle Gökyüzü',
         explanation:
@@ -452,8 +536,14 @@ export const MODUL1_GEOGRAPHY_CASES = [
       {
         id: 'c4-1',
         x: 18,
-        y: 50,
-        radius: 10,
+        y: 34,
+        radius: 13,
+        hitZones: [
+          { x: 10, y: 18, r: 13 },
+          { x: 26, y: 22, r: 13 },
+          { x: 14, y: 45, r: 13 },
+          { x: 26, y: 46, r: 10 },
+        ],
         title: 'Tropikal Hindistancevizi Palmiyeleri',
         region: 'Sol Ön-Orta — Beyaz Kumsal',
         explanation:
@@ -461,9 +551,14 @@ export const MODUL1_GEOGRAPHY_CASES = [
       },
       {
         id: 'c4-2',
-        x: 76,
-        y: 50,
-        radius: 10,
+        x: 63,
+        y: 52,
+        radius: 11,
+        hitZones: [
+          { x: 54, y: 52, r: 10 },
+          { x: 65, y: 52, r: 11 },
+          { x: 74, y: 52, r: 9 },
+        ],
         title: 'Maldivler Tarzı Su Üstü Ahşap Bungalov Evler',
         region: 'Sağ Orta — Sığ Turkuaz Su',
         explanation:
@@ -471,9 +566,15 @@ export const MODUL1_GEOGRAPHY_CASES = [
       },
       {
         id: 'c4-3',
-        x: 50,
-        y: 82,
-        radius: 10,
+        x: 58,
+        y: 84,
+        radius: 12,
+        hitZones: [
+          { x: 45, y: 86, r: 11 },
+          { x: 58, y: 83, r: 12 },
+          { x: 71, y: 86, r: 12 },
+          { x: 76, y: 92, r: 9 },
+        ],
         title: 'Renkli Tropikal Okyanus Mercan Resifleri ve Deniz Yıldızları',
         region: 'Alt Orta — Berrak Su Altı',
         explanation:

@@ -27,6 +27,7 @@ import {
 } from '../data/modul4Data';
 import { saveModuleInteraction } from '../services/dataAdapter';
 import { useAuth } from '../context/AuthContext';
+import { useScrollTopOnChange } from '../hooks/useScrollTopOnChange';
 
 const STEP_ITEMS = [
   { id: 1, title: 'Etkinlik 4.1', subtitle: 'Isınma ve 4 Gizli Malzeme' },
@@ -52,6 +53,8 @@ function Module4Content() {
   // Etkinlik 4.2: 5 Kazı-Kazan Sahnesi
   const [sceneIdx, setSceneIdx] = useState(0);
   const [completedScenes, setCompletedScenes] = useState({});
+
+  useScrollTopOnChange([step, sceneIdx]);
 
   // Etkinlik 4.3: Vitrin mi, Gerçek Değer mi? (6 Kart -> 2 Kutu)
   const [selectedMatchCard, setSelectedMatchCard] = useState(MODUL4_MATCHING.cards[0].id);

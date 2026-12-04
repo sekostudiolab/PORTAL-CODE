@@ -17,6 +17,39 @@ import SmartModuleImage from '../common/smart-module-image';
 import Web2EmbedCard from '../common/web2-embed-card';
 import { saveModuleInteraction } from '../../services/dataAdapter';
 
+function clamp(val, min, max) {
+  return Math.min(max, Math.max(min, val));
+}
+
+function findBestMatchedFlaw(flawsList, xPct, yPct, pointerType) {
+  const touchBonus = pointerType === 'touch' || pointerType === 'pen' ? 2.0 : 0.5;
+  const edgeBonus = xPct <= 10 || xPct >= 90 || yPct <= 10 || yPct >= 90 ? 1.5 : 0;
+
+  let bestFlaw = null;
+  let bestScore = Infinity;
+
+  for (const flaw of flawsList) {
+    const zones =
+      Array.isArray(flaw.hitZones) && flaw.hitZones.length > 0
+        ? flaw.hitZones
+        : [{ x: flaw.x, y: flaw.y, r: flaw.radius || 10 }];
+
+    for (const z of zones) {
+      const effR = (z.r || flaw.radius || 10) + touchBonus + edgeBonus;
+      const dist = Math.hypot(xPct - z.x, yPct - z.y);
+      if (dist <= effR) {
+        const norm = dist / effR;
+        if (norm < bestScore) {
+          bestScore = norm;
+          bestFlaw = flaw;
+        }
+      }
+    }
+  }
+
+  return bestFlaw;
+}
+
 export default function EvidenceMagnifier({
   caseItem,
   detectiveCode,
@@ -29,13 +62,16 @@ export default function EvidenceMagnifier({
   const stageRef = useRef(null);
   const glanceStartRef = useRef(performance.now());
   const caseStartRef = useRef(performance.now());
+  const activePointerIdRef = useRef(null);
+  const isAimingRef = useRef(false);
+  const wrongTimerRef = useRef(null);
 
   const [firstGlance, setFirstGlance] = useState(null); // { choice, fooled, ms }
   const [foundFlawIds, setFoundFlawIds] = useState([]);
   const [wrongClicks, setWrongClicks] = useState(0);
-  const [missMarker, setMissMarker] = useState(null);
+  const [wrongMarker, setWrongMarker] = useState(null); // { x, y, id }
   const [feedback, setFeedback] = useState('');
-  const [lensPos, setLensPos] = useState({ active: false, xPct: 50, yPct: 50, pxX: 0, pxY: 0 });
+  const [aimState, setAimState] = useState(null); // { xPct, yPct, pxX, pxY, stageW, stageH, rectTop, pointerType }
   const [resolvedImgSrc, setResolvedImgSrc] = useState('');
   const [caseSaved, setCaseSaved] = useState(false);
 
@@ -44,24 +80,40 @@ export default function EvidenceMagnifier({
   const [calibratedCoord, setCalibratedCoord] = useState(null);
   const [copiedCoord, setCopiedCoord] = useState(false);
 
-  // Vaka değiştiğinde mikro adımları sıfırla
+  // Vaka değiştiğinde tüm geçici durumları sıfırla
   useEffect(() => {
     glanceStartRef.current = performance.now();
     caseStartRef.current = performance.now();
+    activePointerIdRef.current = null;
+    isAimingRef.current = false;
+    if (wrongTimerRef.current) {
+      window.clearTimeout(wrongTimerRef.current);
+      wrongTimerRef.current = null;
+    }
+
     setFirstGlance(null);
     setFoundFlawIds([]);
     setWrongClicks(0);
-    setMissMarker(null);
+    setWrongMarker(null);
     setFeedback('');
-    setLensPos({ active: false, xPct: 50, yPct: 50, pxX: 0, pxY: 0 });
+    setAimState(null);
     setCaseSaved(false);
     setCalibratedCoord(null);
     setCopiedCoord(false);
   }, [caseItem.id]);
 
+  useEffect(() => {
+    return () => {
+      if (wrongTimerRef.current) {
+        window.clearTimeout(wrongTimerRef.current);
+      }
+    };
+  }, []);
+
   const flaws = caseItem.flaws || [];
   const allFound = foundFlawIds.length >= flaws.length;
   const isMagnifierUnlocked = Boolean(firstGlance);
+  const canInteractWithStage = (isMagnifierUnlocked && !allFound) || (calibrationMode && isPrivileged);
 
   // 3/3 kanıt bulunduğunda vaka logunu gönder ve üst bileşene bildir
   useEffect(() => {
@@ -100,49 +152,116 @@ export default function EvidenceMagnifier({
     setFirstGlance({ choice, fooled, ms });
   };
 
-  const computeRelativeCoords = (clientX, clientY) => {
+  const computePointerPoint = (clientX, clientY) => {
     const rect = stageRef.current?.getBoundingClientRect();
     if (!rect || rect.width === 0 || rect.height === 0) return null;
-    const pxX = Math.min(rect.width, Math.max(0, clientX - rect.left));
-    const pxY = Math.min(rect.height, Math.max(0, clientY - rect.top));
+    const pxX = clamp(clientX - rect.left, 0, rect.width);
+    const pxY = clamp(clientY - rect.top, 0, rect.height);
     return {
       pxX,
       pxY,
       xPct: (pxX / rect.width) * 100,
       yPct: (pxY / rect.height) * 100,
+      stageW: rect.width,
+      stageH: rect.height,
+      rectTop: rect.top,
     };
   };
 
-  const handlePointerInspect = (clientX, clientY) => {
-    const coords = computeRelativeCoords(clientX, clientY);
-    if (!coords) return;
-
+  const evaluateAimRelease = (xPct, yPct, pointerType) => {
     if (calibrationMode && isPrivileged) {
-      const next = { x: Math.round(coords.xPct), y: Math.round(coords.yPct) };
+      const next = { x: Math.round(xPct), y: Math.round(yPct) };
       setCalibratedCoord(next);
       setCopiedCoord(false);
+      setFeedback(`Kalibrasyon koordinatı alındı: { x: ${next.x}, y: ${next.y} }`);
       return;
     }
 
     if (!isMagnifierUnlocked || allFound) return;
 
-    const matched = flaws.find((flaw) => {
-      const dx = coords.xPct - flaw.x;
-      const dy = coords.yPct - flaw.y;
-      return Math.hypot(dx, dy) <= flaw.radius;
-    });
+    const unfoundFlaws = flaws.filter((f) => !foundFlawIds.includes(f.id));
+    const matchedUnfound = findBestMatchedFlaw(unfoundFlaws, xPct, yPct, pointerType);
 
-    if (matched) {
-      if (!foundFlawIds.includes(matched.id)) {
-        setFoundFlawIds((prev) => [...prev, matched.id]);
-      }
-      setMissMarker(null);
-      setFeedback(`Kanıt Yakalandı: ${matched.title}`);
-    } else {
-      setWrongClicks((prev) => prev + 1);
-      setMissMarker({ xPct: coords.xPct, yPct: coords.yPct });
-      setFeedback('Burada dönem/doğa hatası yok, büyüteçle başka bir bölgeyi incele!');
+    if (matchedUnfound) {
+      setFoundFlawIds((prev) => [...prev, matchedUnfound.id]);
+      setWrongMarker(null);
+      setFeedback(`Kanıt Yakalandı: ${matchedUnfound.title}`);
+      return;
     }
+
+    const foundFlaws = flaws.filter((f) => foundFlawIds.includes(f.id));
+    const matchedAlreadyFound = findBestMatchedFlaw(foundFlaws, xPct, yPct, pointerType);
+
+    if (matchedAlreadyFound) {
+      setWrongMarker(null);
+      setFeedback('Bu kanıtı zaten tespit ettin! Büyüteç hedefini diğer gizli kanıtlara götür.');
+      return;
+    }
+
+    setWrongClicks((prev) => prev + 1);
+    const markerId = Date.now();
+    setWrongMarker({ x: xPct, y: yPct, id: markerId });
+    if (wrongTimerRef.current) {
+      window.clearTimeout(wrongTimerRef.current);
+    }
+    wrongTimerRef.current = window.setTimeout(() => {
+      setWrongMarker((cur) => (cur?.id === markerId ? null : cur));
+    }, 900);
+    setFeedback('Burada dönem veya doğa hatası yok! Görsele basılı tutup hedefi başka bölgeye sürükle.');
+  };
+
+  const handlePointerDown = (e) => {
+    if (e.pointerType === 'mouse' && e.button !== 0) return;
+    if (!canInteractWithStage) return;
+
+    e.preventDefault();
+    try {
+      e.currentTarget.setPointerCapture(e.pointerId);
+    } catch {
+      // Bazı tarayıcı ortamlarında yoksay
+    }
+
+    activePointerIdRef.current = e.pointerId;
+    isAimingRef.current = true;
+    const pt = computePointerPoint(e.clientX, e.clientY);
+    if (pt) {
+      setAimState({ ...pt, pointerType: e.pointerType || 'mouse' });
+    }
+  };
+
+  const handlePointerMove = (e) => {
+    if (!isAimingRef.current || e.pointerId !== activePointerIdRef.current) return;
+    e.preventDefault();
+    const pt = computePointerPoint(e.clientX, e.clientY);
+    if (pt) {
+      setAimState({ ...pt, pointerType: e.pointerType || 'mouse' });
+    }
+  };
+
+  const handlePointerUp = (e) => {
+    if (!isAimingRef.current || e.pointerId !== activePointerIdRef.current) return;
+    e.preventDefault();
+    try {
+      e.currentTarget.releasePointerCapture(e.pointerId);
+    } catch {
+      // Yoksay
+    }
+
+    isAimingRef.current = false;
+    activePointerIdRef.current = null;
+    const pt = computePointerPoint(e.clientX, e.clientY);
+    setAimState(null);
+
+    if (pt) {
+      evaluateAimRelease(pt.xPct, pt.yPct, e.pointerType || 'mouse');
+    }
+  };
+
+  const handlePointerCancel = (e) => {
+    if (e.pointerId !== activePointerIdRef.current) return;
+    isAimingRef.current = false;
+    activePointerIdRef.current = null;
+    setAimState(null);
   };
 
   const handleCopyCoord = async () => {
@@ -157,6 +276,37 @@ export default function EvidenceMagnifier({
   };
 
   const variantTone = caseItem.tab === 'tarih' ? 'history' : 'nature';
+  const loupeBgSrc = resolvedImgSrc || caseItem.imageUrl;
+
+  // Yüzen 2,6x büyüteç geometrisi
+  let loupeGeo = null;
+  if (aimState && loupeBgSrc) {
+    const Z = 2.6;
+    const L = aimState.stageW < 520 ? 136 : 156;
+    let loupeX = clamp(aimState.pxX, L / 2 - 6, aimState.stageW - L / 2 + 6);
+    let loupeY = aimState.pxY - (L / 2 + 44);
+
+    // Üst kenara veya üst menüye çok yaklaşırsa karşı yatay tarafa al
+    if (aimState.rectTop + loupeY - L / 2 < 72) {
+      if (aimState.pxX < aimState.stageW * 0.5) {
+        loupeX = Math.min(aimState.stageW - L / 2 + 6, aimState.pxX + L / 2 + 42);
+      } else {
+        loupeX = Math.max(L / 2 - 6, aimState.pxX - L / 2 - 42);
+      }
+      loupeY = clamp(aimState.pxY + 12, L / 2 - 6, aimState.stageH - L / 2 + 6);
+    }
+
+    loupeGeo = {
+      Z,
+      L,
+      loupeX,
+      loupeY,
+      bgWidth: aimState.stageW * Z,
+      bgHeight: aimState.stageH * Z,
+      bgPosX: L / 2 - aimState.pxX * Z,
+      bgPosY: L / 2 - aimState.pxY * Z,
+    };
+  }
 
   return (
     <div className="space-y-6">
@@ -203,8 +353,8 @@ export default function EvidenceMagnifier({
         {isPrivileged && calibrationMode && (
           <div className="rounded-2xl bg-amber-50 border border-amber-300 px-4 py-3 flex flex-wrap items-center justify-between gap-3 text-xs text-amber-950">
             <div>
-              <strong>Kalibrasyon Aktif:</strong> Görselin üzerinde herhangi bir noktaya tıklayarak tam yüzdelik
-              koordinatı alabilirsiniz. (Test sırasında büyüteci kilitlemez.)
+              <strong>Kalibrasyon Aktif:</strong> Görselin üzerinde basılı tutup büyüteçle hedefle ve bırak; tam yüzdelik
+              koordinatı alabilirsin.
             </div>
             {calibratedCoord && (
               <div className="flex items-center gap-2">
@@ -246,7 +396,7 @@ export default function EvidenceMagnifier({
             ) : (
               <span className="rounded-full bg-amber-100 text-amber-900 px-3 py-0.5 text-xs font-bold inline-flex items-center gap-1">
                 <Lock className="w-3 h-3" />
-                Seçim yapılınca 2,5x Büyüteç açılır
+                Seçim yapılınca 2,6x Büyüteç açılır
               </span>
             )}
           </div>
@@ -280,129 +430,161 @@ export default function EvidenceMagnifier({
           {firstGlance && (
             <p className="text-xs text-slate-700 leading-relaxed">
               {firstGlance.fooled
-                ? 'İlk bakışta gerçek gibi görünmesi normal! Parlak ışık ve bütünlük Algoritmik Göz Kamaşması yaratır. Şimdi aşağıdaki 2,5x Büyüteç ile 3 gizli kanıtı yakala!'
-                : 'Harika şüphe refleksi! Şimdi aşağıdaki 2,5x Büyüteç ile görseli tarayıp 3 somut kanıtı işaretleyerek kanıtla!'}
+                ? 'İlk bakışta gerçek gibi görünmesi normal! Parlak ışık ve bütünlük Algoritmik Göz Kamaşması yaratır. Şimdi görsele basılı tutup büyüteç hedefini 3 gizli kanıta götür ve bırak!'
+                : 'Harika şüphe refleksi! Şimdi görsele basılı tutup büyüteçteki hedef işaretini 3 somut kanıtın üstüne götür ve parmağını çek!'}
             </p>
           )}
         </div>
 
-        {/* MİKRO ADIM 2: Görsel + 2,5x Dairesel Büyüteç Sahnesi */}
+        {/* Büyüteç Kullanım İpucu Şeridi */}
+        {canInteractWithStage && !allFound && (
+          <div className="rounded-xl bg-cyan-50 border border-cyan-200 px-3.5 py-2.5 text-xs text-cyan-950 flex items-center gap-2">
+            <Crosshair className="w-4 h-4 text-cyan-700 shrink-0" />
+            <span>
+              <strong>Nasıl Kullanılır:</strong> Görselin üzerinde <strong>basılı tut</strong> → parmağının üstünde açılan{' '}
+              <strong>2,6x büyüteçteki hedef işaretini (+)</strong> kanıtın üzerine götür → <strong>bıraktığında</strong> taranır!
+            </span>
+          </div>
+        )}
+
+        {/* MİKRO ADIM 2: Görsel + Yüzen 2,6x Hedefli Büyüteç Sahnesi (Dış Kapsayıcı overflow-visible) */}
         <div
           ref={stageRef}
-          role="button"
-          tabIndex={0}
-          onMouseMove={(e) => {
-            if (!isMagnifierUnlocked && !calibrationMode) return;
-            const c = computeRelativeCoords(e.clientX, e.clientY);
-            if (c) setLensPos({ active: true, ...c });
-          }}
-          onMouseLeave={() => setLensPos((prev) => ({ ...prev, active: false }))}
-          onClick={(e) => handlePointerInspect(e.clientX, e.clientY)}
-          onTouchStart={(e) => {
-            if (!isMagnifierUnlocked && !calibrationMode) return;
-            const touch = e.touches[0];
-            if (!touch) return;
-            const c = computeRelativeCoords(touch.clientX, touch.clientY);
-            if (c) setLensPos({ active: true, ...c });
-          }}
-          onTouchMove={(e) => {
-            if (!isMagnifierUnlocked && !calibrationMode) return;
-            const touch = e.touches[0];
-            if (!touch) return;
-            const c = computeRelativeCoords(touch.clientX, touch.clientY);
-            if (c) setLensPos({ active: true, ...c });
-          }}
-          onTouchEnd={(e) => {
-            const touch = e.changedTouches[0];
-            if (touch) handlePointerInspect(touch.clientX, touch.clientY);
-          }}
-          onKeyDown={(e) => {
-            if (e.key === 'Enter' && isMagnifierUnlocked) {
-              setFeedback('Lütfen görsel üzerinde şüpheli noktaya tıkla veya dokun.');
-            }
-          }}
-          className={`relative w-full aspect-[16/10] rounded-2xl overflow-hidden border-2 border-slate-300 bg-slate-900 select-none touch-none ${
-            isMagnifierUnlocked || calibrationMode ? 'cursor-crosshair' : 'cursor-default'
+          role="application"
+          aria-label={`${caseItem.title} büyüteç inceleme sahnesi`}
+          onPointerDown={handlePointerDown}
+          onPointerMove={handlePointerMove}
+          onPointerUp={handlePointerUp}
+          onPointerCancel={handlePointerCancel}
+          onContextMenu={(e) => e.preventDefault()}
+          onDragStart={(e) => e.preventDefault()}
+          style={{ WebkitTouchCallout: 'none', WebkitUserSelect: 'none' }}
+          className={`relative w-full aspect-[1376/768] select-none touch-none overflow-visible ${
+            canInteractWithStage ? 'cursor-crosshair' : 'cursor-default'
           }`}
         >
-          <SmartModuleImage
-            src={caseItem.imageUrl}
-            alt={caseItem.title}
-            title={caseItem.title}
-            subtitle={caseItem.fakeHeadline}
-            badge={`${caseItem.code} • ${caseItem.tabLabel}`}
-            variant={variantTone}
-            aspect="16/10"
-            targets={flaws}
-            onResolvedSrc={setResolvedImgSrc}
-            className="w-full h-full object-fill pointer-events-none"
-          />
-
-          {/* Büyüteç Kilitli İken Şeffaf Bilgi Şeridi (Görsel Tam Net Görünür!) */}
-          {!isMagnifierUnlocked && !calibrationMode && (
-            <div className="absolute bottom-3 left-3 right-3 rounded-xl bg-slate-950/80 text-white px-4 py-2.5 text-xs flex items-center justify-between gap-2 pointer-events-none">
-              <span>Görseli tam netliğiyle incele; yukarıdaki İlk Bakış sorusunu yanıtlayınca 2,5x büyüteç açılacak.</span>
-              <Lock className="w-4 h-4 text-amber-300 shrink-0" />
-            </div>
-          )}
-
-          {/* Kalibrasyon Modu Hedef Önizleme Noktaları */}
-          {calibrationMode &&
-            flaws.map((flaw) => (
-              <div
-                key={`cal-${flaw.id}`}
-                style={{ left: `${flaw.x}%`, top: `${flaw.y}%` }}
-                className="absolute -translate-x-1/2 -translate-y-1/2 w-8 h-8 rounded-full border-2 border-amber-400 bg-amber-400/20 pointer-events-none flex items-center justify-center"
-              >
-                <span className="font-mono text-[10px] font-bold text-amber-200">{flaw.id.split('-')[1]}</span>
-              </div>
-            ))}
-
-          {/* Bulunan Hatalar için Yeşil Dedektif Halkaları */}
-          {flaws.map((flaw) => {
-            if (!foundFlawIds.includes(flaw.id)) return null;
-            return (
-              <div
-                key={flaw.id}
-                style={{ left: `${flaw.x}%`, top: `${flaw.y}%` }}
-                className="absolute -translate-x-1/2 -translate-y-1/2 w-12 h-12 rounded-full border-4 border-emerald-400 bg-emerald-500/20 shadow-lg pointer-events-none flex items-center justify-center"
-              >
-                <CheckCircle2 className="w-5 h-5 text-emerald-200 drop-shadow" />
-              </div>
-            );
-          })}
-
-          {/* Yanlış Tıklama Halkası */}
-          {missMarker && (
-            <div
-              style={{ left: `${missMarker.xPct}%`, top: `${missMarker.yPct}%` }}
-              className="absolute -translate-x-1/2 -translate-y-1/2 w-10 h-10 rounded-full border-2 border-rose-400 bg-rose-500/20 pointer-events-none animate-ping"
+          {/* İç Görsel Çerçevesi (Köşe yuvarlatma & overflow-hidden sadece burada!) */}
+          <div className="relative w-full h-full rounded-2xl overflow-hidden border-2 border-slate-300 bg-slate-900 shadow-sm">
+            <SmartModuleImage
+              src={caseItem.imageUrl}
+              alt={caseItem.title}
+              title={caseItem.title}
+              subtitle={caseItem.fakeHeadline}
+              badge={`${caseItem.code} • ${caseItem.tabLabel}`}
+              variant={variantTone}
+              aspect="16/9"
+              targets={flaws}
+              onResolvedSrc={setResolvedImgSrc}
+              className="w-full h-full object-fill pointer-events-none select-none"
             />
+
+            {/* Büyüteç Kilitli İken Şeffaf Bilgi Şeridi */}
+            {!isMagnifierUnlocked && !calibrationMode && (
+              <div className="absolute bottom-3 left-3 right-3 rounded-xl bg-slate-950/80 text-white px-4 py-2.5 text-xs flex items-center justify-between gap-2 pointer-events-none">
+                <span>Görseli tam netliğiyle incele; yukarıdaki İlk Bakış sorusunu yanıtlayınca 2,6x büyüteç açılacak.</span>
+                <Lock className="w-4 h-4 text-amber-300 shrink-0" />
+              </div>
+            )}
+
+            {/* Kalibrasyon Modu Hedef Önizleme Noktaları */}
+            {calibrationMode &&
+              flaws.map((flaw) => (
+                <div
+                  key={`cal-${flaw.id}`}
+                  style={{ left: `${flaw.x}%`, top: `${flaw.y}%` }}
+                  className="absolute -translate-x-1/2 -translate-y-1/2 w-8 h-8 rounded-full border-2 border-amber-400 bg-amber-400/20 pointer-events-none flex items-center justify-center"
+                >
+                  <span className="font-mono text-[10px] font-bold text-amber-200">{flaw.id.split('-')[1]}</span>
+                </div>
+              ))}
+
+            {/* Bulunan Hatalar için Yeşil Dedektif Halkaları */}
+            {flaws.map((flaw) => {
+              if (!foundFlawIds.includes(flaw.id)) return null;
+              return (
+                <div
+                  key={flaw.id}
+                  style={{ left: `${flaw.x}%`, top: `${flaw.y}%` }}
+                  className="absolute -translate-x-1/2 -translate-y-1/2 w-11 h-11 sm:w-12 sm:h-12 rounded-full border-4 border-emerald-400 bg-emerald-500/25 shadow-lg pointer-events-none flex items-center justify-center"
+                >
+                  <CheckCircle2 className="w-5 h-5 text-emerald-100 drop-shadow" />
+                </div>
+              );
+            })}
+
+            {/* Yanlış Bırakma Darbesi (900ms) */}
+            {wrongMarker && (
+              <div
+                key={wrongMarker.id}
+                style={{ left: `${wrongMarker.x}%`, top: `${wrongMarker.y}%` }}
+                className="absolute -translate-x-1/2 -translate-y-1/2 w-10 h-10 rounded-full border-2 border-rose-400 bg-rose-500/25 pointer-events-none flex items-center justify-center animate-ping"
+              >
+                <span className="w-2 h-2 rounded-full bg-rose-500" />
+              </div>
+            )}
+          </div>
+
+          {/* Hedef Bağlantı Çizgisi ve Zemin İşaret Noktası */}
+          {aimState && loupeGeo && canInteractWithStage && (
+            <svg
+              aria-hidden="true"
+              className="absolute inset-0 w-full h-full overflow-visible pointer-events-none z-20"
+            >
+              <line
+                x1={aimState.pxX}
+                y1={aimState.pxY}
+                x2={loupeGeo.loupeX}
+                y2={loupeGeo.loupeY}
+                stroke="#22d3ee"
+                strokeWidth="2"
+                strokeDasharray="4 3"
+              />
+              <circle
+                cx={aimState.pxX}
+                cy={aimState.pxY}
+                r="8"
+                fill="rgba(34, 211, 238, 0.22)"
+                stroke="#ffffff"
+                strokeWidth="2"
+              />
+              <circle cx={aimState.pxX} cy={aimState.pxY} r="3" fill="#f43f5e" />
+            </svg>
           )}
 
-          {/* 2,5x Dairesel Büyüteç Lensi */}
-          {lensPos.active && (isMagnifierUnlocked || calibrationMode) && resolvedImgSrc && (
+          {/* Yüzen 2,6x Hedefli Dairesel Büyüteç Lensi (Köşelerde Asla Kesilmez, Parmağın Üstünde Açılır) */}
+          {aimState && loupeGeo && canInteractWithStage && (
             <div
               style={{
-                left: `${lensPos.pxX}px`,
-                top: `${lensPos.pxY}px`,
-                backgroundImage: `url("${resolvedImgSrc}")`,
-                backgroundSize: '250% 250%',
-                backgroundPosition: `${lensPos.xPct}% ${lensPos.yPct}%`,
+                width: `${loupeGeo.L}px`,
+                height: `${loupeGeo.L}px`,
+                left: `${loupeGeo.loupeX - loupeGeo.L / 2}px`,
+                top: `${loupeGeo.loupeY - loupeGeo.L / 2}px`,
+                backgroundImage: `url("${loupeBgSrc}")`,
                 backgroundRepeat: 'no-repeat',
+                backgroundSize: `${loupeGeo.bgWidth}px ${loupeGeo.bgHeight}px`,
+                backgroundPosition: `${loupeGeo.bgPosX}px ${loupeGeo.bgPosY}px`,
               }}
-              className="absolute -translate-x-1/2 -translate-y-1/2 w-36 h-36 rounded-full border-4 border-white shadow-2xl pointer-events-none ring-2 ring-shield-blue"
+              data-testid="evidence-loupe"
+              className="absolute rounded-full border-4 border-white bg-slate-950 shadow-2xl pointer-events-none ring-2 ring-cyan-400 z-30 overflow-hidden"
             >
-              <Crosshair className="w-4 h-4 text-sky-400/80 absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2" />
-              <span className="absolute bottom-1 left-1/2 -translate-x-1/2 bg-slate-900/85 text-white font-mono text-[10px] px-1.5 py-0.5 rounded">
-                2,5x
+              {/* Merkez Nişangâh Artı (+) ve Hedef Halkası */}
+              <div className="absolute inset-x-0 top-1/2 h-px bg-cyan-300/80 -translate-y-1/2 pointer-events-none" />
+              <div className="absolute inset-y-0 left-1/2 w-px bg-cyan-300/80 -translate-x-1/2 pointer-events-none" />
+              <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-5 h-5 rounded-full border-2 border-rose-500 shadow pointer-events-none flex items-center justify-center">
+                <span className="w-1.5 h-1.5 rounded-full bg-rose-500 ring-1 ring-white" />
+              </div>
+
+              <span className="absolute bottom-1.5 left-1/2 -translate-x-1/2 whitespace-nowrap bg-slate-950/90 text-cyan-200 font-mono text-[10px] font-bold px-2 py-0.5 rounded-full border border-cyan-400/40">
+                {calibrationMode
+                  ? `X:${aimState.xPct.toFixed(1)}% Y:${aimState.yPct.toFixed(1)}%`
+                  : '2,6x • Bırak → Tara'}
               </span>
             </div>
           )}
         </div>
 
-        {/* Anlık Geri Bildirim & Yanlış Tıklama Sayacı */}
-        {feedback && (
+        {/* Anlık Geri Bildirim & Yanlış Deneme Sayacı */}
+        {(feedback || wrongClicks > 0) && (
           <div
             className={`rounded-2xl border px-4 py-3 text-xs sm:text-sm flex items-center justify-between gap-2 ${
               feedback.startsWith('Kanıt')
@@ -416,9 +598,11 @@ export default function EvidenceMagnifier({
               ) : (
                 <AlertCircle className="w-4 h-4 text-amber-600 shrink-0" />
               )}
-              <span>{feedback}</span>
+              <span>{feedback || 'Görsele basılı tutup büyüteçle kanıtları tara.'}</span>
             </div>
-            <span className="font-mono text-xs text-slate-500 shrink-0">Yanlış tıklama: {wrongClicks}</span>
+            <span data-testid="wrong-clicks-counter" className="font-mono text-xs text-slate-600 shrink-0">
+              Yanlış deneme: {wrongClicks}
+            </span>
           </div>
         )}
 

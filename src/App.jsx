@@ -4,6 +4,7 @@ import { AuthProvider } from './context/AuthContext';
 import DemoBanner from './components/layout/demo-banner';
 import Navbar from './components/layout/navbar';
 import Footer from './components/layout/footer';
+import ScrollToTop from './components/layout/scroll-to-top';
 import HomePage from './pages/home-page';
 import AuthPage from './pages/auth-page';
 import DashboardPage from './pages/dashboard-page';
@@ -27,6 +28,7 @@ export default function App() {
   return (
     <AuthProvider>
       <BrowserRouter>
+        <ScrollToTop />
         <div className="min-h-screen flex flex-col bg-slate-50 text-slate-900">
           <DemoBanner />
           <Navbar />

@@ -25,6 +25,7 @@ import {
 } from '../data/modul2Data';
 import { saveModuleInteraction } from '../services/dataAdapter';
 import { useAuth } from '../context/AuthContext';
+import { useScrollTopOnChange } from '../hooks/useScrollTopOnChange';
 
 const STEP_ITEMS = [
   { id: 1, title: 'Etkinlik 2.1', subtitle: 'Isınma ve Işığın Dili (3 Slayt)' },
@@ -50,6 +51,8 @@ function Module2Content() {
   // Etkinlik 2.2 State
   const [scenarioIdx, setScenarioIdx] = useState(0);
   const [completedScenarios, setCompletedScenarios] = useState({}); // { m2_s1: payload }
+
+  useScrollTopOnChange([step, scenarioIdx]);
 
   // Etkinlik 2.3 State
   const [selectedCrossCard, setSelectedCrossCard] = useState(MODUL2_CROSS_EXAM.cards[0].id);

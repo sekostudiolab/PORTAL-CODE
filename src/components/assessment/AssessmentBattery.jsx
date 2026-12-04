@@ -34,6 +34,7 @@ import {
 } from '../../data/assessmentData';
 import { getPhase7Assessments, savePhase7Assessment } from '../../services/dataAdapter';
 import { useAuth } from '../../context/AuthContext';
+import { useScrollTopOnChange } from '../../hooks/useScrollTopOnChange';
 
 export default function AssessmentBattery({ mode = 'pre' }) {
   const isPost = mode === 'post';
@@ -53,6 +54,8 @@ export default function AssessmentBattery({ mode = 'pre' }) {
 
   const [stage, setStage] = useState('intro'); // intro | cognitive | likert | report
   const [qIndex, setQIndex] = useState(0);
+
+  useScrollTopOnChange([stage, qIndex]);
   const [selectedIdx, setSelectedIdx] = useState(null);
   const [itemAnswers, setItemAnswers] = useState([]);
   const [likertAnswers, setLikertAnswers] = useState({});

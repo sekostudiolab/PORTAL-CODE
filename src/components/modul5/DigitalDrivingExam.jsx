@@ -14,6 +14,7 @@ import DualLayerHookVideo from '../common/dual-layer-hook-video';
 import DigitalLicenseCertificate from './DigitalLicenseCertificate';
 import { MODUL5_CONFIG, MODUL5_STOPS } from '../../data/modul5Data';
 import { saveModule5Result } from '../../services/dataAdapter';
+import { useScrollTopOnChange } from '../../hooks/useScrollTopOnChange';
 
 export default function DigitalDrivingExam({
   detectiveCode,
@@ -35,6 +36,8 @@ export default function DigitalDrivingExam({
 
   const [finishedScore, setFinishedScore] = useState(null);
   const [passed, setPassed] = useState(false);
+
+  useScrollTopOnChange([stopIdx, finishedScore]);
 
   const activeStop = MODUL5_STOPS[stopIdx] || MODUL5_STOPS[0];
 

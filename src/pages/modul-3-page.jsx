@@ -28,6 +28,7 @@ import {
 import { hookAudioEngine } from '../utils/hookAudioEngine';
 import { saveModuleInteraction } from '../services/dataAdapter';
 import { useAuth } from '../context/AuthContext';
+import { useScrollTopOnChange } from '../hooks/useScrollTopOnChange';
 
 const STEP_ITEMS = [
   { id: 1, title: 'Etkinlik 3.1', subtitle: 'Isınma ve İlk 3 Saniyenin 4 Silahı' },
@@ -54,6 +55,8 @@ function Module3Content() {
   // Etkinlik 3.2: 6 Video
   const [videoIdx, setVideoIdx] = useState(0);
   const [completedVideos, setCompletedVideos] = useState({});
+
+  useScrollTopOnChange([step, videoIdx]);
 
   // Etkinlik 3.3: 6 Kart -> 4 Kutu Safsata Eşleştirme
   const [selectedMatchCard, setSelectedMatchCard] = useState(MODUL3_MATCHING.cards[0].id);

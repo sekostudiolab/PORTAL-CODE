@@ -29,6 +29,7 @@ import {
 } from '../data/modul1Data';
 import { saveModuleInteraction } from '../services/dataAdapter';
 import { useAuth } from '../context/AuthContext';
+import { useScrollTopOnChange } from '../hooks/useScrollTopOnChange';
 
 const STEP_ITEMS = [
   { id: 1, title: 'Etkinlik 1.1', subtitle: 'Isınma ve Dedektif Gözlüğü' },
@@ -56,6 +57,8 @@ function Module1Content() {
   const [historyIdx, setHistoryIdx] = useState(0);
   const [geoIdx, setGeoIdx] = useState(0);
   const [completedCases, setCompletedCases] = useState({}); // { m1_t1: true, ... }
+
+  useScrollTopOnChange([step, historyIdx, geoIdx]);
 
   // Etkinlik 1.4 State
   const [dragCardId, setDragCardId] = useState(null);
