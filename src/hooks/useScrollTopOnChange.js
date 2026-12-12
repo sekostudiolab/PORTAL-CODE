@@ -12,6 +12,10 @@ export function useScrollTopOnChange(deps) {
       return;
     }
 
+    if (document.documentElement.dataset.activityFullscreen === 'true') {
+      return;
+    }
+
     const rafId = window.requestAnimationFrame(() => {
       window.scrollTo({ top: 0, left: 0, behavior: 'smooth' });
     });

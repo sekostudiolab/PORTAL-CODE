@@ -15,6 +15,8 @@ export default function DualLayerHookVideo({
   interactive3S = false,
   transcript = '',
   onFreeze,
+  compact = false,
+  fullscreenTrigger = null,
 }) {
   const videoRef = useRef(null);
   const startWallRef = useRef(performance.now());
@@ -130,9 +132,21 @@ export default function DualLayerHookVideo({
   };
 
   return (
-    <div className="space-y-3">
-      <div className="w-full max-w-[300px] mx-auto rounded-[2rem] bg-slate-950 p-2.5 shadow-xl border-4 border-slate-800">
-        <div className="relative aspect-[9/16] rounded-[1.5rem] overflow-hidden bg-slate-900">
+    <div className={compact ? 'h-full w-full flex flex-col items-center justify-center gap-2' : 'space-y-3'}>
+      <div
+        className={
+          compact
+            ? 'flex-1 min-h-0 w-full flex flex-col items-center justify-center gap-2'
+            : 'w-full max-w-[300px] mx-auto rounded-[2rem] bg-slate-950 p-2.5 shadow-xl border-4 border-slate-800'
+        }
+      >
+        <div
+          className={
+            compact
+              ? 'relative flex-1 min-h-0 aspect-[9/16] max-w-full rounded-2xl overflow-hidden bg-slate-900 border-2 border-slate-700'
+              : 'relative aspect-[9/16] rounded-[1.5rem] overflow-hidden bg-slate-900'
+          }
+        >
           {/* Katman 1: Sessiz MP4 */}
           {!videoFailed && (
             <video
@@ -178,14 +192,22 @@ export default function DualLayerHookVideo({
           )}
 
           {/* Üst Bilgi Barı */}
-          <div className="relative z-10 flex items-center justify-between px-3 pt-2.5 text-[10px] font-mono text-white">
+          <div
+            className={`relative z-10 flex items-center gap-1.5 flex-wrap px-2.5 pt-2.5 text-[10px] font-mono text-white ${
+              fullscreenTrigger ? 'pr-24 justify-start' : 'justify-between'
+            }`}
+          >
             <span className="rounded-full bg-black/65 px-2 py-0.5 font-bold">
               {code} • {currentTime.toFixed(1)}s / {duration}s
             </span>
             <span className="rounded-full bg-black/65 px-2 py-0.5 text-teal-300 font-bold">
-              {videoFailed ? 'Poster Simülasyon' : 'MP4 + 3S Ses'}
+              {videoFailed ? 'Simülasyon' : 'MP4 + 3S'}
             </span>
           </div>
+
+          {fullscreenTrigger && (
+            <div className="absolute top-2.5 right-2.5 z-20">{fullscreenTrigger}</div>
+          )}
 
           {/* Kinetik Türkçe Alt Yazılar */}
           {!frozenMuted && (playing || endedWithoutFreeze) && activeCue && (
@@ -244,23 +266,23 @@ export default function DualLayerHookVideo({
         </div>
 
         {/* Alt Kontrol Çubuğu */}
-        <div className="pt-2.5 px-1 space-y-2">
+        <div className={compact ? 'w-full max-w-[290px] shrink-0 flex flex-wrap gap-1.5' : 'pt-2.5 px-1 space-y-2'}>
           {!frozenMuted && (
-            <div className="flex gap-2">
+            <div className={compact ? 'flex-1 flex gap-1.5' : 'flex gap-2'}>
               {!playing ? (
                 <button
                   type="button"
                   onClick={handleStart}
-                  className="flex-1 inline-flex items-center justify-center gap-1.5 rounded-xl bg-immune-teal text-white py-2.5 text-xs font-bold hover:bg-teal-600 transition"
+                  className="flex-1 inline-flex items-center justify-center gap-1.5 rounded-xl bg-immune-teal text-white py-2 px-3 text-xs font-bold hover:bg-teal-600 transition"
                 >
-                  <Play className="w-4 h-4" />
-                  {hasStartedOnce ? 'Tekrar Oynat' : 'Videoyu Başlat'}
+                  <Play className="w-3.5 h-3.5" />
+                  {hasStartedOnce ? 'Tekrar' : 'Başlat'}
                 </button>
               ) : (
                 <button
                   type="button"
                   onClick={handleStopAndReset}
-                  className="flex-1 inline-flex items-center justify-center gap-1.5 rounded-xl bg-slate-800 text-slate-200 py-2.5 text-xs font-semibold hover:bg-slate-700 transition"
+                  className="flex-1 inline-flex items-center justify-center gap-1.5 rounded-xl bg-slate-800 text-slate-200 py-2 px-3 text-xs font-semibold hover:bg-slate-700 transition"
                 >
                   <RotateCcw className="w-3.5 h-3.5" />
                   Başa Al
@@ -274,25 +296,35 @@ export default function DualLayerHookVideo({
               type="button"
               disabled={!playing && !endedWithoutFreeze}
               onClick={handleFreezeAndMute}
-              className={`w-full inline-flex items-center justify-center gap-2 rounded-xl py-2.5 text-xs font-extrabold border-2 transition ${
+              className={`${compact ? 'flex-1 px-2.5' : 'w-full'} inline-flex items-center justify-center gap-1.5 rounded-xl py-2 text-xs font-extrabold border-2 transition ${
                 playing || endedWithoutFreeze
                   ? 'border-rose-400 bg-rose-600 text-white hover:bg-rose-700 animate-pulse shadow-md'
                   : 'border-slate-700 bg-slate-800/60 text-slate-400 cursor-not-allowed'
               }`}
             >
-              <Pause className="w-4 h-4" />
-              [S]ABİTLE & SESSİZE AL
+              <Pause className="w-3.5 h-3.5 shrink-0" />
+              <span className="truncate">[S]ABİTLE & SESSİZE AL</span>
             </button>
           )}
         </div>
       </div>
 
       {interactive3S && frozenMuted && transcript && (
-        <div className="rounded-2xl bg-slate-100 border border-slate-300 p-4 text-xs sm:text-sm text-slate-900">
-          <span className="font-mono text-[11px] font-bold uppercase tracking-wider text-slate-600 block mb-1">
+        <div
+          className={
+            compact
+              ? 'w-full shrink-0 rounded-xl bg-slate-900 border border-slate-700 px-3 py-2 text-[11px] text-slate-100'
+              : 'rounded-2xl bg-slate-100 border border-slate-300 p-4 text-xs sm:text-sm text-slate-900'
+          }
+        >
+          <span
+            className={`font-mono text-[10px] font-bold uppercase tracking-wider block mb-0.5 ${
+              compact ? 'text-teal-300' : 'text-slate-600'
+            }`}
+          >
             Siyah-Beyaz Yalın Metin (Gürültü Temizlendi)
           </span>
-          <p className="font-semibold leading-relaxed">“{transcript}”</p>
+          <p className="font-semibold leading-snug">“{transcript}”</p>
         </div>
       )}
     </div>

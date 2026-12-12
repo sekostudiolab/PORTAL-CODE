@@ -14,6 +14,7 @@ import {
 import AuthGuard from '../components/layout/auth-guard';
 import SmartModuleImage from '../components/common/smart-module-image';
 import Web2EmbedCard from '../components/common/web2-embed-card';
+import ActivityFullscreenShell, { FullscreenTriggerButton } from '../components/common/activity-fullscreen-shell';
 import TripleContextCurtain from '../components/modul2/triple-context-curtain';
 import {
   MODUL2_BANNER,
@@ -289,88 +290,42 @@ function Module2Content() {
       {/* ETKİNLİK 2.1 — ISINMA ("AYNI KEDİ, İKİ HİKÂYE") + IŞIĞIN DİLİ (3 SLAYT) */}
       {step === 1 && (
         <div className="space-y-8">
-          <section className="rounded-3xl bg-white border border-slate-200 p-6 sm:p-8 lab-card-shadow space-y-5">
-            <div>
-              <span className="text-xs font-bold uppercase tracking-wider text-shield-blue">
-                Bölüm A • Mini Deney: "Aynı Kedi, İki Hikâye"
-              </span>
-              <h2 className="mt-1 font-display font-extrabold text-xl text-slate-900">
-                Işık Değişince Hikâye Nasıl Değişir?
-              </h2>
-              <p className="mt-2 text-sm text-slate-700 leading-relaxed">{MODUL2_WARMUP.instruction}</p>
-            </div>
-
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
-              <div className="rounded-2xl border border-slate-200 overflow-hidden bg-slate-900">
-                <div className="aspect-[16/10]">
-                  <SmartModuleImage
-                    src={MODUL2_WARMUP.images.a}
-                    alt="Soğuk ve Tekinsiz Işık Kedisi"
-                    title="Kare A — Bahçe Duvarındaki Kedi"
-                    subtitle="Soğuk / Tekinsiz Çerçeve"
-                    badge="SOL KARE • SOĞUK IŞIK"
-                    tone="cold"
-                    aspect="16/10"
-                    className="w-full h-full object-cover"
-                  />
-                </div>
+          <ActivityFullscreenShell
+            badge="2.1A"
+            title="Aynı Kedi, İki Hikâye"
+            statusText={warmupChoice ? 'Seçildi' : 'İlk Bakış'}
+            resetScrollKey={warmupChoice}
+            normalWrapperClassName="rounded-3xl bg-white border border-slate-200 p-6 sm:p-8 lab-card-shadow space-y-5"
+            normalBodyClassName="space-y-5"
+            renderNormalHeader={() => (
+              <div>
+                <span className="text-xs font-bold uppercase tracking-wider text-shield-blue">
+                  Bölüm A • Mini Deney: "Aynı Kedi, İki Hikâye"
+                </span>
+                <h2 className="mt-1 font-display font-extrabold text-xl text-slate-900">
+                  Işık Değişince Hikâye Nasıl Değişir?
+                </h2>
+                <p className="mt-2 text-sm text-slate-700 leading-relaxed">{MODUL2_WARMUP.instruction}</p>
               </div>
-              <div className="rounded-2xl border border-slate-200 overflow-hidden bg-slate-900">
-                <div className="aspect-[16/10]">
-                  <SmartModuleImage
-                    src={MODUL2_WARMUP.images.b}
-                    alt="Sıcak ve Halo Işıklı Kedi"
-                    title="Kare B — Bahçe Duvarındaki Kedi"
-                    subtitle="Sıcak / Halo Çerçevesi"
-                    badge="SAĞ KARE • SICAK HALO"
-                    tone="warm"
-                    aspect="16/10"
-                    className="w-full h-full object-cover"
+            )}
+            renderStage={({ isFullscreen, toggleFullscreen }) => (
+              <div className={`relative w-full ${isFullscreen ? 'h-full flex items-center justify-center' : ''}`}>
+                {!isFullscreen && (
+                  <FullscreenTriggerButton
+                    isFullscreen={isFullscreen}
+                    onClick={toggleFullscreen}
+                    className="absolute top-3 right-3 z-20"
                   />
-                </div>
-              </div>
-            </div>
+                )}
 
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
-              {MODUL2_WARMUP.options.map((opt) => {
-                const picked = warmupChoice === opt.id;
-                return (
-                  <button
-                    key={opt.id}
-                    type="button"
-                    disabled={Boolean(warmupChoice)}
-                    onClick={() => handleWarmupOption(opt)}
-                    className={`text-left rounded-2xl border p-4 text-xs sm:text-sm font-semibold transition ${
-                      picked
-                        ? 'border-immune-teal bg-teal-50 text-teal-950 ring-2 ring-teal-200'
-                        : 'border-slate-200 bg-slate-50 text-slate-800 hover:bg-white disabled:opacity-60'
-                    }`}
-                  >
-                    {opt.label}
-                  </button>
-                );
-              })}
-            </div>
-
-            {/* Seçim sonrası Ham Referans Kare (2.1C) ile 3'lü önizleme ve geri bildirim */}
-            {warmupChoice && (
-              <div className="space-y-4 pt-2">
-                <div className="rounded-2xl bg-emerald-50 border border-emerald-300 p-5 text-sm text-emerald-950 leading-relaxed">
-                  <strong className="block mb-1 font-display">Büyük Keşif: Piksel Önyargısı!</strong>
-                  {MODUL2_WARMUP.feedback}
-                </div>
-
-                <div className="rounded-2xl bg-slate-50 border border-slate-200 p-4 space-y-3">
-                  <span className="text-xs font-bold uppercase tracking-wider text-slate-600 block">
-                    Mini 3’lü Geçiş Önizlemesi (Soğuk A • Ham Gün Işığı C • Sıcak Halo B)
-                  </span>
-                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                {isFullscreen && warmupChoice ? (
+                  <div className="grid grid-cols-3 gap-2.5 w-full max-w-5xl">
                     {[
                       { src: MODUL2_WARMUP.images.a, label: 'A: Soğuk / Tekinsiz', tone: 'cold' },
-                      { src: MODUL2_WARMUP.images.c, label: 'C: Ham Gün Işığı (Referans)', tone: 'neutral' },
+                      { src: MODUL2_WARMUP.images.c, label: 'C: Ham Gün Işığı', tone: 'neutral' },
                       { src: MODUL2_WARMUP.images.b, label: 'B: Sıcak / Halo', tone: 'warm' },
                     ].map((tile) => (
-                      <div key={tile.label} className="rounded-xl overflow-hidden border border-slate-200 bg-white">
+                      <div key={tile.label} className="rounded-xl overflow-hidden border border-slate-700 bg-slate-900">
                         <div className="aspect-[16/10]">
                           <SmartModuleImage
                             src={tile.src}
@@ -383,14 +338,129 @@ function Module2Content() {
                             className="w-full h-full object-cover"
                           />
                         </div>
-                        <div className="px-3 py-2 text-xs font-bold text-slate-800 text-center">{tile.label}</div>
+                        <div className="px-2 py-1.5 text-[11px] font-bold text-white text-center">{tile.label}</div>
                       </div>
                     ))}
                   </div>
-                </div>
+                ) : (
+                  <div
+                    className={`grid w-full ${
+                      isFullscreen ? 'grid-cols-2 gap-3 max-w-4xl' : 'grid-cols-1 md:grid-cols-2 gap-5'
+                    }`}
+                  >
+                    <div className="rounded-2xl border border-slate-200 overflow-hidden bg-slate-900">
+                      <div className="aspect-[16/10]">
+                        <SmartModuleImage
+                          src={MODUL2_WARMUP.images.a}
+                          alt="Soğuk ve Tekinsiz Işık Kedisi"
+                          title="Kare A — Bahçe Duvarındaki Kedi"
+                          subtitle="Soğuk / Tekinsiz Çerçeve"
+                          badge="SOL KARE • SOĞUK IŞIK"
+                          tone="cold"
+                          aspect="16/10"
+                          className="w-full h-full object-cover"
+                        />
+                      </div>
+                    </div>
+                    <div className="rounded-2xl border border-slate-200 overflow-hidden bg-slate-900">
+                      <div className="aspect-[16/10]">
+                        <SmartModuleImage
+                          src={MODUL2_WARMUP.images.b}
+                          alt="Sıcak ve Halo Işıklı Kedi"
+                          title="Kare B — Bahçe Duvarındaki Kedi"
+                          subtitle="Sıcak / Halo Çerçevesi"
+                          badge="SAĞ KARE • SICAK HALO"
+                          tone="warm"
+                          aspect="16/10"
+                          className="w-full h-full object-cover"
+                        />
+                      </div>
+                    </div>
+                  </div>
+                )}
               </div>
             )}
-          </section>
+            renderControls={({ isFullscreen, exitFullscreen }) => (
+              <div className="space-y-4">
+                {isFullscreen && (
+                  <p className="text-xs text-slate-700 leading-relaxed">{MODUL2_WARMUP.instruction}</p>
+                )}
+
+                <div className={`grid grid-cols-1 ${isFullscreen ? '' : 'md:grid-cols-3'} gap-2.5`}>
+                  {MODUL2_WARMUP.options.map((opt) => {
+                    const picked = warmupChoice === opt.id;
+                    return (
+                      <button
+                        key={opt.id}
+                        type="button"
+                        disabled={Boolean(warmupChoice)}
+                        onClick={() => handleWarmupOption(opt)}
+                        className={`text-left rounded-2xl border p-3.5 text-xs sm:text-sm font-semibold transition ${
+                          picked
+                            ? 'border-immune-teal bg-teal-50 text-teal-950 ring-2 ring-teal-200'
+                            : 'border-slate-200 bg-slate-50 text-slate-800 hover:bg-white disabled:opacity-60'
+                        }`}
+                      >
+                        {opt.label}
+                      </button>
+                    );
+                  })}
+                </div>
+
+                {/* Seçim sonrası Ham Referans Kare (2.1C) ile 3'lü önizleme ve geri bildirim */}
+                {warmupChoice && (
+                  <div className="space-y-4 pt-1">
+                    <div className="rounded-2xl bg-emerald-50 border border-emerald-300 p-4 text-xs sm:text-sm text-emerald-950 leading-relaxed space-y-3">
+                      <div>
+                        <strong className="block mb-1 font-display">Büyük Keşif: Piksel Önyargısı!</strong>
+                        {MODUL2_WARMUP.feedback}
+                      </div>
+                      {isFullscreen && (
+                        <button
+                          type="button"
+                          onClick={exitFullscreen}
+                          className="w-full rounded-xl bg-lab-navy text-white px-4 py-2 text-xs font-bold hover:bg-shield-blue transition"
+                        >
+                          Tam Ekrandan Çık &amp; Devam Et
+                        </button>
+                      )}
+                    </div>
+
+                    {!isFullscreen && (
+                      <div className="rounded-2xl bg-slate-50 border border-slate-200 p-4 space-y-3">
+                        <span className="text-xs font-bold uppercase tracking-wider text-slate-600 block">
+                          Mini 3’lü Geçiş Önizlemesi (Soğuk A • Ham Gün Işığı C • Sıcak Halo B)
+                        </span>
+                        <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                          {[
+                            { src: MODUL2_WARMUP.images.a, label: 'A: Soğuk / Tekinsiz', tone: 'cold' },
+                            { src: MODUL2_WARMUP.images.c, label: 'C: Ham Gün Işığı (Referans)', tone: 'neutral' },
+                            { src: MODUL2_WARMUP.images.b, label: 'B: Sıcak / Halo', tone: 'warm' },
+                          ].map((tile) => (
+                            <div key={tile.label} className="rounded-xl overflow-hidden border border-slate-200 bg-white">
+                              <div className="aspect-[16/10]">
+                                <SmartModuleImage
+                                  src={tile.src}
+                                  alt={tile.label}
+                                  title="Aynı Kedi"
+                                  subtitle={tile.label}
+                                  badge={tile.label}
+                                  tone={tile.tone}
+                                  aspect="16/10"
+                                  className="w-full h-full object-cover"
+                                />
+                              </div>
+                              <div className="px-3 py-2 text-xs font-bold text-slate-800 text-center">{tile.label}</div>
+                            </div>
+                          ))}
+                        </div>
+                      </div>
+                    )}
+                  </div>
+                )}
+              </div>
+            )}
+          />
 
           {/* Bölüm B: Işığın Dili — 3 Altın Kural Slaytları */}
           <section className="rounded-3xl bg-white border border-slate-200 p-6 sm:p-8 lab-card-shadow space-y-5">

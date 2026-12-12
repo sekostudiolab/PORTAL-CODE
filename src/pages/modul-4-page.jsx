@@ -16,6 +16,7 @@ import {
 import AuthGuard from '../components/layout/auth-guard';
 import SmartModuleImage from '../components/common/smart-module-image';
 import Web2EmbedCard from '../components/common/web2-embed-card';
+import ActivityFullscreenShell, { FullscreenTriggerButton } from '../components/common/activity-fullscreen-shell';
 import ScratchRealityCanvas from '../components/modul4/scratch-reality-canvas';
 import {
   MODUL4_BANNER,
@@ -297,61 +298,45 @@ function Module4Content() {
       {step === 1 && (
         <div className="space-y-8">
           {/* Bölüm A: Kusursuz Köşe, Gizli Kadraj */}
-          <section className="rounded-3xl bg-white border border-slate-200 p-6 sm:p-8 lab-card-shadow space-y-5">
-            <div>
-              <span className="text-xs font-bold uppercase tracking-wider text-rose-600">
-                Bölüm A • {MODUL4_WARMUP.title}
-              </span>
-              <h2 className="mt-1 font-display font-extrabold text-xl text-slate-900">
-                Kadrajın Dışında Ne Saklanıyor?
-              </h2>
-              <p className="mt-2 text-sm text-slate-700 leading-relaxed">{MODUL4_WARMUP.instruction}</p>
-            </div>
-
-            {!warmupGuess ? (
-              <div className="space-y-4">
-                <div className="relative rounded-2xl overflow-hidden border-2 border-slate-200 bg-slate-900 aspect-[16/9] max-w-3xl mx-auto">
-                  <SmartModuleImage
-                    src={MODUL4_WARMUP.stagedImage}
-                    alt="Kusursuz Çalışma Köşesi Vitrini"
-                    title="Kusursuz Köşe (Vitrin)"
-                    subtitle={MODUL4_WARMUP.stagedCaption}
-                    badge="4.1A • VİTRİN KARESİ"
-                    tone="staged"
-                    aspect="16/9"
-                    className="w-full h-full object-cover"
-                  />
-                </div>
-                <div className="max-w-3xl mx-auto rounded-2xl bg-amber-50 border border-amber-200 px-4 py-3 text-xs sm:text-sm text-amber-950 font-medium text-center">
-                  Sahte Paylaşım Metni: “{MODUL4_WARMUP.stagedCaption}”
-                </div>
-                <div className="grid grid-cols-1 md:grid-cols-3 gap-3 max-w-4xl mx-auto">
-                  {MODUL4_WARMUP.options.map((opt) => (
-                    <button
-                      key={opt.id}
-                      type="button"
-                      onClick={() => handleWarmupOption(opt)}
-                      className="text-left rounded-2xl border border-slate-200 bg-slate-50 hover:border-shield-blue hover:bg-blue-50 p-4 text-xs sm:text-sm font-semibold text-slate-800 transition"
-                    >
-                      {opt.label}
-                    </button>
-                  ))}
-                </div>
+          <ActivityFullscreenShell
+            badge="4.1A"
+            title="Kusursuz Köşe, Gizli Kadraj"
+            statusText={warmupGuess ? 'Keşfedildi' : 'Tahmin'}
+            resetScrollKey={Boolean(warmupGuess)}
+            normalWrapperClassName="rounded-3xl bg-white border border-slate-200 p-6 sm:p-8 lab-card-shadow space-y-5"
+            normalBodyClassName="space-y-5"
+            renderNormalHeader={() => (
+              <div>
+                <span className="text-xs font-bold uppercase tracking-wider text-rose-600">
+                  Bölüm A • {MODUL4_WARMUP.title}
+                </span>
+                <h2 className="mt-1 font-display font-extrabold text-xl text-slate-900">
+                  Kadrajın Dışında Ne Saklanıyor?
+                </h2>
+                <p className="mt-2 text-sm text-slate-700 leading-relaxed">{MODUL4_WARMUP.instruction}</p>
               </div>
-            ) : (
-              <div className="space-y-5">
-                {/* Seçim Sonrası: Kadrajı Genişlet / Gerçeği Gör Geçişi */}
-                <div className="max-w-3xl mx-auto space-y-3">
-                  <div className="relative rounded-2xl overflow-hidden border-2 border-emerald-400 bg-slate-900 aspect-[16/9]">
-                    <SmartModuleImage
-                      src={MODUL4_WARMUP.stagedImage}
-                      alt="Kusursuz Köşe (Vitrin)"
-                      title="4.1A • Kusursuz Köşe (Vitrin)"
-                      badge="4.1A • VİTRİN"
-                      tone="staged"
-                      aspect="16/9"
-                      className="w-full h-full object-cover"
-                    />
+            )}
+            renderStage={({ isFullscreen, toggleFullscreen }) => (
+              <div
+                className={`relative rounded-2xl overflow-hidden border-2 bg-slate-900 ${
+                  isFullscreen
+                    ? 'stage-fit-16-9 border-slate-700'
+                    : `aspect-[16/9] max-w-3xl mx-auto w-full ${warmupGuess ? 'border-emerald-400' : 'border-slate-200'}`
+                }`}
+              >
+                <SmartModuleImage
+                  src={MODUL4_WARMUP.stagedImage}
+                  alt="Kusursuz Çalışma Köşesi Vitrini"
+                  title="Kusursuz Köşe (Vitrin)"
+                  subtitle={MODUL4_WARMUP.stagedCaption}
+                  badge="4.1A • VİTRİN KARESİ"
+                  tone="staged"
+                  aspect="16/9"
+                  className="w-full h-full object-cover"
+                />
+
+                {warmupGuess && (
+                  <>
                     <div
                       className="absolute inset-0 transition-opacity duration-200"
                       style={{ opacity: warmupRevealPct / 100 }}
@@ -370,45 +355,108 @@ function Module4Content() {
                     <div className="absolute top-3 left-3 z-10 rounded-full bg-slate-950/85 text-white px-3 py-1 text-xs font-bold">
                       {warmupRevealPct >= 50 ? 'Açılan Kare: Gerçek Kadraj (4.1B)' : 'İlk Kare: Vitrin Köşesi (4.1A)'}
                     </div>
-                  </div>
+                  </>
+                )}
 
-                  <div className="rounded-2xl bg-slate-50 border border-slate-200 p-4 space-y-2.5">
-                    <div className="flex flex-wrap items-center justify-between gap-2 text-xs font-bold text-slate-800">
-                      <span className="inline-flex items-center gap-1.5 text-shield-blue">
-                        <SlidersHorizontal className="w-4 h-4" />
-                        Kadrajı Genişlet / Gerçeği Gör Sürgüsü
-                      </span>
-                      <button
-                        type="button"
-                        onClick={() => setWarmupRevealPct((p) => (p >= 50 ? 0 : 100))}
-                        className="inline-flex items-center gap-1.5 rounded-lg bg-lab-navy text-white px-3 py-1.5 text-xs font-bold hover:bg-shield-blue transition"
-                      >
-                        <Expand className="w-3.5 h-3.5" />
-                        {warmupRevealPct >= 50 ? 'Vitrini Tekrar Gör' : 'Kadrajı Genişlet / Gerçeği Gör'}
-                      </button>
-                    </div>
-                    <input
-                      type="range"
-                      min={0}
-                      max={100}
-                      value={warmupRevealPct}
-                      onChange={(e) => setWarmupRevealPct(Number(e.target.value))}
-                      className="w-full accent-shield-blue cursor-pointer"
-                    />
-                    <div className="flex justify-between text-[11px] font-bold text-slate-500">
-                      <span>4.1A • Vitrin Köşesi</span>
-                      <span>4.1B • Gerçek Kadraj</span>
-                    </div>
-                  </div>
-                </div>
-
-                <div className="rounded-2xl bg-emerald-50 border border-emerald-300 p-5 text-sm text-emerald-950 leading-relaxed">
-                  <strong className="block mb-1 font-display">Büyük Keşif: Kurgulanmış Kusursuzluk!</strong>
-                  {MODUL4_WARMUP.feedback}
-                </div>
+                {!isFullscreen && (
+                  <FullscreenTriggerButton
+                    isFullscreen={isFullscreen}
+                    onClick={toggleFullscreen}
+                    className="absolute top-3 right-3 z-20"
+                  />
+                )}
               </div>
             )}
-          </section>
+            renderStageFooter={({ isFullscreen }) =>
+              warmupGuess ? (
+                <div
+                  className={
+                    isFullscreen
+                      ? 'shrink-0 rounded-xl bg-slate-900 border border-slate-700 px-3 py-2 text-white space-y-1.5'
+                      : 'max-w-3xl mx-auto w-full mt-3 rounded-2xl bg-slate-50 border border-slate-200 p-4 space-y-2.5'
+                  }
+                >
+                  <div
+                    className={`flex flex-wrap items-center justify-between gap-2 text-xs font-bold ${
+                      isFullscreen ? 'text-slate-100' : 'text-slate-800'
+                    }`}
+                  >
+                    <span className={`inline-flex items-center gap-1.5 ${isFullscreen ? 'text-cyan-300' : 'text-shield-blue'}`}>
+                      <SlidersHorizontal className="w-4 h-4" />
+                      Kadrajı Genişlet / Gerçeği Gör Sürgüsü
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() => setWarmupRevealPct((p) => (p >= 50 ? 0 : 100))}
+                      className="inline-flex items-center gap-1.5 rounded-lg bg-lab-navy text-white px-3 py-1.5 text-xs font-bold hover:bg-shield-blue transition"
+                    >
+                      <Expand className="w-3.5 h-3.5" />
+                      {warmupRevealPct >= 50 ? 'Vitrini Tekrar Gör' : 'Kadrajı Genişlet / Gerçeği Gör'}
+                    </button>
+                  </div>
+                  <input
+                    type="range"
+                    min={0}
+                    max={100}
+                    value={warmupRevealPct}
+                    onChange={(e) => setWarmupRevealPct(Number(e.target.value))}
+                    className={`w-full cursor-pointer ${isFullscreen ? 'accent-cyan-400' : 'accent-shield-blue'}`}
+                  />
+                  <div
+                    className={`flex justify-between text-[11px] font-bold ${
+                      isFullscreen ? 'text-slate-400' : 'text-slate-500'
+                    }`}
+                  >
+                    <span>4.1A • Vitrin Köşesi</span>
+                    <span>4.1B • Gerçek Kadraj</span>
+                  </div>
+                </div>
+              ) : null
+            }
+            renderControls={({ isFullscreen, exitFullscreen }) => (
+              <div className="space-y-4">
+                {isFullscreen && (
+                  <p className="text-xs text-slate-700 leading-relaxed">{MODUL4_WARMUP.instruction}</p>
+                )}
+
+                {!warmupGuess ? (
+                  <div className="space-y-3">
+                    <div className="max-w-3xl mx-auto rounded-2xl bg-amber-50 border border-amber-200 px-4 py-3 text-xs sm:text-sm text-amber-950 font-medium text-center">
+                      Sahte Paylaşım Metni: “{MODUL4_WARMUP.stagedCaption}”
+                    </div>
+                    <div className={`grid grid-cols-1 ${isFullscreen ? '' : 'md:grid-cols-3 max-w-4xl mx-auto'} gap-2.5`}>
+                      {MODUL4_WARMUP.options.map((opt) => (
+                        <button
+                          key={opt.id}
+                          type="button"
+                          onClick={() => handleWarmupOption(opt)}
+                          className="text-left rounded-2xl border border-slate-200 bg-slate-50 hover:border-shield-blue hover:bg-blue-50 p-3.5 text-xs sm:text-sm font-semibold text-slate-800 transition"
+                        >
+                          {opt.label}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                ) : (
+                  <div className="rounded-2xl bg-emerald-50 border border-emerald-300 p-4 text-xs sm:text-sm text-emerald-950 leading-relaxed space-y-3">
+                    <div>
+                      <strong className="block mb-1 font-display">Büyük Keşif: Kurgulanmış Kusursuzluk!</strong>
+                      {MODUL4_WARMUP.feedback}
+                    </div>
+                    {isFullscreen && (
+                      <button
+                        type="button"
+                        onClick={exitFullscreen}
+                        className="w-full rounded-xl bg-lab-navy text-white px-4 py-2 text-xs font-bold hover:bg-shield-blue transition"
+                      >
+                        Tam Ekrandan Çık &amp; Devam Et
+                      </button>
+                    )}
+                  </div>
+                )}
+              </div>
+            )}
+          />
 
           {/* Bölüm B: Kusursuzluk Mutfağının 4 Gizli Malzemesi */}
           <section className="rounded-3xl bg-white border border-slate-200 p-6 sm:p-8 lab-card-shadow space-y-5">
@@ -521,7 +569,6 @@ function Module4Content() {
           </div>
 
           <ScratchRealityCanvas
-            key={activeScene.id}
             caseItem={activeScene}
             detectiveCode={user.detective_code}
             onCaseComplete={handleSceneComplete}

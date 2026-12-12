@@ -11,6 +11,7 @@ import {
 } from 'lucide-react';
 import SmartModuleImage from '../common/smart-module-image';
 import DualLayerHookVideo from '../common/dual-layer-hook-video';
+import ActivityFullscreenShell, { FullscreenTriggerButton } from '../common/activity-fullscreen-shell';
 import DigitalLicenseCertificate from './DigitalLicenseCertificate';
 import { MODUL5_CONFIG, MODUL5_STOPS } from '../../data/modul5Data';
 import { saveModule5Result } from '../../services/dataAdapter';
@@ -240,116 +241,166 @@ export default function DigitalDrivingExam({
 
   // AKTİF PARKUR DURAK EKRANI
   return (
-    <div className="space-y-6">
-      {/* 8 Duraklık "Dijital Şehir Parkuru" İlerleme Göstergesi + Anlık Puan */}
-      <div className="rounded-2xl bg-white border border-slate-200 p-4 shadow-sm space-y-3">
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <span className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-shield-blue">
-            <Compass className="w-4 h-4" />
-            Dijital Şehir Parkuru • Durak {stopIdx + 1} / {MODUL5_STOPS.length}
-          </span>
-          <div className="flex items-center gap-3 text-xs font-mono font-bold">
-            <span className="text-slate-500">Baraj: {MODUL5_CONFIG.passThreshold}</span>
-            <span className="rounded-xl bg-slate-900 text-amber-300 px-3 py-1">
-              Anlık Puan: {liveScore} / 100
+    <ActivityFullscreenShell
+      active={finishedScore === null}
+      badge={activeStop.id}
+      title={activeStop.title}
+      statusText={`Durak ${stopIdx + 1}/${MODUL5_STOPS.length} • ${liveScore} P`}
+      resetScrollKey={stopIdx}
+      normalWrapperClassName="space-y-6"
+      normalBodyClassName="rounded-3xl bg-white border border-slate-200 p-5 sm:p-8 lab-card-shadow grid grid-cols-1 lg:grid-cols-12 gap-6 items-start"
+      normalStageWrapperClassName="lg:col-span-5 space-y-3"
+      normalControlsWrapperClassName="lg:col-span-7 space-y-5"
+      renderNormalHeader={() => (
+        <div className="rounded-2xl bg-white border border-slate-200 p-4 shadow-sm space-y-3">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <span className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-shield-blue">
+              <Compass className="w-4 h-4" />
+              Dijital Şehir Parkuru • Durak {stopIdx + 1} / {MODUL5_STOPS.length}
             </span>
+            <div className="flex items-center gap-3 text-xs font-mono font-bold">
+              <span className="text-slate-500">Baraj: {MODUL5_CONFIG.passThreshold}</span>
+              <span className="rounded-xl bg-slate-900 text-amber-300 px-3 py-1">
+                Anlık Puan: {liveScore} / 100
+              </span>
+            </div>
+          </div>
+
+          <div className="grid grid-cols-4 sm:grid-cols-8 gap-2">
+            {MODUL5_STOPS.map((st, idx) => {
+              const done = stopOutcomes[st.id];
+              const active = idx === stopIdx;
+              return (
+                <div
+                  key={st.id}
+                  className={`rounded-xl border px-2.5 py-2 text-center font-mono text-xs font-bold transition ${
+                    active
+                      ? 'border-shield-blue bg-blue-50 text-shield-blue ring-2 ring-blue-200'
+                      : done
+                        ? done.isCorrect
+                          ? 'border-emerald-300 bg-emerald-50 text-emerald-800'
+                          : 'border-rose-300 bg-rose-50 text-rose-800'
+                        : 'border-slate-200 bg-slate-50 text-slate-400'
+                  }`}
+                >
+                  <Flag className="w-3 h-3 mx-auto mb-0.5" />
+                  {st.id}
+                </div>
+              );
+            })}
           </div>
         </div>
-
-        <div className="grid grid-cols-4 sm:grid-cols-8 gap-2">
-          {MODUL5_STOPS.map((st, idx) => {
-            const done = stopOutcomes[st.id];
-            const active = idx === stopIdx;
-            return (
-              <div
-                key={st.id}
-                className={`rounded-xl border px-2.5 py-2 text-center font-mono text-xs font-bold transition ${
-                  active
-                    ? 'border-shield-blue bg-blue-50 text-shield-blue ring-2 ring-blue-200'
-                    : done
-                      ? done.isCorrect
-                        ? 'border-emerald-300 bg-emerald-50 text-emerald-800'
-                        : 'border-rose-300 bg-rose-50 text-rose-800'
-                      : 'border-slate-200 bg-slate-50 text-slate-400'
-                }`}
-              >
-                <Flag className="w-3 h-3 mx-auto mb-0.5" />
-                {st.id}
-              </div>
-            );
-          })}
-        </div>
-      </div>
-
-      {/* Aktif Durak Kartı */}
-      <div className="rounded-3xl bg-white border border-slate-200 p-5 sm:p-8 lab-card-shadow grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-        {/* Sol: Görsel veya Çift Katmanlı 9:16 Video */}
-        <div className="lg:col-span-5 space-y-3">
-          {activeStop.mediaType === 'video' ? (
-            <DualLayerHookVideo
-              itemId={`exam-${attemptCount}-${activeStop.id}`}
-              code={activeStop.id}
+      )}
+      renderStage={({ isFullscreen, toggleFullscreen }) =>
+        activeStop.mediaType === 'video' ? (
+          <DualLayerHookVideo
+            itemId={`exam-${attemptCount}-${activeStop.id}`}
+            code={activeStop.id}
+            title={activeStop.title}
+            videoUrl={activeStop.videoUrl}
+            posterUrl={activeStop.posterUrl}
+            duration={activeStop.duration}
+            audioProfile={activeStop.audioProfile}
+            kineticCues={activeStop.kineticCues}
+            interactive3S={Boolean(activeStop.requires3S)}
+            transcript={activeStop.transcript}
+            compact={isFullscreen}
+            fullscreenTrigger={
+              !isFullscreen ? (
+                <FullscreenTriggerButton isFullscreen={isFullscreen} onClick={toggleFullscreen} />
+              ) : null
+            }
+            onFreeze={(ms) => setFreezeMap((prev) => ({ ...prev, [activeStop.id]: ms }))}
+          />
+        ) : (
+          <div
+            className={
+              isFullscreen
+                ? 'relative stage-fit-16-9 rounded-xl overflow-hidden border border-slate-700 bg-slate-900'
+                : 'relative rounded-2xl overflow-hidden border border-slate-200 bg-slate-900 aspect-[16/9]'
+            }
+          >
+            <SmartModuleImage
+              src={activeStop.imageUrl}
+              alt={activeStop.title}
               title={activeStop.title}
-              videoUrl={activeStop.videoUrl}
-              posterUrl={activeStop.posterUrl}
-              duration={activeStop.duration}
-              audioProfile={activeStop.audioProfile}
-              kineticCues={activeStop.kineticCues}
-              interactive3S={Boolean(activeStop.requires3S)}
-              transcript={activeStop.transcript}
-              onFreeze={(ms) => setFreezeMap((prev) => ({ ...prev, [activeStop.id]: ms }))}
+              subtitle={activeStop.moduleTag}
+              badge={activeStop.id}
+              aspect="16/9"
+              className="w-full h-full object-cover"
             />
-          ) : (
-            <div className="rounded-2xl overflow-hidden border border-slate-200 bg-slate-900 aspect-[16/9]">
-              <SmartModuleImage
-                src={activeStop.imageUrl}
-                alt={activeStop.title}
-                title={activeStop.title}
-                subtitle={activeStop.moduleTag}
-                badge={activeStop.id}
-                aspect="16/9"
-                className="w-full h-full object-cover"
+            {!isFullscreen && (
+              <FullscreenTriggerButton
+                isFullscreen={isFullscreen}
+                onClick={toggleFullscreen}
+                className="absolute top-3 right-3 z-20"
               />
-            </div>
-          )}
+            )}
+          </div>
+        )
+      }
+      renderStageFooter={({ isFullscreen }) =>
+        activeStop.topHeadline || activeStop.neutralText || activeStop.captionText ? (
+          <div className={isFullscreen ? 'shrink-0 space-y-1.5' : 'space-y-2.5 mt-2.5'}>
+            {activeStop.topHeadline && (
+              <div
+                className={
+                  isFullscreen
+                    ? 'rounded-xl bg-slate-900 border border-rose-500/40 px-3 py-1.5 text-[11px] font-bold text-rose-200'
+                    : 'rounded-xl bg-rose-50 border border-rose-200 px-3.5 py-2.5 text-xs font-bold text-rose-900'
+                }
+              >
+                {activeStop.topHeadline}
+              </div>
+            )}
 
-          {activeStop.topHeadline && (
-            <div className="rounded-xl bg-rose-50 border border-rose-200 px-3.5 py-2.5 text-xs font-bold text-rose-900">
-              {activeStop.topHeadline}
-            </div>
-          )}
+            {activeStop.neutralText && (
+              <div
+                className={
+                  isFullscreen
+                    ? 'rounded-xl bg-slate-900 border border-blue-500/40 px-3 py-1.5 text-[11px] text-slate-100'
+                    : 'rounded-xl bg-blue-50 border border-blue-200 px-3.5 py-2.5 text-xs sm:text-sm text-slate-900'
+                }
+              >
+                <strong className={isFullscreen ? 'text-cyan-300 mr-1' : 'mr-1'}>Nötr Bilgi / Etiket:</strong>“
+                {activeStop.neutralText}”
+              </div>
+            )}
 
-          {activeStop.neutralText && (
-            <div className="rounded-xl bg-blue-50 border border-blue-200 px-3.5 py-2.5 text-xs sm:text-sm text-slate-900">
-              <strong>Nötr Bilgi / Etiket:</strong> “{activeStop.neutralText}”
-            </div>
-          )}
-
-          {activeStop.captionText && (
-            <div className="rounded-xl bg-slate-100 border border-slate-200 px-3.5 py-2.5 text-xs sm:text-sm text-slate-800">
-              Paylaşım Yazısı: “{activeStop.captionText}”
-            </div>
-          )}
-        </div>
-
-        {/* Sağ: Senaryo, 3 Akılcı Seçenek + Dürtü Tuzağı */}
-        <div className="lg:col-span-7 space-y-5">
+            {activeStop.captionText && (
+              <div
+                className={
+                  isFullscreen
+                    ? 'rounded-xl bg-slate-900 border border-slate-700 px-3 py-1.5 text-[11px] text-slate-200'
+                    : 'rounded-xl bg-slate-100 border border-slate-200 px-3.5 py-2.5 text-xs sm:text-sm text-slate-800'
+                }
+              >
+                Paylaşım Yazısı: “{activeStop.captionText}”
+              </div>
+            )}
+          </div>
+        ) : null
+      }
+      renderControls={({ isFullscreen }) => (
+        <div className={isFullscreen ? 'space-y-3' : 'space-y-5'}>
           <div>
             <span className="inline-block rounded-full bg-teal-50 text-immune-teal px-3 py-1 text-xs font-bold">
               {activeStop.id} • {activeStop.moduleTag}
             </span>
-            <h2 className="mt-2 font-display font-extrabold text-xl text-slate-900">{activeStop.title}</h2>
-            <p className="mt-2 text-sm text-slate-700 leading-relaxed">{activeStop.scenario}</p>
+            <h2 className="mt-1.5 font-display font-extrabold text-lg sm:text-xl text-slate-900">
+              {activeStop.title}
+            </h2>
+            <p className="mt-1.5 text-xs sm:text-sm text-slate-700 leading-relaxed">{activeStop.scenario}</p>
           </div>
 
           {activeStop.requires3S && !isVideo3SReady && !currentOutcome && (
-            <div className="rounded-2xl bg-amber-50 border border-amber-300 p-4 text-xs sm:text-sm text-amber-950 font-semibold">
-              Önce sol taraftaki kısa dikey videoyu başlatıp kırmızı <strong>[S]ABİTLE & SESSİZE AL</strong> butonuna
-              basarak gürültüyü durdur; ardından karar seçenekleri açılacaktır.
+            <div className="rounded-2xl bg-amber-50 border border-amber-300 p-3.5 text-xs sm:text-sm text-amber-950 font-semibold">
+              Önce kısa dikey videoyu başlatıp kırmızı <strong>[S]ABİTLE & SESSİZE AL</strong> butonuna basarak
+              gürültüyü durdur; ardından karar seçenekleri açılacaktır.
             </div>
           )}
 
-          <div className="space-y-2.5">
+          <div className="space-y-2">
             {activeStop.options.map((opt) => {
               const disabled = Boolean(currentOutcome) || (activeStop.requires3S && !isVideo3SReady);
               const isChosen = currentOutcome?.chosenLabel === opt.label;
@@ -370,19 +421,19 @@ export default function DigitalDrivingExam({
                   type="button"
                   disabled={disabled}
                   onClick={() => handleChooseOption(opt)}
-                  className={`w-full text-left rounded-2xl border p-4 text-xs sm:text-sm transition disabled:opacity-60 ${cardCls}`}
+                  className={`w-full text-left rounded-2xl border p-3.5 text-xs sm:text-sm transition disabled:opacity-60 ${cardCls}`}
                 >
                   {opt.label}
                 </button>
               );
             })}
 
-            {/* Dürtü Tuzağı Butonu (Her durakta cazip acele tepki tuzağı) */}
+            {/* Dürtü Tuzağı Butonu */}
             <button
               type="button"
               disabled={Boolean(currentOutcome)}
               onClick={handleClickImpulseTrap}
-              className={`w-full text-left rounded-2xl border-2 p-4 text-xs sm:text-sm font-extrabold transition flex items-center gap-2.5 ${
+              className={`w-full text-left rounded-2xl border-2 p-3.5 text-xs sm:text-sm font-extrabold transition flex items-center gap-2.5 ${
                 currentOutcome?.impulseTrap
                   ? 'border-rose-600 bg-rose-100 text-rose-950'
                   : 'border-amber-400 bg-gradient-to-r from-amber-50 to-rose-50 text-amber-950 hover:border-rose-500 disabled:opacity-50'
@@ -395,7 +446,7 @@ export default function DigitalDrivingExam({
 
           {activeFeedback && (
             <div
-              className={`rounded-2xl border p-4 text-xs sm:text-sm space-y-3 ${
+              className={`rounded-2xl border p-3.5 text-xs sm:text-sm space-y-3 ${
                 activeFeedback.isCorrect
                   ? 'bg-emerald-50 border-emerald-300 text-emerald-950'
                   : 'bg-rose-50 border-rose-300 text-rose-950'
@@ -414,7 +465,7 @@ export default function DigitalDrivingExam({
                 <button
                   type="button"
                   onClick={handleNextStop}
-                  className="inline-flex items-center gap-2 rounded-xl bg-lab-navy text-white px-5 py-2.5 text-xs sm:text-sm font-bold hover:bg-shield-blue transition"
+                  className="w-full sm:w-auto inline-flex items-center justify-center gap-2 rounded-xl bg-lab-navy text-white px-5 py-2.5 text-xs sm:text-sm font-bold hover:bg-shield-blue transition"
                 >
                   {stopIdx + 1 < MODUL5_STOPS.length ? 'Sonraki Durağa Geç' : 'Sınav Sonucunu Gör'}
                   <ArrowRight className="w-4 h-4" />
@@ -423,7 +474,7 @@ export default function DigitalDrivingExam({
             </div>
           )}
         </div>
-      </div>
-    </div>
+      )}
+    />
   );
 }

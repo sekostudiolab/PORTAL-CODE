@@ -16,6 +16,7 @@ import {
 } from 'lucide-react';
 import SmartModuleImage from '../common/smart-module-image';
 import Web2EmbedCard from '../common/web2-embed-card';
+import ActivityFullscreenShell, { FullscreenTriggerButton } from '../common/activity-fullscreen-shell';
 import { hookAudioEngine } from '../../utils/hookAudioEngine';
 import { saveModuleInteraction } from '../../services/dataAdapter';
 
@@ -227,11 +228,30 @@ export default function ThreeSReelSimulator({
         : 'bg-amber-300 text-slate-950 border-white';
 
   return (
-    <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-      {/* SOL: 9:16 DİKEY TELEFON ÇERÇEVESİ (ÇİFT KATMANLI OYNATICI) */}
-      <div className="lg:col-span-5 flex flex-col items-center">
-        <div className="w-full max-w-[330px] rounded-[2.4rem] bg-slate-950 p-3 shadow-2xl border-4 border-slate-800">
-          <div className="relative aspect-[9/16] rounded-[1.8rem] overflow-hidden bg-slate-900">
+    <ActivityFullscreenShell
+      badge={caseItem.code}
+      title={caseItem.title}
+      statusText={freezeTimeMs !== null ? `Fren: ${freezeTimeMs} ms` : `${currentTime.toFixed(1)}s / ${caseItem.duration}s`}
+      resetScrollKey={`${caseItem.id}-${stage}`}
+      normalWrapperClassName=""
+      normalBodyClassName="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start"
+      normalStageWrapperClassName="lg:col-span-5 flex flex-col items-center"
+      normalControlsWrapperClassName="lg:col-span-7 space-y-5"
+      renderStage={({ isFullscreen, toggleFullscreen }) => (
+        <div
+          className={
+            isFullscreen
+              ? 'h-full w-full max-h-full flex flex-col items-center justify-center gap-2'
+              : 'w-full max-w-[330px] rounded-[2.4rem] bg-slate-950 p-3 shadow-2xl border-4 border-slate-800'
+          }
+        >
+          <div
+            className={
+              isFullscreen
+                ? 'relative flex-1 min-h-0 aspect-[9/16] max-w-full rounded-2xl overflow-hidden bg-slate-900 border-2 border-slate-700'
+                : 'relative aspect-[9/16] rounded-[1.8rem] overflow-hidden bg-slate-900'
+            }
+          >
             {/* Katman 1: Gerçek MP4 (hata verirse otomatik Katman 2 yedeğe düşer) */}
             {!usedFallback && (
               <video
@@ -255,7 +275,7 @@ export default function ThreeSReelSimulator({
               />
             )}
 
-            {/* Katman 2: Poster + CSS Hareket / Flaş (MP4 yoksa veya yüklenemediyse görünür) */}
+            {/* Katman 2: Poster + CSS Hareket / Flaş */}
             {usedFallback && (
               <div
                 style={{ animationPlayState: stage === 'playing' ? 'running' : 'paused' }}
@@ -276,22 +296,34 @@ export default function ThreeSReelSimulator({
               </div>
             )}
 
-            {/* Görsel Şok Flaş Katmanı (Sadece oynarken, sessize alınmadan önce) */}
+            {/* Görsel Şok Flaş Katmanı */}
             {stage === 'playing' && (
               <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-rose-600/35 animate-hook-flash pointer-events-none" />
             )}
 
             {/* Üst Bilgi Barı */}
-            <div className="relative z-10 flex items-center justify-between px-3.5 pt-3 text-[11px] font-mono text-white">
-              <span className="rounded-full bg-black/65 px-2.5 py-0.5 font-bold">
+            <div
+              className={`relative z-10 flex items-center gap-1.5 flex-wrap px-3 pt-2.5 text-[10px] font-mono text-white ${
+                !isFullscreen ? 'pr-24 justify-start' : 'justify-between'
+              }`}
+            >
+              <span className="rounded-full bg-black/65 px-2 py-0.5 font-bold">
                 {caseItem.code} • {currentTime.toFixed(1)}s / {caseItem.duration}s
               </span>
-              <span className="rounded-full bg-black/65 px-2.5 py-0.5 text-teal-300 font-bold">
-                {usedFallback ? 'Simülasyon Katmanı' : 'Video Katmanı'}
+              <span className="rounded-full bg-black/65 px-2 py-0.5 text-teal-300 font-bold">
+                {usedFallback ? 'Simülasyon' : 'Video'}
               </span>
             </div>
 
-            {/* Zıplayan Türkçe Kinetik Yazılar (MP4 metinsiz olduğu için her iki katmanda senkron oynar, Sessize Al'da silinir) */}
+            {!isFullscreen && (
+              <FullscreenTriggerButton
+                isFullscreen={isFullscreen}
+                onClick={toggleFullscreen}
+                className="absolute top-2.5 right-2.5 z-20"
+              />
+            )}
+
+            {/* Zıplayan Türkçe Kinetik Yazılar */}
             {showKinetics && activeCue && (
               <div className="relative z-10 h-[72%] flex flex-col items-center justify-center px-4 text-center pointer-events-none">
                 <div
@@ -316,7 +348,7 @@ export default function ThreeSReelSimulator({
               </div>
             )}
 
-            {/* Sağ Kenar Dekoratif Sosyal Akış Süsleri (Sessize Al basılınca tamamen silinir!) */}
+            {/* Sağ Kenar Dekoratif Sosyal Akış Süsleri */}
             {!isGrayscale && (
               <div className="absolute right-3 bottom-20 z-10 flex flex-col items-center gap-3 text-white/90 pointer-events-none">
                 <div className="flex flex-col items-center text-[10px] font-mono">
@@ -346,7 +378,7 @@ export default function ThreeSReelSimulator({
           </div>
 
           {/* Alt Oynatıcı Başlat Butonu */}
-          <div className="pt-3 px-2 flex items-center justify-between gap-2">
+          <div className={isFullscreen ? 'w-full max-w-[260px] shrink-0' : 'pt-3 px-2 flex items-center justify-between gap-2'}>
             {stage === 'ready' ? (
               <button
                 type="button"
@@ -378,261 +410,263 @@ export default function ThreeSReelSimulator({
             )}
           </div>
         </div>
-      </div>
-
-      {/* SAĞ: TRAFİK IŞIĞI RENKLİ 3S KONTROL PANELİ + TRANSKRİPT OTOPSİSİ */}
-      <div className="lg:col-span-7 space-y-5">
-        <div className="rounded-3xl bg-white border border-slate-200 p-5 sm:p-6 lab-card-shadow space-y-5">
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <div>
-              <span className="rounded-full bg-amber-100 text-amber-950 px-3 py-0.5 text-xs font-bold">
-                {caseItem.code} • Zorluk: {caseItem.difficulty}
-              </span>
-              <h2 className="mt-1.5 font-display font-extrabold text-xl text-slate-900">{caseItem.title}</h2>
-            </div>
-            {freezeTimeMs !== null && (
-              <span className="rounded-xl bg-slate-900 text-amber-300 px-3 py-1.5 font-mono text-xs font-bold">
-                Fren: {freezeTimeMs} ms ({freezeTimeMs <= 3500 ? 'İlk 3 Sn!' : 'Durduruldu'})
-              </span>
-            )}
-          </div>
-
-          {endedWithoutFreeze && stage === 'ready' && (
-            <div className="rounded-2xl bg-amber-50 border border-amber-300 p-4 text-xs sm:text-sm text-amber-950 font-semibold">
-              Video bitti! Kancayı kaçırmamak için şimdi aşağıdaki kırmızı <strong>[S]ABİTLE</strong> butonuna basarak
-              incelemeye geçebilir veya videoyu tekrar başlatabilirsin.
-            </div>
-          )}
-
-          {/* Trafik Işığı 3S Butonları */}
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-            <button
-              type="button"
-              disabled={stage !== 'playing' && !endedWithoutFreeze}
-              onClick={handleSabitle}
-              className={`rounded-2xl border-2 p-4 text-left transition ${
-                stage === 'playing' || endedWithoutFreeze
-                  ? 'border-rose-500 bg-rose-600 text-white shadow-lg ring-2 ring-rose-300 animate-pulse'
-                  : freezeTimeMs !== null
-                    ? 'border-rose-200 bg-rose-50 text-rose-900'
-                    : 'border-slate-200 bg-slate-100 text-slate-400 cursor-not-allowed'
-              }`}
-            >
-              <div className="flex items-center justify-between font-mono text-xs font-extrabold">
-                <span>1. [S]ABİTLE</span>
-                <Pause className="w-4 h-4" />
-              </div>
-              <span className="block text-[11px] mt-1 opacity-90">Videoyu Dondur</span>
-            </button>
-
-            <button
-              type="button"
-              disabled={stage !== 'frozen'}
-              onClick={handleSessizeAl}
-              className={`rounded-2xl border-2 p-4 text-left transition ${
-                stage === 'frozen'
-                  ? 'border-amber-500 bg-amber-400 text-slate-950 shadow-md ring-2 ring-amber-200'
-                  : stage === 'muted' || stage === 'question' || stage === 'debunk'
-                    ? 'border-amber-200 bg-amber-50 text-amber-900'
-                    : 'border-slate-200 bg-slate-100 text-slate-400 cursor-not-allowed'
-              }`}
-            >
-              <div className="flex items-center justify-between font-mono text-xs font-extrabold">
-                <span>2. [S]ESSİZE AL</span>
-                <VolumeX className="w-4 h-4" />
-              </div>
-              <span className="block text-[11px] mt-1 opacity-90">Sesi ve Efektleri Kapat</span>
-            </button>
-
-            <button
-              type="button"
-              disabled={stage !== 'muted'}
-              onClick={handleSorgulaStart}
-              className={`rounded-2xl border-2 p-4 text-left transition ${
-                stage === 'muted'
-                  ? 'border-emerald-600 bg-emerald-600 text-white shadow-md ring-2 ring-emerald-200'
-                  : stage === 'question' || stage === 'debunk'
-                    ? 'border-emerald-200 bg-emerald-50 text-emerald-900'
-                    : 'border-slate-200 bg-slate-100 text-slate-400 cursor-not-allowed'
-              }`}
-            >
-              <div className="flex items-center justify-between font-mono text-xs font-extrabold">
-                <span>3. [S]ORGULA</span>
-                <HelpCircle className="w-4 h-4" />
-              </div>
-              <span className="block text-[11px] mt-1 opacity-90">Safsataları İşaretle</span>
-            </button>
-          </div>
-
-          {/* Aşama 1 Geri Bildirimi */}
-          {freezeTimeMs !== null && (
-            <div
-              className={`rounded-2xl border p-3.5 text-xs sm:text-sm ${
-                freezeTimeMs <= 3500
-                  ? 'bg-emerald-50 border-emerald-200 text-emerald-950'
-                  : 'bg-amber-50 border-amber-200 text-amber-950'
-              }`}
-            >
-              {freezeTimeMs <= 3500
-                ? 'Hızlı Fren! İlk 3 saniyedeki bilişsel darbeyi harika bir öz denetimle yakaladın!'
-                : 'Kanca seni biraz hızlandırdı ama durdurmayı başardın! Şimdi gürültüyü soyalım.'}
-            </div>
-          )}
-
-          {/* Aşama 2 & 3: Siyah-Beyaz Düz Metin ve Safsata Avı */}
-          {isGrayscale && (
-            <div className="rounded-2xl bg-slate-50 border border-slate-300 p-4 sm:p-5 space-y-4">
+      )}
+      renderControls={({ isFullscreen }) => (
+        <div className="space-y-4">
+          <div className={`rounded-3xl bg-white border border-slate-200 ${isFullscreen ? 'p-3.5 space-y-3.5' : 'p-5 sm:p-6 lab-card-shadow space-y-5'}`}>
+            {!isFullscreen && (
               <div className="flex flex-wrap items-center justify-between gap-2">
-                <span className="text-xs font-bold uppercase tracking-wider text-slate-700">
-                  Sade Siyah-Beyaz Konuşma Metni
-                </span>
-                {stage === 'question' && (
-                  <span className="font-mono text-xs font-bold text-shield-blue">
-                    Bulunan Safsata: {hitIds.length} / {totalFallacies}
+                <div>
+                  <span className="rounded-full bg-amber-100 text-amber-950 px-3 py-0.5 text-xs font-bold">
+                    {caseItem.code} • Zorluk: {caseItem.difficulty}
+                  </span>
+                  <h2 className="mt-1.5 font-display font-extrabold text-xl text-slate-900">{caseItem.title}</h2>
+                </div>
+                {freezeTimeMs !== null && (
+                  <span className="rounded-xl bg-slate-900 text-amber-300 px-3 py-1.5 font-mono text-xs font-bold">
+                    Fren: {freezeTimeMs} ms ({freezeTimeMs <= 3500 ? 'İlk 3 Sn!' : 'Durduruldu'})
                   </span>
                 )}
               </div>
+            )}
 
-              {stage === 'muted' && (
-                <p className="text-xs sm:text-sm font-semibold text-teal-900 bg-teal-50 border border-teal-200 rounded-xl px-3.5 py-2.5">
-                  Müzik, flaş ve zıplayan harfler gidince sözler ne kadar yalın kaldı, değil mi? Şimdi{' '}
-                  <strong>SORGULA</strong> adımına geç!
-                </p>
-              )}
+            {endedWithoutFreeze && stage === 'ready' && (
+              <div className="rounded-2xl bg-amber-50 border border-amber-300 p-3.5 text-xs sm:text-sm text-amber-950 font-semibold">
+                Video bitti! Kancayı kaçırmamak için şimdi aşağıdaki kırmızı <strong>[S]ABİTLE</strong> butonuna basarak
+                incelemeye geçebilir veya videoyu tekrar başlatabilirsin.
+              </div>
+            )}
 
-              {distractorNotice && (
-                <div className="rounded-xl bg-amber-50 border border-amber-300 p-3 text-xs text-amber-950 flex items-start gap-2">
-                  <AlertTriangle className="w-4 h-4 text-amber-700 shrink-0 mt-0.5" />
-                  <span>{distractorNotice}</span>
+            {/* Trafik Işığı 3S Butonları */}
+            <div className={`grid ${isFullscreen ? 'grid-cols-3 gap-2' : 'grid-cols-1 sm:grid-cols-3 gap-3'}`}>
+              <button
+                type="button"
+                disabled={stage !== 'playing' && !endedWithoutFreeze}
+                onClick={handleSabitle}
+                className={`rounded-2xl border-2 ${isFullscreen ? 'p-2.5' : 'p-4'} text-left transition ${
+                  stage === 'playing' || endedWithoutFreeze
+                    ? 'border-rose-500 bg-rose-600 text-white shadow-lg ring-2 ring-rose-300 animate-pulse'
+                    : freezeTimeMs !== null
+                      ? 'border-rose-200 bg-rose-50 text-rose-900'
+                      : 'border-slate-200 bg-slate-100 text-slate-400 cursor-not-allowed'
+                }`}
+              >
+                <div className="flex items-center justify-between font-mono text-[11px] sm:text-xs font-extrabold">
+                  <span>1. [S]ABİTLE</span>
+                  <Pause className="w-3.5 h-3.5 shrink-0" />
+                </div>
+                <span className="block text-[10px] sm:text-[11px] mt-0.5 opacity-90">Videoyu Dondur</span>
+              </button>
+
+              <button
+                type="button"
+                disabled={stage !== 'frozen'}
+                onClick={handleSessizeAl}
+                className={`rounded-2xl border-2 ${isFullscreen ? 'p-2.5' : 'p-4'} text-left transition ${
+                  stage === 'frozen'
+                    ? 'border-amber-500 bg-amber-400 text-slate-950 shadow-md ring-2 ring-amber-200'
+                    : stage === 'muted' || stage === 'question' || stage === 'debunk'
+                      ? 'border-amber-200 bg-amber-50 text-amber-900'
+                      : 'border-slate-200 bg-slate-100 text-slate-400 cursor-not-allowed'
+                }`}
+              >
+                <div className="flex items-center justify-between font-mono text-[11px] sm:text-xs font-extrabold">
+                  <span>2. [S]ESSİZE AL</span>
+                  <VolumeX className="w-3.5 h-3.5 shrink-0" />
+                </div>
+                <span className="block text-[10px] sm:text-[11px] mt-0.5 opacity-90">Sesi Kapat</span>
+              </button>
+
+              <button
+                type="button"
+                disabled={stage !== 'muted'}
+                onClick={handleSorgulaStart}
+                className={`rounded-2xl border-2 ${isFullscreen ? 'p-2.5' : 'p-4'} text-left transition ${
+                  stage === 'muted'
+                    ? 'border-emerald-600 bg-emerald-600 text-white shadow-md ring-2 ring-emerald-200'
+                    : stage === 'question' || stage === 'debunk'
+                      ? 'border-emerald-200 bg-emerald-50 text-emerald-900'
+                      : 'border-slate-200 bg-slate-100 text-slate-400 cursor-not-allowed'
+                }`}
+              >
+                <div className="flex items-center justify-between font-mono text-[11px] sm:text-xs font-extrabold">
+                  <span>3. [S]ORGULA</span>
+                  <HelpCircle className="w-3.5 h-3.5 shrink-0" />
+                </div>
+                <span className="block text-[10px] sm:text-[11px] mt-0.5 opacity-90">Safsata Seç</span>
+              </button>
+            </div>
+
+            {/* Aşama 1 Geri Bildirimi */}
+            {freezeTimeMs !== null && (
+              <div
+                className={`rounded-2xl border p-3 text-xs sm:text-sm ${
+                  freezeTimeMs <= 3500
+                    ? 'bg-emerald-50 border-emerald-200 text-emerald-950'
+                    : 'bg-amber-50 border-amber-200 text-amber-950'
+                }`}
+              >
+                {freezeTimeMs <= 3500
+                  ? 'Hızlı Fren! İlk 3 saniyedeki bilişsel darbeyi harika bir öz denetimle yakaladın!'
+                  : 'Kanca seni biraz hızlandırdı ama durdurmayı başardın! Şimdi gürültüyü soyalım.'}
+              </div>
+            )}
+
+            {/* Aşama 2 & 3: Siyah-Beyaz Düz Metin ve Safsata Avı */}
+            {isGrayscale && (
+              <div className="rounded-2xl bg-slate-50 border border-slate-300 p-3.5 sm:p-5 space-y-3">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <span className="text-xs font-bold uppercase tracking-wider text-slate-700">
+                    Sade Siyah-Beyaz Konuşma Metni
+                  </span>
+                  {stage === 'question' && (
+                    <span className="font-mono text-xs font-bold text-shield-blue">
+                      Bulunan Safsata: {hitIds.length} / {totalFallacies}
+                    </span>
+                  )}
+                </div>
+
+                {stage === 'muted' && (
+                  <p className="text-xs sm:text-sm font-semibold text-teal-900 bg-teal-50 border border-teal-200 rounded-xl px-3.5 py-2">
+                    Müzik, flaş ve zıplayan harfler gidince sözler ne kadar yalın kaldı, değil mi? Şimdi{' '}
+                    <strong>SORGULA</strong> adımına geç!
+                  </p>
+                )}
+
+                {distractorNotice && (
+                  <div className="rounded-xl bg-amber-50 border border-amber-300 p-3 text-xs text-amber-950 flex items-start gap-2">
+                    <AlertTriangle className="w-4 h-4 text-amber-700 shrink-0 mt-0.5" />
+                    <span>{distractorNotice}</span>
+                  </div>
+                )}
+
+                <div className="space-y-2">
+                  {caseItem.segments.map((seg) => {
+                    const found = hitIds.includes(seg.id);
+                    const clickable = stage === 'question' && !found;
+                    return (
+                      <button
+                        key={seg.id}
+                        type="button"
+                        disabled={!clickable && stage !== 'question'}
+                        onClick={() => handleSegmentClick(seg)}
+                        className={`w-full text-left rounded-xl border p-3 text-xs sm:text-sm transition ${
+                          found
+                            ? 'border-emerald-400 bg-emerald-50 text-emerald-950 font-semibold'
+                            : stage === 'question'
+                              ? 'border-slate-300 bg-white text-slate-900 hover:border-shield-blue hover:bg-blue-50/40 cursor-pointer'
+                              : 'border-slate-200 bg-white text-slate-800 cursor-default'
+                        }`}
+                      >
+                        <span className="block">“{seg.text}”</span>
+                        {found && (
+                          <span className="block mt-1.5 text-xs text-emerald-800 font-normal">
+                            ✓ {seg.reason}
+                          </span>
+                        )}
+                      </button>
+                    );
+                  })}
+                </div>
+
+                {/* 4 Seçenekli Safsata Türü Sorusu */}
+                {stage === 'question' && allFallaciesFound && (
+                  <div className="pt-3 border-t border-slate-200 space-y-2.5">
+                    <p className="text-xs sm:text-sm font-bold text-slate-900">
+                      Bu videoda kullanılan ana mantık safsatası hangisidir?
+                    </p>
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                      {caseItem.fallacyQuestion.options.map((opt, idx) => (
+                        <button
+                          key={opt}
+                          type="button"
+                          onClick={() => handleAnswerFallacyQuestion(idx)}
+                          className="text-left rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-xs font-bold text-slate-800 hover:border-shield-blue hover:bg-blue-50 transition"
+                        >
+                          {opt}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                )}
+              </div>
+            )}
+          </div>
+
+          {/* Aşama 4: "Kanca Kırıldı!" Kanıt ve Değer Kartı */}
+          {stage === 'debunk' && (
+            <div className={`rounded-3xl bg-white border-2 border-emerald-300 ${isFullscreen ? 'p-4 space-y-3' : 'p-6 lab-card-shadow space-y-4'}`}>
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-100 text-emerald-900 px-3 py-1 text-xs font-bold">
+                  <Sparkles className="w-4 h-4" />
+                  Kanca Kırıldı! • Safsata Türü:{' '}
+                  {selectedQuestionIdx === caseItem.fallacyQuestion.correctIndex ? 'Doğru ✓' : 'İncelendi'}
+                </span>
+              </div>
+
+              {selectedQuestionIdx !== caseItem.fallacyQuestion.correctIndex && (
+                <div className="rounded-xl bg-amber-50 border border-amber-200 px-3.5 py-2 text-xs text-amber-950">
+                  Doğru safsata türü:{' '}
+                  <strong>{caseItem.fallacyQuestion.options[caseItem.fallacyQuestion.correctIndex]}</strong>
                 </div>
               )}
 
-              <div className="space-y-2.5">
-                {caseItem.segments.map((seg) => {
-                  const found = hitIds.includes(seg.id);
-                  const clickable = stage === 'question' && !found;
-                  return (
-                    <button
-                      key={seg.id}
-                      type="button"
-                      disabled={!clickable && stage !== 'question'}
-                      onClick={() => handleSegmentClick(seg)}
-                      className={`w-full text-left rounded-xl border p-3.5 text-xs sm:text-sm transition ${
-                        found
-                          ? 'border-emerald-400 bg-emerald-50 text-emerald-950 font-semibold'
-                          : stage === 'question'
-                            ? 'border-slate-300 bg-white text-slate-900 hover:border-shield-blue hover:bg-blue-50/40 cursor-pointer'
-                            : 'border-slate-200 bg-white text-slate-800 cursor-default'
-                      }`}
-                    >
-                      <span className="block">“{seg.text}”</span>
-                      {found && (
-                        <span className="block mt-1.5 text-xs text-emerald-800 font-normal">
-                          ✓ {seg.reason}
-                        </span>
-                      )}
-                    </button>
-                  );
-                })}
+              <div className="flex flex-wrap gap-1.5">
+                {caseItem.weapons.map((w) => (
+                  <span key={w} className="rounded-lg bg-rose-50 border border-rose-200 text-rose-900 px-2.5 py-1 text-xs font-bold">
+                    Silah: {w}
+                  </span>
+                ))}
               </div>
 
-              {/* 4 Seçenekli Safsata Türü Sorusu */}
-              {stage === 'question' && allFallaciesFound && (
-                <div className="pt-3 border-t border-slate-200 space-y-3">
-                  <p className="text-sm font-bold text-slate-900">
-                    Bu videoda kullanılan ana mantık safsatası hangisidir?
-                  </p>
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-                    {caseItem.fallacyQuestion.options.map((opt, idx) => (
-                      <button
-                        key={opt}
-                        type="button"
-                        onClick={() => handleAnswerFallacyQuestion(idx)}
-                        className="text-left rounded-xl border border-slate-300 bg-white px-4 py-3 text-xs font-bold text-slate-800 hover:border-shield-blue hover:bg-blue-50 transition"
-                      >
-                        {opt}
-                      </button>
-                    ))}
+              {caseItem.web2EmbedUrl ? (
+                <Web2EmbedCard
+                  title={caseItem.debunkCard.title}
+                  description={caseItem.debunkCard.fact}
+                  toolLabel="Etkileşimli Web 2.0 Kartları"
+                  embedUrl={caseItem.web2EmbedUrl}
+                  fallbackSlides={[
+                    {
+                      heading: caseItem.debunkCard.title,
+                      body: caseItem.debunkCard.fact,
+                      tip: caseItem.debunkCard.valueTitle,
+                    },
+                  ]}
+                />
+              ) : (
+                <>
+                  <h3 className="font-display font-extrabold text-base sm:text-lg text-slate-900">{caseItem.debunkCard.title}</h3>
+                  <div className="rounded-2xl bg-slate-50 border border-slate-200 p-3.5 text-xs sm:text-sm text-slate-800 leading-relaxed">
+                    {caseItem.debunkCard.fact}
                   </div>
+                  <div className="rounded-2xl bg-emerald-50 border-2 border-emerald-300 p-3.5 text-xs sm:text-sm text-emerald-950 flex items-start gap-2.5">
+                    <ShieldCheck className="w-5 h-5 text-emerald-700 shrink-0 mt-0.5" />
+                    <div>
+                      <strong className="block text-emerald-900">
+                        Değerler Eğitimi Notu ({caseItem.debunkCard.valueTitle}):
+                      </strong>
+                      <span>{caseItem.debunkCard.valueNote}</span>
+                    </div>
+                  </div>
+                </>
+              )}
+
+              {onNextCase && (
+                <div className="flex justify-end">
+                  <button
+                    type="button"
+                    onClick={onNextCase}
+                    className="w-full sm:w-auto inline-flex items-center justify-center gap-2 rounded-xl bg-emerald-700 text-white px-5 py-2.5 text-xs sm:text-sm font-bold hover:bg-emerald-800 transition"
+                  >
+                    {hasNextCase ? 'Sıradaki Videoya Geç' : 'Etkinlik 3.3: Safsata Eşleştirmeye Geç'}
+                    <ArrowRight className="w-4 h-4" />
+                  </button>
                 </div>
               )}
             </div>
           )}
         </div>
-
-        {/* Aşama 4: "Kanca Kırıldı!" Kanıt ve Değer Kartı */}
-        {stage === 'debunk' && (
-          <div className="rounded-3xl bg-white border-2 border-emerald-300 p-6 lab-card-shadow space-y-4">
-            <div className="flex flex-wrap items-center justify-between gap-2">
-              <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-100 text-emerald-900 px-3 py-1 text-xs font-bold">
-                <Sparkles className="w-4 h-4" />
-                Kanca Kırıldı! • Safsata Türü:{' '}
-                {selectedQuestionIdx === caseItem.fallacyQuestion.correctIndex ? 'Doğru ✓' : 'İncelendi'}
-              </span>
-            </div>
-
-            {selectedQuestionIdx !== caseItem.fallacyQuestion.correctIndex && (
-              <div className="rounded-xl bg-amber-50 border border-amber-200 px-4 py-2.5 text-xs text-amber-950">
-                Doğru safsata türü:{' '}
-                <strong>{caseItem.fallacyQuestion.options[caseItem.fallacyQuestion.correctIndex]}</strong>
-              </div>
-            )}
-
-            <div className="flex flex-wrap gap-2">
-              {caseItem.weapons.map((w) => (
-                <span key={w} className="rounded-lg bg-rose-50 border border-rose-200 text-rose-900 px-2.5 py-1 text-xs font-bold">
-                  Silah: {w}
-                </span>
-              ))}
-            </div>
-
-            {caseItem.web2EmbedUrl ? (
-              <Web2EmbedCard
-                title={caseItem.debunkCard.title}
-                description={caseItem.debunkCard.fact}
-                toolLabel="Etkileşimli Web 2.0 Kartları"
-                embedUrl={caseItem.web2EmbedUrl}
-                fallbackSlides={[
-                  {
-                    heading: caseItem.debunkCard.title,
-                    body: caseItem.debunkCard.fact,
-                    tip: caseItem.debunkCard.valueTitle,
-                  },
-                ]}
-              />
-            ) : (
-              <>
-                <h3 className="font-display font-extrabold text-lg text-slate-900">{caseItem.debunkCard.title}</h3>
-                <div className="rounded-2xl bg-slate-50 border border-slate-200 p-4 text-sm text-slate-800 leading-relaxed">
-                  {caseItem.debunkCard.fact}
-                </div>
-                <div className="rounded-2xl bg-emerald-50 border-2 border-emerald-300 p-4 text-xs sm:text-sm text-emerald-950 flex items-start gap-2.5">
-                  <ShieldCheck className="w-5 h-5 text-emerald-700 shrink-0 mt-0.5" />
-                  <div>
-                    <strong className="block text-emerald-900">
-                      Değerler Eğitimi Notu ({caseItem.debunkCard.valueTitle}):
-                    </strong>
-                    <span>{caseItem.debunkCard.valueNote}</span>
-                  </div>
-                </div>
-              </>
-            )}
-
-            {onNextCase && (
-              <div className="flex justify-end">
-                <button
-                  type="button"
-                  onClick={onNextCase}
-                  className="inline-flex items-center gap-2 rounded-xl bg-emerald-700 text-white px-6 py-3 text-sm font-bold hover:bg-emerald-800 transition"
-                >
-                  {hasNextCase ? 'Sıradaki Videoya Geç' : 'Etkinlik 3.3: Safsata Eşleştirmeye Geç'}
-                  <ArrowRight className="w-4 h-4" />
-                </button>
-              </div>
-            )}
-          </div>
-        )}
-      </div>
-    </div>
+      )}
+    />
   );
 }

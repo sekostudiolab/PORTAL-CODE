@@ -18,6 +18,7 @@ import {
 import AuthGuard from '../components/layout/auth-guard';
 import SmartModuleImage from '../components/common/smart-module-image';
 import Web2EmbedCard from '../components/common/web2-embed-card';
+import ActivityFullscreenShell, { FullscreenTriggerButton } from '../components/common/activity-fullscreen-shell';
 import EvidenceMagnifier from '../components/modul1/evidence-magnifier';
 import {
   MODUL1_BANNER,
@@ -299,89 +300,147 @@ function Module1Content() {
       {step === 1 && (
         <div className="space-y-8">
           {/* Bölüm A: İki Kare, Bir Tuzak */}
-          <section className="rounded-3xl bg-white border border-slate-200 p-6 sm:p-8 lab-card-shadow space-y-5">
-            <div className="flex flex-wrap items-center justify-between gap-3">
-              <div>
-                <span className="text-xs font-bold uppercase tracking-wider text-shield-blue">
-                  Bölüm A • Mini Deney: "İki Kare, Bir Tuzak"
-                </span>
-                <h2 className="mt-1 font-display font-extrabold text-xl text-slate-900">
-                  İlk 5 Saniyede Hangisini Beğenip Paylaşırdın?
-                </h2>
-              </div>
-              <div className="rounded-xl bg-slate-900 text-white px-4 py-2 text-xs font-mono font-bold flex items-center gap-2">
-                <Clock className="w-4 h-4 text-amber-300" />
-                {warmupChoice ? 'Seçim Kaydedildi' : `5 Sn Sayaç: ${countdown}s`}
-              </div>
-            </div>
+          <ActivityFullscreenShell
+            badge="1.1A"
+            title="İki Kare, Bir Tuzak"
+            statusText={warmupChoice ? 'Seçildi' : `${countdown}s`}
+            resetScrollKey={warmupChoice}
+            normalWrapperClassName="rounded-3xl bg-white border border-slate-200 p-6 sm:p-8 lab-card-shadow space-y-5"
+            normalBodyClassName="space-y-5"
+            renderNormalHeader={() => (
+              <div className="space-y-4">
+                <div className="flex flex-wrap items-center justify-between gap-3">
+                  <div>
+                    <span className="text-xs font-bold uppercase tracking-wider text-shield-blue">
+                      Bölüm A • Mini Deney: "İki Kare, Bir Tuzak"
+                    </span>
+                    <h2 className="mt-1 font-display font-extrabold text-xl text-slate-900">
+                      İlk 5 Saniyede Hangisini Beğenip Paylaşırdın?
+                    </h2>
+                  </div>
+                  <div className="rounded-xl bg-slate-900 text-white px-4 py-2 text-xs font-mono font-bold flex items-center gap-2">
+                    <Clock className="w-4 h-4 text-amber-300" />
+                    {warmupChoice ? 'Seçim Kaydedildi' : `5 Sn Sayaç: ${countdown}s`}
+                  </div>
+                </div>
 
-            {/* 5 Saniyelik Geri Sayım Çubuğu */}
-            <div className="w-full h-2.5 rounded-full bg-slate-100 overflow-hidden">
-              <div
-                className="h-full bg-glare-amber transition-all duration-700"
-                style={{
-                  width: `${warmupChoice ? 100 : (countdown / MODUL1_WARMUP.countdownSeconds) * 100}%`,
-                }}
-              />
-            </div>
+                {/* 5 Saniyelik Geri Sayım Çubuğu */}
+                <div className="w-full h-2.5 rounded-full bg-slate-100 overflow-hidden">
+                  <div
+                    className="h-full bg-glare-amber transition-all duration-700"
+                    style={{
+                      width: `${warmupChoice ? 100 : (countdown / MODUL1_WARMUP.countdownSeconds) * 100}%`,
+                    }}
+                  />
+                </div>
 
-            <p className="text-sm text-slate-700 leading-relaxed">{MODUL1_WARMUP.instruction}</p>
-
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
-              {[MODUL1_WARMUP.frameA, MODUL1_WARMUP.frameB].map((frame) => {
-                const picked = warmupChoice === frame.id;
-                return (
-                  <button
-                    key={frame.id}
-                    type="button"
-                    disabled={Boolean(warmupChoice)}
-                    onClick={() => handleWarmupPick(frame)}
-                    className={`text-left rounded-2xl border-2 overflow-hidden transition ${
-                      picked
-                        ? frame.isTrap
-                          ? 'border-amber-500 ring-2 ring-amber-200'
-                          : 'border-emerald-500 ring-2 ring-emerald-200'
-                        : 'border-slate-200 hover:border-shield-blue'
-                    }`}
-                  >
-                    <div className="aspect-[16/10] bg-slate-100 overflow-hidden">
-                      <SmartModuleImage
-                        src={frame.imageUrl}
-                        alt={frame.label}
-                        title={frame.label}
-                        subtitle="Abant Gölü Karşılaştırması"
-                        badge={frame.id === 'kare_a' ? 'KARE A' : 'KARE B'}
-                        variant={frame.isTrap ? 'warmup-trap' : 'warmup-natural'}
-                        aspect="16/10"
-                        className="w-full h-full object-cover"
-                      />
-                    </div>
-                    <div className="p-4 bg-white flex items-center justify-between gap-2">
-                      <span className="font-display font-bold text-sm text-slate-900">{frame.label}</span>
-                      <span className="rounded-lg bg-slate-100 text-slate-700 px-3 py-1 text-xs font-bold">
-                        {picked ? 'Seçildi' : 'Bunu Seç'}
-                      </span>
-                    </div>
-                  </button>
-                );
-              })}
-            </div>
-
-            {warmupChoice && (
-              <div
-                className={`rounded-2xl border p-5 text-sm leading-relaxed ${
-                  warmupChoice === 'kare_b'
-                    ? 'bg-amber-50 border-amber-300 text-amber-950'
-                    : 'bg-emerald-50 border-emerald-300 text-emerald-950'
-                }`}
-              >
-                <strong className="block mb-1 font-display">
-                  {warmupChoice === 'kare_b' ? 'Algoritmik Göz Kamaşması Yakalandı!' : 'Doğru Doğa Gözü!'}
-                </strong>
-                {warmupChoice === 'kare_b' ? MODUL1_WARMUP.frameB.feedback : MODUL1_WARMUP.frameA.feedback}
+                <p className="text-sm text-slate-700 leading-relaxed">{MODUL1_WARMUP.instruction}</p>
               </div>
             )}
-          </section>
+            renderStage={({ isFullscreen, toggleFullscreen }) => (
+              <div className={`relative w-full ${isFullscreen ? 'h-full flex items-center justify-center' : ''}`}>
+                {!isFullscreen && (
+                  <FullscreenTriggerButton
+                    isFullscreen={isFullscreen}
+                    onClick={toggleFullscreen}
+                    className="absolute top-3 right-3 z-20"
+                  />
+                )}
+                <div
+                  className={`grid w-full ${
+                    isFullscreen ? 'grid-cols-2 gap-3 max-w-4xl' : 'grid-cols-1 md:grid-cols-2 gap-5'
+                  }`}
+                >
+                  {[MODUL1_WARMUP.frameA, MODUL1_WARMUP.frameB].map((frame) => {
+                    const picked = warmupChoice === frame.id;
+                    return (
+                      <button
+                        key={frame.id}
+                        type="button"
+                        disabled={Boolean(warmupChoice)}
+                        onClick={() => handleWarmupPick(frame)}
+                        className={`text-left rounded-2xl border-2 overflow-hidden transition bg-white ${
+                          picked
+                            ? frame.isTrap
+                              ? 'border-amber-500 ring-2 ring-amber-200'
+                              : 'border-emerald-500 ring-2 ring-emerald-200'
+                            : 'border-slate-200 hover:border-shield-blue'
+                        }`}
+                      >
+                        <div className="aspect-[16/10] bg-slate-100 overflow-hidden">
+                          <SmartModuleImage
+                            src={frame.imageUrl}
+                            alt={frame.label}
+                            title={frame.label}
+                            subtitle="Abant Gölü Karşılaştırması"
+                            badge={frame.id === 'kare_a' ? 'KARE A' : 'KARE B'}
+                            variant={frame.isTrap ? 'warmup-trap' : 'warmup-natural'}
+                            aspect="16/10"
+                            className="w-full h-full object-cover"
+                          />
+                        </div>
+                        <div className={`${isFullscreen ? 'p-2.5' : 'p-4'} bg-white flex items-center justify-between gap-2`}>
+                          <span className="font-display font-bold text-xs sm:text-sm text-slate-900">{frame.label}</span>
+                          <span className="rounded-lg bg-slate-100 text-slate-700 px-2.5 py-1 text-[11px] font-bold shrink-0">
+                            {picked ? 'Seçildi' : 'Bunu Seç'}
+                          </span>
+                        </div>
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+            )}
+            renderControls={({ isFullscreen, exitFullscreen }) => (
+              <div className="space-y-3">
+                {isFullscreen && (
+                  <div className="space-y-2.5">
+                    <div className="rounded-xl bg-slate-900 text-white px-3 py-2 text-xs font-mono font-bold flex items-center justify-between gap-2">
+                      <span className="inline-flex items-center gap-1.5">
+                        <Clock className="w-4 h-4 text-amber-300" />
+                        {warmupChoice ? 'Seçim Kaydedildi' : `5 Sn Sayaç: ${countdown}s`}
+                      </span>
+                    </div>
+                    <div className="w-full h-2 rounded-full bg-slate-100 overflow-hidden">
+                      <div
+                        className="h-full bg-glare-amber transition-all duration-700"
+                        style={{
+                          width: `${warmupChoice ? 100 : (countdown / MODUL1_WARMUP.countdownSeconds) * 100}%`,
+                        }}
+                      />
+                    </div>
+                    <p className="text-xs text-slate-700 leading-relaxed">{MODUL1_WARMUP.instruction}</p>
+                  </div>
+                )}
+
+                {warmupChoice && (
+                  <div
+                    className={`rounded-2xl border p-4 text-xs sm:text-sm leading-relaxed space-y-3 ${
+                      warmupChoice === 'kare_b'
+                        ? 'bg-amber-50 border-amber-300 text-amber-950'
+                        : 'bg-emerald-50 border-emerald-300 text-emerald-950'
+                    }`}
+                  >
+                    <div>
+                      <strong className="block mb-1 font-display">
+                        {warmupChoice === 'kare_b' ? 'Algoritmik Göz Kamaşması Yakalandı!' : 'Doğru Doğa Gözü!'}
+                      </strong>
+                      {warmupChoice === 'kare_b' ? MODUL1_WARMUP.frameB.feedback : MODUL1_WARMUP.frameA.feedback}
+                    </div>
+                    {isFullscreen && (
+                      <button
+                        type="button"
+                        onClick={exitFullscreen}
+                        className="w-full rounded-xl bg-lab-navy text-white px-4 py-2 text-xs font-bold hover:bg-shield-blue transition"
+                      >
+                        Tam Ekrandan Çık &amp; Devam Et
+                      </button>
+                    )}
+                  </div>
+                )}
+              </div>
+            )}
+          />
 
           {/* Bölüm B: Dedektif Gözlüğü 3 Altın Kural Slaytları */}
           <section className="rounded-3xl bg-white border border-slate-200 p-6 sm:p-8 lab-card-shadow space-y-5">

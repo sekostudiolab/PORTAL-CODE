@@ -25,6 +25,7 @@ import {
 } from 'recharts';
 import SmartModuleImage from '../common/smart-module-image';
 import DualLayerHookVideo from '../common/dual-layer-hook-video';
+import ActivityFullscreenShell, { FullscreenTriggerButton } from '../common/activity-fullscreen-shell';
 import {
   ASSESSMENT_DIMENSIONS,
   COGNITIVE_TEST_ITEMS,
@@ -35,6 +36,25 @@ import {
 import { getPhase7Assessments, savePhase7Assessment } from '../../services/dataAdapter';
 import { useAuth } from '../../context/AuthContext';
 import { useScrollTopOnChange } from '../../hooks/useScrollTopOnChange';
+
+function DimAxisTick({ x, y, payload }) {
+  const text = String(payload?.value || '');
+  const lines = text.includes('&')
+    ? text.split('&').map((p, i, arr) => (i < arr.length - 1 ? `${p.trim()} &` : p.trim()))
+    : text.split(' ');
+
+  return (
+    <g transform={`translate(${x},${y})`}>
+      <text x={0} y={0} dy={10} textAnchor="middle" fill="#475569" fontSize={10} fontWeight={600}>
+        {lines.map((line, idx) => (
+          <tspan key={`${line}-${idx}`} x={0} dy={idx === 0 ? 0 : 12}>
+            {line}
+          </tspan>
+        ))}
+      </text>
+    </g>
+  );
+}
 
 export default function AssessmentBattery({ mode = 'pre' }) {
   const isPost = mode === 'post';
@@ -306,83 +326,136 @@ export default function AssessmentBattery({ mode = 'pre' }) {
     const isVertical = currentItem.aspect === '9/16';
 
     return (
-      <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-6">
-        <div className="rounded-2xl bg-white border border-slate-200 p-4 shadow-sm space-y-2">
-          <div className="flex flex-wrap items-center justify-between gap-2 text-xs font-bold">
-            <span className="text-shield-blue">
-              Bölüm 1 • {currentItem.dimensionTitle}
-            </span>
-            <span className="font-mono text-slate-700">
-              Madde {qIndex + 1} / {COGNITIVE_TEST_ITEMS.length} ({currentItem.id})
-            </span>
+      <ActivityFullscreenShell
+        active={stage === 'cognitive'}
+        badge={currentItem.id}
+        title={currentItem.dimensionTitle}
+        statusText={`Madde ${qIndex + 1}/${COGNITIVE_TEST_ITEMS.length}`}
+        resetScrollKey={qIndex}
+        normalWrapperClassName="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-6"
+        normalBodyClassName="rounded-3xl bg-white border border-slate-200 p-5 sm:p-8 lab-card-shadow grid grid-cols-1 lg:grid-cols-12 gap-6 items-start"
+        normalStageWrapperClassName="lg:col-span-5 space-y-3"
+        normalControlsWrapperClassName="lg:col-span-7 space-y-5"
+        renderNormalHeader={() => (
+          <div className="rounded-2xl bg-white border border-slate-200 p-4 shadow-sm space-y-2">
+            <div className="flex flex-wrap items-center justify-between gap-2 text-xs font-bold">
+              <span className="text-shield-blue">Bölüm 1 • {currentItem.dimensionTitle}</span>
+              <span className="font-mono text-slate-700">
+                Madde {qIndex + 1} / {COGNITIVE_TEST_ITEMS.length} ({currentItem.id})
+              </span>
+            </div>
+            <div className="w-full h-2 rounded-full bg-slate-100 overflow-hidden">
+              <div className="h-full bg-shield-blue transition-all duration-300" style={{ width: `${progressPct}%` }} />
+            </div>
           </div>
-          <div className="w-full h-2 rounded-full bg-slate-100 overflow-hidden">
-            <div className="h-full bg-shield-blue transition-all duration-300" style={{ width: `${progressPct}%` }} />
-          </div>
-        </div>
-
-        <div className="rounded-3xl bg-white border border-slate-200 p-5 sm:p-8 lab-card-shadow grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-          {/* Sol: Medya Alanı */}
-          <div className="lg:col-span-5 space-y-3">
-            {currentItem.mediaType === 'video' ? (
-              <DualLayerHookVideo
-                itemId={`${mode}-${currentItem.id}`}
-                code={currentItem.id}
-                title={currentItem.dimensionTitle}
-                videoUrl={currentItem.videoUrl}
-                posterUrl={currentItem.posterUrl}
-                duration={currentItem.duration}
-                audioProfile={currentItem.audioProfile}
-                kineticCues={currentItem.kineticCues}
-                interactive3S={false}
+        )}
+        renderStage={({ isFullscreen, toggleFullscreen }) =>
+          currentItem.mediaType === 'video' ? (
+            <DualLayerHookVideo
+              itemId={`${mode}-${currentItem.id}`}
+              code={currentItem.id}
+              title={currentItem.dimensionTitle}
+              videoUrl={currentItem.videoUrl}
+              posterUrl={currentItem.posterUrl}
+              duration={currentItem.duration}
+              audioProfile={currentItem.audioProfile}
+              kineticCues={currentItem.kineticCues}
+              interactive3S={false}
+              compact={isFullscreen}
+              fullscreenTrigger={
+                !isFullscreen ? (
+                  <FullscreenTriggerButton isFullscreen={isFullscreen} onClick={toggleFullscreen} />
+                ) : null
+              }
+            />
+          ) : (
+            <div
+              className={`relative rounded-2xl overflow-hidden border bg-slate-900 mx-auto ${
+                isFullscreen
+                  ? `border-slate-700 ${isVertical ? 'stage-fit-9-16' : 'stage-fit-16-9'}`
+                  : `border-slate-200 ${isVertical ? 'max-w-[290px] aspect-[9/16]' : 'aspect-[16/9] w-full'}`
+              }`}
+            >
+              <SmartModuleImage
+                src={currentItem.imageUrl}
+                alt={currentItem.id}
+                title={`${currentItem.id} • ${currentItem.dimensionTitle}`}
+                badge={currentItem.id}
+                aspect={currentItem.aspect}
+                className="w-full h-full object-cover"
               />
-            ) : (
-              <div
-                className={`rounded-2xl overflow-hidden border border-slate-200 bg-slate-900 mx-auto ${
-                  isVertical ? 'max-w-[290px] aspect-[9/16]' : 'aspect-[16/9]'
-                }`}
-              >
-                <SmartModuleImage
-                  src={currentItem.imageUrl}
-                  alt={currentItem.id}
-                  title={`${currentItem.id} • ${currentItem.dimensionTitle}`}
-                  badge={currentItem.id}
-                  aspect={currentItem.aspect}
-                  className="w-full h-full object-cover"
+              {!isFullscreen && (
+                <FullscreenTriggerButton
+                  isFullscreen={isFullscreen}
+                  onClick={toggleFullscreen}
+                  className="absolute top-3 right-3 z-20"
                 />
-              </div>
-            )}
+              )}
+            </div>
+          )
+        }
+        renderStageFooter={({ isFullscreen }) =>
+          currentItem.neutralText || currentItem.scenarioText || currentItem.captionText ? (
+            <div className={isFullscreen ? 'shrink-0 space-y-1.5' : 'space-y-2.5 mt-2.5'}>
+              {currentItem.neutralText && (
+                <div
+                  className={
+                    isFullscreen
+                      ? 'rounded-xl bg-slate-900 border border-blue-500/40 px-3 py-1.5 text-[11px] text-slate-100'
+                      : 'rounded-2xl bg-blue-50 border border-blue-200 p-3.5 text-xs sm:text-sm text-slate-900'
+                  }
+                >
+                  <span
+                    className={`font-bold text-[10px] uppercase block mb-0.5 ${
+                      isFullscreen ? 'text-cyan-300' : 'text-shield-blue'
+                    }`}
+                  >
+                    Sabit Nötr Metin / Etiket
+                  </span>
+                  “{currentItem.neutralText}”
+                </div>
+              )}
 
-            {currentItem.neutralText && (
-              <div className="rounded-2xl bg-blue-50 border border-blue-200 p-3.5 text-xs sm:text-sm text-slate-900">
-                <span className="font-bold text-shield-blue text-[11px] uppercase block mb-0.5">
-                  Sabit Nötr Metin / Etiket
-                </span>
-                “{currentItem.neutralText}”
-              </div>
-            )}
+              {currentItem.scenarioText && (
+                <div
+                  className={
+                    isFullscreen
+                      ? 'rounded-xl bg-slate-900 border border-amber-500/40 px-3 py-1.5 text-[11px] text-amber-100'
+                      : 'rounded-2xl bg-amber-50 border border-amber-200 p-3.5 text-xs sm:text-sm text-amber-950'
+                  }
+                >
+                  <span
+                    className={`font-bold text-[10px] uppercase block mb-0.5 ${
+                      isFullscreen ? 'text-amber-300' : 'text-amber-800'
+                    }`}
+                  >
+                    Senaryo Metni
+                  </span>
+                  “{currentItem.scenarioText}”
+                </div>
+              )}
 
-            {currentItem.scenarioText && (
-              <div className="rounded-2xl bg-amber-50 border border-amber-200 p-3.5 text-xs sm:text-sm text-amber-950">
-                <span className="font-bold text-amber-800 text-[11px] uppercase block mb-0.5">Senaryo Metni</span>
-                “{currentItem.scenarioText}”
-              </div>
-            )}
-
-            {currentItem.captionText && (
-              <div className="rounded-2xl bg-slate-100 border border-slate-200 p-3 text-xs sm:text-sm text-slate-800 text-center">
-                Paylaşım Yazısı: “{currentItem.captionText}”
-              </div>
-            )}
-          </div>
-
-          {/* Sağ: Soru ve Seçenekler */}
-          <div className="lg:col-span-7 space-y-5">
-            <h2 className="font-display font-extrabold text-lg sm:text-xl text-slate-900 leading-snug">
+              {currentItem.captionText && (
+                <div
+                  className={
+                    isFullscreen
+                      ? 'rounded-xl bg-slate-900 border border-slate-700 px-3 py-1.5 text-[11px] text-slate-200 text-center'
+                      : 'rounded-2xl bg-slate-100 border border-slate-200 p-3 text-xs sm:text-sm text-slate-800 text-center'
+                  }
+                >
+                  Paylaşım Yazısı: “{currentItem.captionText}”
+                </div>
+              )}
+            </div>
+          ) : null
+        }
+        renderControls={({ isFullscreen }) => (
+          <div className={isFullscreen ? 'space-y-3' : 'space-y-5'}>
+            <h2 className="font-display font-extrabold text-base sm:text-xl text-slate-900 leading-snug">
               {currentItem.question}
             </h2>
 
-            <div className="space-y-2.5">
+            <div className="space-y-2">
               {currentItem.options.map((opt, idx) => {
                 const picked = selectedIdx === idx;
                 return (
@@ -390,7 +463,7 @@ export default function AssessmentBattery({ mode = 'pre' }) {
                     key={opt}
                     type="button"
                     onClick={() => setSelectedIdx(idx)}
-                    className={`w-full text-left rounded-2xl border p-4 text-xs sm:text-sm transition ${
+                    className={`w-full text-left rounded-2xl border p-3.5 text-xs sm:text-sm transition ${
                       picked
                         ? 'border-shield-blue bg-blue-50 text-slate-950 font-semibold ring-2 ring-blue-200'
                         : 'border-slate-200 bg-slate-50 text-slate-800 hover:bg-white'
@@ -402,20 +475,20 @@ export default function AssessmentBattery({ mode = 'pre' }) {
               })}
             </div>
 
-            <div className="flex justify-end pt-2">
+            <div className="flex justify-end pt-1">
               <button
                 type="button"
                 disabled={selectedIdx === null}
                 onClick={handleNextQuestion}
-                className="inline-flex items-center gap-2 rounded-xl bg-lab-navy text-white px-6 py-3 text-sm font-bold hover:bg-shield-blue transition disabled:opacity-40"
+                className="w-full sm:w-auto inline-flex items-center justify-center gap-2 rounded-xl bg-lab-navy text-white px-5 py-2.5 text-xs sm:text-sm font-bold hover:bg-shield-blue transition disabled:opacity-40"
               >
                 {qIndex + 1 < COGNITIVE_TEST_ITEMS.length ? 'Sonraki Soru' : 'Bölüm 2: Göreli Yoksunluk Ölçeğine Geç'}
                 <ArrowRight className="w-4 h-4" />
               </button>
             </div>
           </div>
-        </div>
-      </div>
+        )}
+      />
     );
   }
 
@@ -680,12 +753,12 @@ export default function AssessmentBattery({ mode = 'pre' }) {
             )}
           </div>
 
-          <div className="h-44 w-full">
-            <ResponsiveContainer width="100%" height="100%">
-              <BarChart data={dimChartData} margin={{ top: 8, right: 12, left: -18, bottom: 0 }}>
+          <div className="h-48 w-full">
+            <ResponsiveContainer width="100%" height="100%" debounce={50}>
+              <BarChart data={dimChartData} margin={{ top: 8, right: 12, left: -16, bottom: 6 }}>
                 <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" />
-                <XAxis dataKey="boyut" tick={{ fontSize: 11 }} />
-                <YAxis domain={[0, 3]} ticks={[0, 1, 2, 3]} tick={{ fontSize: 11 }} />
+                <XAxis dataKey="boyut" interval={0} height={38} tick={<DimAxisTick />} />
+                <YAxis domain={[0, 3]} ticks={[0, 1, 2, 3]} tick={{ fontSize: 10 }} />
                 <Tooltip />
                 <Legend wrapperStyle={{ fontSize: '12px' }} />
                 {pre && <Bar dataKey="OnTest" name="Ön Test" fill="#94a3b8" radius={[6, 6, 0, 0]} />}
