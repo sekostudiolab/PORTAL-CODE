@@ -58,19 +58,14 @@ function DimAxisTick({ x, y, payload }) {
 
 export default function AssessmentBattery({ mode = 'pre' }) {
   const isPost = mode === 'post';
-  const { user, role, completeModule } = useAuth();
+  const { user, role, completeModule, getModuleLockStatus } = useAuth();
 
-  const isPrivileged =
-    role === 'admin' || role === 'jury_demo' || role === 'demo' || user?.group_type === 'demo';
-  const completedMods = Array.isArray(user?.completed_modules) ? user.completed_modules : [];
-
-  // Son Test erişim kilidi: Modül 5 tamamlandığında, Kontrol grubunda veya Admin/Jüri Demo'da açık
-  const isUnlocked = useMemo(() => {
-    if (!isPost) return Boolean(user);
-    if (isPrivileged) return true;
-    if (role === 'kontrol') return true;
-    return completedMods.includes('modul-5') || completedMods.includes('son-test');
-  }, [isPost, user, isPrivileged, role, completedMods]);
+  // Son Test erişim kilidi: AuthContext üzerinden yönetici kilidi, Modül 5 ön şartı ve Kontrol/Jüri Demo haklarıyla eşzamanlı
+  const postLock = useMemo(
+    () => (isPost ? getModuleLockStatus('son-test') : { unlocked: Boolean(user), reason: '' }),
+    [isPost, getModuleLockStatus, user]
+  );
+  const isUnlocked = postLock.unlocked;
 
   const [stage, setStage] = useState('intro'); // intro | cognitive | likert | report
   const [qIndex, setQIndex] = useState(0);
@@ -109,8 +104,8 @@ export default function AssessmentBattery({ mode = 'pre' }) {
             Önce Modül 5: Dijital Direksiyon Sınavını Tamamlamalısın
           </h1>
           <p className="text-sm text-slate-600 max-w-lg mx-auto leading-relaxed">
-            Son Test ve Gelişim Karnesi, Modül 5 Dijital Direksiyon Sınavını başarıyla tamamladıktan sonra erişime
-            açılır.
+            {postLock.reason ||
+              'Son Test ve Gelişim Karnesi, Modül 5 Dijital Direksiyon Sınavını başarıyla tamamladıktan sonra erişime açılır.'}
           </p>
           <div className="flex flex-wrap justify-center gap-3 pt-2">
             <Link
@@ -187,6 +182,13 @@ export default function AssessmentBattery({ mode = 'pre' }) {
 
       const totalCognitive =
         dimScores.boyut1 + dimScores.boyut2 + dimScores.boyut3 + dimScores.boyut4;
+      const avgReactionTimeMs =
+        itemAnswers.length > 0
+          ? Math.round(
+              itemAnswers.reduce((sum, ans) => sum + Number(ans.reaction_time_ms || 0), 0) /
+                itemAnswers.length
+            )
+          : 0;
 
       const likertSummary = scoreDeprivationLikert(likertAnswers);
       const record = {
@@ -199,6 +201,7 @@ export default function AssessmentBattery({ mode = 'pre' }) {
         dim3_score: dimScores.boyut3,
         dim4_score: dimScores.boyut4,
         total_cognitive_score: totalCognitive,
+        avg_reaction_time_ms: avgReactionTimeMs,
         likert_raw_items: likertSummary.rawItems,
         likert_scored_items: likertSummary.scoredItems,
         deprivation_total: likertSummary.total,
@@ -214,7 +217,6 @@ export default function AssessmentBattery({ mode = 'pre' }) {
         modul2: Math.round((dimScores.boyut2 / 3) * 100),
         modul3: Math.round((dimScores.boyut3 / 3) * 100),
         modul4: Math.round((dimScores.boyut4 / 3) * 100),
-        modul5: Math.round((totalCognitive / 12) * 100),
         gorselSuphe: Math.round((dimScores.boyut1 / 3) * 100),
         baglamKontrolu: Math.round((dimScores.boyut2 / 3) * 100),
         ucSaniyeFreni: Math.round((dimScores.boyut3 / 3) * 100),

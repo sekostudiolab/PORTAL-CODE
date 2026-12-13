@@ -50,12 +50,13 @@ export const BADGES = [
   },
   {
     id: 'bilissel-mimar',
-    title: 'Dijital Sürücü',
+    title: 'Dijital Direksiyon ve Etik Sürücü',
     moduleId: 'modul-5',
     icon: 'Sparkles',
     imageUrl: '/media/modul5/rozet-modul5-ehliyet-muhru.jpg',
     color: 'emerald',
-    description: '8 duraklık Dijital Şehir Parkurunda dürtü tuzaklarını aşarak >= 70 puanla Dijital Ehliyet 101 Belgesini kazandın.',
+    description:
+      '10 duraklık (8 manipülatif + 2 güvenilir kontrol) Dijital Şehir Parkurunda 3 Değer Filtresiyle karar vererek >= 70 puanla Dijital Ehliyet 101 Belgesini kazandın.',
     howToEarn: 'Modül 5: Dijital Direksiyon — Ehliyet Sınavını 70 ve üzeri puanla tamamla (+250 XP).',
   },
 ];
@@ -147,9 +148,9 @@ export const MODULES = [
     title: 'Modül 5: Dijital Direksiyon — Ehliyet Sınavı',
     shortTitle: 'Dijital Direksiyon',
     bannerImage: '/media/modul5/modul5-kapak-banner.jpg',
-    subtitle: '8 Duraklık Dijital Şehir Parkuru, 3S Video Kontrolü ve Anonim Dijital Ehliyet Belgesi',
+    subtitle: '10 Duraklık Karma Dijital Şehir Parkuru, 3 Değer Filtresi ve Anonim Dijital Ehliyet Belgesi',
     description:
-      'M1–M4 kazanımlarını 8 karma durakta test et, dürtü tuzağına düşmeden >= 70 puan al ve yazdırılabilir Dijital Ehliyet 101 Belgeni kazan.',
+      'M1–M4 kazanımlarını 8 tuzak ve 2 güvenilir kontrol durağında test et; dijital paranoyaya düşmeden 3 Değer Filtresiyle >= 70 puan alıp Dijital Ehliyet 101 Belgeni kazan.',
     duration: '20 dk',
     xpReward: 250,
     badgeId: 'bilissel-mimar',

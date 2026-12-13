@@ -1,5 +1,6 @@
-import React, { useMemo, useState } from 'react';
+import React, { useMemo, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
+import html2canvas from 'html2canvas';
 import { jsPDF } from 'jspdf';
 import {
   ArrowRight,
@@ -21,6 +22,8 @@ export default function EducationPage() {
   const [searchQuery, setSearchQuery] = useState('');
   const [glossaryCategory, setGlossaryCategory] = useState('Tümü');
   const [selectedGuideId, setSelectedGuideId] = useState(PRINTABLE_GUIDES[0].id);
+  const [pdfBusy, setPdfBusy] = useState(false);
+  const guideCardRef = useRef(null);
 
   const filteredGlossary = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
@@ -42,24 +45,33 @@ export default function EducationPage() {
     window.print();
   };
 
-  const handleDownloadGuidePdf = (guide) => {
-    const doc = new jsPDF({ unit: 'mm', format: 'a5', orientation: guide.layout === 'two_column' ? 'landscape' : 'portrait' });
-    const pageWidth = doc.internal.pageSize.getWidth();
-    doc.setFontSize(13);
-    doc.text(guide.title, 12, 16, { maxWidth: pageWidth - 24 });
-    doc.setFontSize(9);
-    doc.text(`${guide.badge} | ${guide.audience} | Dijital Ehliyet 101`, 12, 26);
-    doc.setFontSize(10);
-    const summaryLines = doc.splitTextToSize(guide.summary, pageWidth - 24);
-    doc.text(summaryLines, 12, 34);
-
-    let y = 38 + summaryLines.length * 5;
-    guide.checklist.forEach((item, idx) => {
-      const lines = doc.splitTextToSize(`${idx + 1}. ${item}`, pageWidth - 26);
-      doc.text(lines, 13, y);
-      y += lines.length * 5 + 3;
-    });
-    doc.save(`${guide.id}.pdf`);
+  const handleDownloadGuidePdf = async (guide) => {
+    if (!guideCardRef.current || pdfBusy) return;
+    setPdfBusy(true);
+    try {
+      const orientation = guide.layout === 'two_column' ? 'landscape' : 'portrait';
+      const canvas = await html2canvas(guideCardRef.current, {
+        scale: 2,
+        backgroundColor: '#ffffff',
+        useCORS: true,
+        ignoreElements: (el) => Boolean(el.classList && el.classList.contains('no-print')),
+      });
+      const imgData = canvas.toDataURL('image/png');
+      const doc = new jsPDF({ unit: 'mm', format: 'a5', orientation });
+      const pageW = doc.internal.pageSize.getWidth();
+      const pageH = doc.internal.pageSize.getHeight();
+      const margin = 8;
+      const availW = pageW - margin * 2;
+      const availH = pageH - margin * 2;
+      const ratio = Math.min(availW / canvas.width, availH / canvas.height);
+      const drawW = canvas.width * ratio;
+      const drawH = canvas.height * ratio;
+      const offsetX = (pageW - drawW) / 2;
+      doc.addImage(imgData, 'PNG', offsetX, margin, drawW, drawH);
+      doc.save(`${guide.id}.pdf`);
+    } finally {
+      setPdfBusy(false);
+    }
   };
 
   return (
@@ -257,7 +269,10 @@ export default function EducationPage() {
             ))}
           </div>
 
-          <div className="print-area max-w-4xl mx-auto rounded-3xl bg-white border-2 border-slate-300 p-6 sm:p-8 lab-card-shadow">
+          <div
+            ref={guideCardRef}
+            className="print-area max-w-4xl mx-auto rounded-3xl bg-white border-2 border-slate-300 p-6 sm:p-8 lab-card-shadow"
+          >
             <div className="flex flex-wrap items-start justify-between gap-4 pb-5 border-b border-slate-200">
               <div>
                 <span className="inline-flex items-center gap-1.5 text-xs font-bold text-immune-teal uppercase tracking-wider">
@@ -278,11 +293,12 @@ export default function EducationPage() {
                 </button>
                 <button
                   type="button"
+                  disabled={pdfBusy}
                   onClick={() => handleDownloadGuidePdf(activeGuide)}
-                  className="inline-flex items-center gap-1.5 rounded-xl border border-slate-300 bg-white text-slate-800 px-4 py-2 text-xs font-bold hover:bg-slate-50 transition"
+                  className="inline-flex items-center gap-1.5 rounded-xl border border-slate-300 bg-white text-slate-800 px-4 py-2 text-xs font-bold hover:bg-slate-50 transition disabled:opacity-50"
                 >
                   <Download className="w-4 h-4" />
-                  PDF Kaydet
+                  {pdfBusy ? 'PDF Hazırlanıyor...' : 'PDF Kaydet'}
                 </button>
               </div>
             </div>

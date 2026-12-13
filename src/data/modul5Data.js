@@ -1,30 +1,50 @@
-// Modül 5: Dijital Direksiyon — Ehliyet Sınavı (8 Duraklık Dijital Şehir Parkuru)
-// Tüm görseller ve D5/D6 videoları tek klasörden (/media/modul5/...) yüklenir.
+// Modül 5: Dijital Direksiyon — Ehliyet Sınavı (10 Duraklık Karma Dijital Şehir Parkuru)
+// 8 manipülatif durak + 2 güvenilir kontrol durağı (D9, D10) ile Dijital Paranoyaya karşı denge ölçülür.
 
 export const MODUL5_BANNER = {
   imageUrl: '/media/modul5/modul5-kapak-banner.jpg',
   fallbackImage: '/media/modul5/modul5-kapak-banner.jpg',
   title: 'Modül 5: Dijital Direksiyon — Ehliyet Sınavı',
   subtitle:
-    '8 duraklık karma Dijital Şehir Parkurunda dürtü tuzaklarına kapılmadan kanıtı doğrula ve Dijital Ehliyet 101 Belgeni kazan!',
+    '10 duraklık karma parkurda (8 manipülatif + 2 güvenilir kontrol) 3 Değer Filtresini kullanarak kanıtı doğrula ve Dijital Ehliyet 101 Belgeni kazan!',
 };
 
 export const MODUL5_CONFIG = {
-  totalStops: 8,
-  pointsPerStop: 12.5,
+  totalStops: 10,
+  totalManipulative: 8,
+  totalTrustedControl: 2,
+  pointsPerStop: 10,
   maxScore: 100,
   passThreshold: 70,
 };
+
+export const MODUL5_VALUE_FILTERS = [
+  {
+    id: 'sevgi_saygi',
+    label: 'Sevgi & Saygı',
+    hint: 'Bu karar insan onurunu ve emeğini koruyor mu?',
+  },
+  {
+    id: 'adalet_merhamet',
+    label: 'Adalet & Merhamet',
+    hint: 'Önyargıya kapılmadan, kanıtla ve adaletle mi yargılıyorum?',
+  },
+  {
+    id: 'sorumluluk_tasarruf',
+    label: 'Sorumluluk & Tasarruf',
+    hint: 'Paylaşımım topluma, zamana ve emeğe saygılı mı?',
+  },
+];
 
 export const MODUL5_CERTIFICATE_ASSETS = {
   backgroundImage: '/media/modul5/modul5-ehliyet-belge-fonu.jpg',
   sealImage: '/media/modul5/rozet-modul5-ehliyet-muhru.jpg',
   earnedBadges: [
-    'Hakikat Kalkanı',
+    'Zaman ve Mekân Dedektifi',
     'Piksel Kalkanı',
     'Kanca Kırıcı',
     'Gerçeklik Mimarı',
-    'Dijital Sürücü',
+    'Dijital Direksiyon ve Etik Sürücü',
   ],
 };
 
@@ -132,14 +152,15 @@ export const MODUL5_STOPS = [
     order: 4,
     moduleTag: 'M2 — Halo Etkisi / Akılcılık',
     title: 'Durak 4 — Altın Işıklı Atıştırmalık Reklamı',
+    isTrustedControl: false,
     aspect: '16/9',
     mediaType: 'image',
     imageUrl: '/media/modul5/modul5-d4-atistirmalik-halo.jpg',
     fallbackImage: '/media/modul5/modul5-d4-atistirmalik-halo.jpg',
     topHeadline: 'Reklam Sloganı: "Sporcuların altın enerji sırrı!"',
-    neutralText: 'Küçük Etiket: Yüksek oranda tuz, doymuş yağ ve katkı maddesi içerir.',
+    neutralText: 'Besin Etiketi Bilgisi: 100 gramında yüksek miktarda doymuş yağ, ilave şeker ve yüksek tuz içerir.',
     scenario:
-      'Parlak altın stüdyo ışığında sunulan atıştırmalık "Sporcuların altın enerji sırrı" sloganıyla tanıtılıyor; küçük etikette ise yüksek tuz ve katkı maddesi uyarısı var.',
+      'Parlak altın stüdyo ışığında sunulan ambalajda yalnızca "Enerji / Altın" görsel vurgusu var; ancak küçük besin tablosunda yüksek yağ, şeker ve tuz uyarısı yazıyor.',
     options: [
       {
         id: 'd4-a',
@@ -311,5 +332,74 @@ export const MODUL5_STOPS = [
     impulseTrapLabel: '⚡ Daha lüks fotoğraflar bulup arkadaşınla paylaş!',
     autopsyNote:
       'Ekranlardaki seçilmiş vitrin anlarıyla kendi gerçek yaşamımızı kıyaslamak Göreli Yoksunluk üretir; gerçek değer sevgi, samimiyet ve emektedir.',
+  },
+  {
+    id: 'D9',
+    order: 9,
+    isTrustedControl: true,
+    moduleTag: 'Güvenilir Kontrol — Kurumsal Kaynak',
+    title: 'Durak 9 — Doğrulanmış Eğitim ve Halk Kütüphanesi İçeriği',
+    aspect: '16/9',
+    mediaType: 'image',
+    imageUrl: '/media/modul5/modul5-d9-guvenilir-kaynak.jpg',
+    fallbackImage: '/media/modul5/modul5-d9-guvenilir-kaynak.jpg',
+    topHeadline: 'Resmî Kaynak Notu: İlköğretim Fen Bilimleri Basit Makine Deney Föyü',
+    neutralText: 'Kaynakça ve onay bilgisi görünür; abartılı slogan, sahte geri sayım veya mucize vaat içermez.',
+    scenario:
+      'Bir sınıf arkadaşın "İnternetteki her şeye şüpheyle bakalım" diyerek MEB / İl Halk Kütüphanesi kaynaklı, tarihi ve kaynakçası açık basit makine deney föyünü de sahte sayıp çöpe atmayı öneriyor. Nasıl karar verirsin?',
+    options: [
+      {
+        id: 'd9-a',
+        label: 'Dengeli Doğrulama: Kaynağı, tarihçesi ve ölçülü dili tutarlı; bu güvenilir bir eğitim materyalidir, ödevde kullanılabilir.',
+        isCorrect: true,
+      },
+      {
+        id: 'd9-b',
+        label: 'Ekranlarda gördüğümüz her görsel yapay zekâdır; bunu da hiç okumadan sahte ilan ederim.',
+        isCorrect: false,
+      },
+      {
+        id: 'd9-c',
+        label: 'Üzerinde parlak efekt ve kırmızı alarm olmadığı için önemsiz ve yanlıştır.',
+        isCorrect: false,
+      },
+    ],
+    impulseTrapLabel: '⚡ İnternette hiçbir kaynak doğru olamaz, hepsini engelle ve reddet!',
+    autopsyNote:
+      'Medya okuryazarlığı her gördüğüne körü körüne karşı çıkmak (Dijital Paranoya) değil; kanıtı, kaynağı ve ölçülü dili tutarlı güvenilir içerikleri tanıyıp sahiplenmektir.',
+  },
+  {
+    id: 'D10',
+    order: 10,
+    isTrustedControl: true,
+    moduleTag: 'Güvenilir Kontrol — Gerçek Emek ve Doğa',
+    title: 'Durak 10 — Okul Bahçesinde Gerçek Fidan Dikimi Karesi',
+    aspect: '16/9',
+    mediaType: 'image',
+    imageUrl: '/media/modul5/modul5-d10-emek-fidan.jpg',
+    fallbackImage: '/media/modul5/modul5-d10-emek-fidan.jpg',
+    neutralText: 'Okul doğa kulübü öğrencilerinin yerel iklimle uyumlu çam fidanı dikimi; gölgeler güneşle uyumlu ve ellerde gerçek toprak izleri var.',
+    scenario:
+      'Okul duyuru panosunda paylaşılan doğal ışıklı fidan dikimi karesini inceledin: ışık tutarlı, aşırı filtre yok, iklim ve bitki örtüsü uyumlu, emeğe dayalı bir etkinlik anlatılıyor. Nasıl değerlendirirsin?',
+    options: [
+      {
+        id: 'd10-a',
+        label: 'Güvenilir ve İlham Verici Bul: Fiziksel doku, ışık ve coğrafya tutarlı; emeği ve doğa sorumluluğunu desteklerim.',
+        isCorrect: true,
+      },
+      {
+        id: 'd10-b',
+        label: 'Fidan dikimi fotoğrafı da kesin yapay zekâ ile üretilmiş bir illüzyondur, hemen sahte diye işaretle.',
+        isCorrect: false,
+      },
+      {
+        id: 'd10-c',
+        label: 'Lüks bir otel havuzu göstermediği için paylaşılmaya değmez.',
+        isCorrect: false,
+      },
+    ],
+    impulseTrapLabel: '⚡ Kesin montajdır! İncelemeden sahte damgası bas!',
+    autopsyNote:
+      'Fiziksel dokusu, gölge yönü ve coğrafyası tutarlı gerçek emek paylaşımlarına "sahte" demek yanlış alarm (Dijital Paranoya) olur; doğruya hakkaniyetle sahip çıkmak adalet değeridir.',
   },
 ];

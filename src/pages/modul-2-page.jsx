@@ -82,7 +82,7 @@ function Module2Content() {
   const allCrossDone = correctCrossCount >= MODUL2_CROSS_EXAM.cards.length;
 
   const canAccessStep = (target) => {
-    if (isPrivileged) return true;
+    if (isPrivileged || moduleAwarded) return true;
     if (target === 1) return true;
     if (target === 2) return Boolean(warmupChoice);
     if (target === 3) return scenariosDoneCount >= MODULE2_CASES.length;

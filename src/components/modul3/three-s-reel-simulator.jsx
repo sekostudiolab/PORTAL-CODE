@@ -114,19 +114,20 @@ export default function ThreeSReelSimulator({
     startWallRef.current = performance.now();
     setStage('playing');
 
+    // Arka plan MP4 klipleri sessiz kanal içerdiğinden Web Audio kanca ses profilini her başlatmada eşzamanlı çalıştır
+    hookAudioEngine.start(caseItem.audioProfile);
+
     if (!usedFallback && videoRef.current && videoRef.current.src) {
       videoRef.current.currentTime = 0;
-      videoRef.current.muted = false;
+      videoRef.current.muted = true;
       const playPromise = videoRef.current.play();
       if (playPromise && typeof playPromise.catch === 'function') {
         playPromise.catch(() => {
           setUsedFallback(true);
-          hookAudioEngine.start(caseItem.audioProfile);
         });
       }
     } else {
       setUsedFallback(true);
-      hookAudioEngine.start(caseItem.audioProfile);
     }
   };
 
@@ -323,9 +324,9 @@ export default function ThreeSReelSimulator({
               />
             )}
 
-            {/* Zıplayan Türkçe Kinetik Yazılar */}
+            {/* Zıplayan Türkçe Kinetik Yazılar (orta görsel odak alanını kapatmaması için alt bantta gösterilir) */}
             {showKinetics && activeCue && (
-              <div className="relative z-10 h-[72%] flex flex-col items-center justify-center px-4 text-center pointer-events-none">
+              <div className="relative z-10 h-[72%] flex flex-col items-center justify-end pb-14 px-4 text-center pointer-events-none">
                 <div
                   style={{ animationPlayState: stage === 'playing' ? 'running' : 'paused' }}
                   className={`rounded-2xl border-2 px-4 py-3 font-display font-extrabold text-base sm:text-lg shadow-2xl ${cueColorClass} ${

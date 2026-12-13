@@ -1,10 +1,32 @@
-// SPSS / Jamovi / Excel uyumlu UTF-8 BOM 5 ayrı CSV dışa aktarıcı
-import { LIKERT_ITEMS } from '../data/assessmentItems';
+// SPSS / Jamovi / Excel uyumlu UTF-8 BOM bilimsel CSV dışa aktarıcılar
+import { DEPRIVATION_LIKERT_ITEMS } from '../data/assessmentData';
+
+const EXCLUDED_SYSTEM_CODES = new Set(['DK-JURI', 'ADMIN01']);
+
+function isDemoOrSystemRow(row = {}, studentMap = null) {
+  if (!row) return true;
+  if (row.is_demo) return true;
+  const code = row.detective_code || row.student_code || '';
+  if (EXCLUDED_SYSTEM_CODES.has(code)) return true;
+  if (studentMap && code && studentMap.has(code)) {
+    const st = studentMap.get(code);
+    if (st?.is_demo || st?.group_type === 'demo' || st?.group_type === 'admin') return true;
+  }
+  return false;
+}
+
+function getResearchStudents(students = [], includeDemo = false) {
+  return students.filter((s) => {
+    if (s.group_type !== 'deney' && s.group_type !== 'kontrol') return false;
+    if (!includeDemo && isDemoOrSystemRow(s)) return false;
+    return true;
+  });
+}
 
 export function toUtf8Csv(headers, rows) {
   const escapeCell = (val) => {
     const str = String(val ?? '');
-    if (/[",\n;]/.test(str)) {
+    if (/[",\r\n;]/.test(str)) {
       return `"${str.replace(/"/g, '""')}"`;
     }
     return str;
@@ -26,8 +48,8 @@ export function downloadCsvFile(filename, csvContent) {
   URL.revokeObjectURL(url);
 }
 
-// 1. on_son_test_verileri.csv (10+10 madde, 100 üzerinden puan, 5 boyut ve tepki süresi ms)
-export function exportPrePostCsv(students = [], assessments = []) {
+// 1. on_son_test_verileri.csv (12+12 madde, 100 üzerinden puan, 4 boyut ve tepki süresi ms)
+export function exportPrePostCsv(students = [], assessments = [], { includeDemo = false } = {}) {
   const studentMap = new Map(students.map((s) => [s.detective_code, s]));
   const headers = [
     'dedektif_kodu',
@@ -38,21 +60,22 @@ export function exportPrePostCsv(students = [], assessments = []) {
     'on_modul2_piksel_onyargisi',
     'on_modul3_3s_kancasi',
     'on_modul4_kusursuzluk',
-    'on_modul5_direksiyon_etik',
     'on_ort_reaksiyon_ms',
     'son_test_puani_100',
     'son_modul1_tarih_cografya',
     'son_modul2_piksel_onyargisi',
     'son_modul3_3s_kancasi',
     'son_modul4_kusursuzluk',
-    'son_modul5_direksiyon_etik',
     'son_ort_reaksiyon_ms',
     'gelisim_farki',
   ];
 
-  const targetStudents = students.filter((s) => s.group_type === 'deney' || s.group_type === 'kontrol');
+  const targetStudents = getResearchStudents(students, includeDemo);
+  const filteredAsms = includeDemo
+    ? assessments
+    : assessments.filter((a) => !isDemoOrSystemRow(a, studentMap));
   const rows = targetStudents.map((st) => {
-    const userAsms = assessments.filter((a) => a.detective_code === st.detective_code);
+    const userAsms = filteredAsms.filter((a) => a.detective_code === st.detective_code);
     const pre = [...userAsms].reverse().find((a) => a.test_type === 'on_test');
     const post = [...userAsms].reverse().find((a) => a.test_type === 'son_test');
     const preScore = pre ? Number(pre.total_score) : '';
@@ -69,14 +92,12 @@ export function exportPrePostCsv(students = [], assessments = []) {
       pre?.subscores?.modul2 ?? pre?.subscores?.piksel ?? '',
       pre?.subscores?.modul3 ?? pre?.subscores?.videoSafsata ?? '',
       pre?.subscores?.modul4 ?? pre?.subscores?.kusursuzluk ?? '',
-      pre?.subscores?.modul5 ?? '',
       pre?.subscores?.avg_reaction_time_ms ?? '',
       postScore,
       post?.subscores?.modul1 ?? post?.subscores?.tarihCografya ?? '',
       post?.subscores?.modul2 ?? post?.subscores?.piksel ?? '',
       post?.subscores?.modul3 ?? post?.subscores?.videoSafsata ?? '',
       post?.subscores?.modul4 ?? post?.subscores?.kusursuzluk ?? '',
-      post?.subscores?.modul5 ?? '',
       post?.subscores?.avg_reaction_time_ms ?? '',
       delta,
     ];
@@ -85,10 +106,11 @@ export function exportPrePostCsv(students = [], assessments = []) {
   downloadCsvFile('on_son_test_verileri.csv', toUtf8Csv(headers, rows));
 }
 
-// 2. goreceli_yoksunluk_likert.csv (8 madde; M7-M8 otomatik ters çevrilmiş skor + 8-40 toplam puan)
-export function exportLikertCsv(students = [], assessments = [], interactions = []) {
-  const itemHeadersPre = LIKERT_ITEMS.map((item) => `on_${item.id}${item.reverse ? '_ters' : ''}`);
-  const itemHeadersPost = LIKERT_ITEMS.map((item) => `son_${item.id}${item.reverse ? '_ters' : ''}`);
+// 2. goreceli_yoksunluk_likert.csv (8 madde Y1-Y8; Y6 ve Y8 otomatik ters çevrilmiş skor + 8-40 toplam puan)
+export function exportLikertCsv(students = [], assessments = [], interactions = [], { includeDemo = false } = {}) {
+  const studentMap = new Map(students.map((s) => [s.detective_code, s]));
+  const itemHeadersPre = DEPRIVATION_LIKERT_ITEMS.map((item) => `on_${item.id}${item.reverse ? '_ters' : ''}`);
+  const itemHeadersPost = DEPRIVATION_LIKERT_ITEMS.map((item) => `son_${item.id}${item.reverse ? '_ters' : ''}`);
 
   const headers = [
     'dedektif_kodu',
@@ -106,40 +128,51 @@ export function exportLikertCsv(students = [], assessments = [], interactions = 
   ];
 
   const extractScoredList = (record) => {
-    if (!record) return { items: LIKERT_ITEMS.map(() => ''), total: '', avg: '' };
+    if (!record) return { items: DEPRIVATION_LIKERT_ITEMS.map(() => ''), total: '', avg: '' };
+    const scoredMap = record.subscores?.scored_items || {};
     const rawMap = record.answers || {};
-    const hasAnswers = LIKERT_ITEMS.some((it) => rawMap[it.id] !== undefined && rawMap[it.id] !== null);
+    const hasAnswers =
+      DEPRIVATION_LIKERT_ITEMS.some((it) => rawMap[it.id] !== undefined && rawMap[it.id] !== null) ||
+      DEPRIVATION_LIKERT_ITEMS.some((it) => scoredMap[it.id] !== undefined && scoredMap[it.id] !== null);
     if (!hasAnswers) {
       return {
-        items: LIKERT_ITEMS.map(() => ''),
+        items: DEPRIVATION_LIKERT_ITEMS.map(() => ''),
         total: record.total_score ?? '',
         avg: record.subscores?.relative_deprivation_avg ?? '',
       };
     }
 
     let sum = 0;
-    const items = LIKERT_ITEMS.map((item) => {
-      const raw = Number(rawMap[item.id] ?? 3);
-      const scored = item.reverse ? 6 - raw : raw;
+    const items = DEPRIVATION_LIKERT_ITEMS.map((item) => {
+      const scored =
+        scoredMap[item.id] !== undefined
+          ? Number(scoredMap[item.id])
+          : (() => {
+              const raw = Number(rawMap[item.id] ?? 3);
+              return item.reverse ? 6 - raw : raw;
+            })();
       sum += scored;
       return scored;
     });
     return {
       items,
       total: sum,
-      avg: (sum / LIKERT_ITEMS.length).toFixed(2),
+      avg: (sum / DEPRIVATION_LIKERT_ITEMS.length).toFixed(2),
     };
   };
 
-  const targetStudents = students.filter((s) => s.group_type === 'deney' || s.group_type === 'kontrol');
+  const targetStudents = getResearchStudents(students, includeDemo);
+  const filteredAsms = includeDemo ? assessments : assessments.filter((a) => !isDemoOrSystemRow(a, studentMap));
+  const filteredInts = includeDemo ? interactions : interactions.filter((i) => !isDemoOrSystemRow(i, studentMap));
+
   const rows = targetStudents.map((st) => {
-    const userAsms = assessments.filter((a) => a.detective_code === st.detective_code);
+    const userAsms = filteredAsms.filter((a) => a.detective_code === st.detective_code);
     const lPre = [...userAsms].reverse().find((a) => a.test_type === 'likert_olcek');
     const lPost = [...userAsms].reverse().find((a) => a.test_type === 'likert_son');
     const preParsed = extractScoredList(lPre);
     const postParsed = extractScoredList(lPost);
 
-    const m4Logs = interactions.filter(
+    const m4Logs = filteredInts.filter(
       (i) =>
         i.detective_code === st.detective_code &&
         i.module_id === 'modul-4' &&
@@ -175,91 +208,14 @@ export function exportLikertCsv(students = [], assessments = [], interactions = 
   downloadCsvFile('goreceli_yoksunluk_likert.csv', toUtf8Csv(headers, rows));
 }
 
-// 3. modul_1_4_etkilesim_loglari.csv (Modül 1, 2, 3 ve 4 detaylı öğrenci metrikleri + ham log)
-export function exportInteractionsCsv(interactions = []) {
-  const m14Logs = interactions.filter((item) =>
-    ['modul-1', 'modul-2', 'modul-3', 'modul-4'].includes(item.module_id)
+// 3. modul_1_4_etkilesim_loglari.csv (Satır bazlı saf etkileşim günlüğü — SPSS psödo-replikasyon önlenir)
+export function exportInteractionsCsv(interactions = [], students = [], { includeDemo = false } = {}) {
+  const studentMap = Array.isArray(students) && students.length ? new Map(students.map((s) => [s.detective_code, s])) : null;
+  const m14Logs = interactions.filter(
+    (item) =>
+      ['modul-1', 'modul-2', 'modul-3', 'modul-4'].includes(item.module_id) &&
+      (includeDemo || !isDemoOrSystemRow(item, studentMap))
   );
-
-  // Öğrenci bazında Modül 2, 3 & 4 özetleri (her satıra kontekst olarak eklenir)
-  const studentM2 = new Map();
-  const studentM3 = new Map();
-  const studentM4 = new Map();
-
-  m14Logs.forEach((item) => {
-    const code = item.detective_code;
-    const p = item.payload || {};
-
-    if (item.module_id === 'modul-2') {
-      if (!studentM2.has(code)) {
-        studentM2.set(code, { fmTotal: 0, hasFm: false, crossExam: '', reflection: '' });
-      }
-      const acc = studentM2.get(code);
-      if (item.item_id?.startsWith('m2_s') || item.interaction_type === 'modul2_curtain_scenario') {
-        acc.fmTotal += Number(p.false_memory_errors ?? 0);
-        acc.hasFm = true;
-      }
-      if (item.item_id === 'm2_cross_exam') acc.crossExam = p.cross_exam_score ?? '';
-      if (item.item_id === 'm2_closing') acc.reflection = p.reflection_text ?? '';
-    }
-
-    if (item.module_id === 'modul-3') {
-      if (!studentM3.has(code)) {
-        studentM3.set(code, {
-          freezes: [],
-          earlyCount: 0,
-          muteCount: 0,
-          videoCount: 0,
-          fallacyHits: 0,
-          distractorErr: 0,
-          typeCorrect: 0,
-          matchingScore: '',
-          reflection: '',
-        });
-      }
-      const acc = studentM3.get(code);
-      if (item.item_id?.startsWith('m3_v') || item.interaction_type === 'modul3_reel_completed') {
-        acc.videoCount += 1;
-        if (p.freeze_time_ms !== undefined) acc.freezes.push(Number(p.freeze_time_ms));
-        if (p.early_freeze) acc.earlyCount += 1;
-        if (p.mute_used) acc.muteCount += 1;
-        acc.fallacyHits += Number(p.fallacy_hits ?? 0);
-        acc.distractorErr += Number(p.distractor_errors ?? 0);
-        if (p.fallacy_type_correct) acc.typeCorrect += 1;
-      }
-      if (item.item_id === 'm3_matching') acc.matchingScore = p.matching_score ?? '';
-      if (item.item_id === 'm3_closing') acc.reflection = p.reflection_text ?? '';
-    }
-
-    if (item.module_id === 'modul-4') {
-      if (!studentM4.has(code)) {
-        studentM4.set(code, {
-          preVals: [],
-          postVals: [],
-          drops: [],
-          tricksScore: 0,
-          matchingScore: '',
-          reflection: '',
-        });
-      }
-      const acc = studentM4.get(code);
-      if (
-        item.item_id?.startsWith('m4_k') ||
-        item.interaction_type === 'modul4_scratch_scene' ||
-        item.interaction_type === 'scratch_reality_completed'
-      ) {
-        const preV = p.pre_scratch_deprivation ?? p.envy_before;
-        const postV = p.post_scratch_deprivation ?? p.envy_after;
-        const dropV = p.deprivation_drop ?? p.envy_delta;
-        if (preV !== undefined) acc.preVals.push(Number(preV));
-        if (postV !== undefined) acc.postVals.push(Number(postV));
-        if (dropV !== undefined) acc.drops.push(Number(dropV));
-        acc.tricksScore += Number(p.tricks_correct_count ?? 0);
-      }
-      if (item.item_id === 'm4_matching') acc.matchingScore = p.matching_score ?? '';
-      if (item.item_id === 'm4_closing') acc.reflection = p.reflection_text ?? '';
-    }
-  });
 
   const headers = [
     'log_id',
@@ -269,52 +225,30 @@ export function exportInteractionsCsv(interactions = []) {
     'item_id',
     'etkilesim_turu',
     'puan',
-    // Modül 1 sütunları
     'first_glance_fooled',
     'wrong_clicks',
     'classification_score',
-    // Modül 2 sütunları
-    'false_memory_total',
+    'false_memory_errors',
     'cross_exam_score',
-    // Modül 3 sütunları
-    'm3_avg_freeze_ms',
-    'm3_early_freeze_count',
-    'm3_mute_rate',
+    'm3_freeze_ms',
+    'm3_early_freeze',
+    'm3_mute_used',
     'm3_fallacy_hits',
     'm3_distractor_errors',
-    'm3_fallacy_type_score',
+    'm3_fallacy_type_correct',
     'm3_matching_score',
-    // Modül 4 sütunları
-    'm4_pre_deprivation_avg',
-    'm4_post_deprivation_avg',
-    'm4_deprivation_drop_avg',
-    'm4_tricks_score',
+    'm4_pre_deprivation',
+    'm4_post_deprivation',
+    'm4_deprivation_drop',
+    'm4_tricks_correct',
     'm4_matching_score',
-    'm4_reflection_text',
-    // Geriye dönük uyumluluk + nitel yansıtma
-    'envy_delta',
     'reflection_text',
-    'm3_reflection_text',
     'detay_json',
     'tarih',
   ];
 
   const rows = m14Logs.map((item) => {
     const p = item.payload || {};
-    const m2 = studentM2.get(item.detective_code);
-    const m3 = studentM3.get(item.detective_code);
-    const m4 = studentM4.get(item.detective_code);
-
-    const m3AvgFreeze =
-      m3 && m3.freezes.length > 0
-        ? Math.round(m3.freezes.reduce((a, b) => a + b, 0) / m3.freezes.length)
-        : '';
-    const m3MuteRate =
-      m3 && m3.videoCount > 0 ? Math.round((m3.muteCount / m3.videoCount) * 100) : '';
-
-    const avgArr = (arr) =>
-      arr && arr.length > 0 ? (arr.reduce((a, b) => a + b, 0) / arr.length).toFixed(2) : '';
-
     return [
       item.id,
       item.detective_code,
@@ -323,31 +257,24 @@ export function exportInteractionsCsv(interactions = []) {
       item.item_id ?? p.caseId ?? '',
       item.interaction_type,
       item.score ?? 0,
-      item.module_id === 'modul-1' && p.first_glance_fooled !== undefined
-        ? p.first_glance_fooled
-          ? 1
-          : 0
-        : '',
+      item.module_id === 'modul-1' && p.first_glance_fooled !== undefined ? (p.first_glance_fooled ? 1 : 0) : '',
       item.module_id === 'modul-1' ? (p.wrong_clicks ?? '') : '',
       item.module_id === 'modul-1' ? (p.classification_score ?? '') : '',
-      item.module_id === 'modul-2' && m2?.hasFm ? m2.fmTotal : '',
-      item.module_id === 'modul-2' ? (p.cross_exam_score ?? m2?.crossExam ?? '') : '',
-      item.module_id === 'modul-3' ? m3AvgFreeze : '',
-      item.module_id === 'modul-3' && m3 ? m3.earlyCount : '',
-      item.module_id === 'modul-3' ? m3MuteRate : '',
-      item.module_id === 'modul-3' ? (p.fallacy_hits ?? m3?.fallacyHits ?? '') : '',
-      item.module_id === 'modul-3' ? (p.distractor_errors ?? m3?.distractorErr ?? '') : '',
-      item.module_id === 'modul-3' && m3 ? m3.typeCorrect : '',
-      item.module_id === 'modul-3' ? (p.matching_score ?? m3?.matchingScore ?? '') : '',
-      item.module_id === 'modul-4' ? avgArr(m4?.preVals) : '',
-      item.module_id === 'modul-4' ? avgArr(m4?.postVals) : '',
-      item.module_id === 'modul-4' ? avgArr(m4?.drops) : '',
-      item.module_id === 'modul-4' && m4 ? m4.tricksScore : '',
-      item.module_id === 'modul-4' ? (p.matching_score ?? m4?.matchingScore ?? '') : '',
-      item.module_id === 'modul-4' ? (p.reflection_text ?? m4?.reflection ?? '') : '',
-      p.deprivation_drop ?? p.envy_delta ?? '',
-      p.reflection_text ?? (item.module_id === 'modul-2' ? m2?.reflection ?? '' : ''),
-      item.module_id === 'modul-3' ? (p.reflection_text ?? m3?.reflection ?? '') : '',
+      item.module_id === 'modul-2' ? (p.false_memory_errors ?? p.falseMemoryErrorCount ?? '') : '',
+      item.module_id === 'modul-2' ? (p.cross_exam_score ?? '') : '',
+      item.module_id === 'modul-3' ? (p.freeze_time_ms ?? '') : '',
+      item.module_id === 'modul-3' && p.early_freeze !== undefined ? (p.early_freeze ? 1 : 0) : '',
+      item.module_id === 'modul-3' && p.mute_used !== undefined ? (p.mute_used ? 1 : 0) : '',
+      item.module_id === 'modul-3' ? (p.fallacy_hits ?? '') : '',
+      item.module_id === 'modul-3' ? (p.distractor_errors ?? '') : '',
+      item.module_id === 'modul-3' && p.fallacy_type_correct !== undefined ? (p.fallacy_type_correct ? 1 : 0) : '',
+      item.module_id === 'modul-3' ? (p.matching_score ?? '') : '',
+      item.module_id === 'modul-4' ? (p.pre_scratch_deprivation ?? p.envy_before ?? '') : '',
+      item.module_id === 'modul-4' ? (p.post_scratch_deprivation ?? p.envy_after ?? '') : '',
+      item.module_id === 'modul-4' ? (p.deprivation_drop ?? p.envy_delta ?? '') : '',
+      item.module_id === 'modul-4' ? (p.tricks_correct_count ?? '') : '',
+      item.module_id === 'modul-4' ? (p.matching_score ?? '') : '',
+      p.reflection_text ?? '',
       JSON.stringify(p),
       item.created_at || '',
     ];
@@ -357,7 +284,7 @@ export function exportInteractionsCsv(interactions = []) {
 }
 
 // 4. piksel_sifat_ve_sahte_bellek.csv (Modül 2 13 sütun)
-export function exportPixelMemoryCsv(students = [], interactions = []) {
+export function exportPixelMemoryCsv(students = [], interactions = [], { includeDemo = false } = {}) {
   const studentMap = new Map(students.map((s) => [s.detective_code, s]));
   const headers = [
     'dedektif_kodu',
@@ -380,7 +307,8 @@ export function exportPixelMemoryCsv(students = [], interactions = []) {
       i.module_id === 'modul-2' &&
       (i.interaction_type === 'modul2_curtain_scenario' ||
         i.interaction_type === 'triple_context_stage1' ||
-        String(i.item_id || '').startsWith('m2_s'))
+        String(i.item_id || '').startsWith('m2_s')) &&
+      (includeDemo || !isDemoOrSystemRow(i, studentMap))
   );
 
   const rows = m2Logs.map((log) => {
@@ -409,7 +337,7 @@ export function exportPixelMemoryCsv(students = [], interactions = []) {
 }
 
 // 5. modul5_direksiyon_ve_etik.csv
-export function exportDrivingEthicsCsv(students = [], drivingLogs = []) {
+export function exportDrivingEthicsCsv(students = [], drivingLogs = [], { includeDemo = false } = {}) {
   const studentMap = new Map(students.map((s) => [s.detective_code, s]));
   const headers = [
     'log_id',
@@ -425,7 +353,10 @@ export function exportDrivingEthicsCsv(students = [], drivingLogs = []) {
     'tarih',
   ];
 
-  const rows = drivingLogs.map((log) => {
+  const targetLogs = includeDemo
+    ? drivingLogs
+    : drivingLogs.filter((l) => !isDemoOrSystemRow(l, studentMap));
+  const rows = targetLogs.map((log) => {
     const st = studentMap.get(log.detective_code);
     return [
       log.id,
@@ -446,7 +377,7 @@ export function exportDrivingEthicsCsv(students = [], drivingLogs = []) {
 }
 
 // 6. goreli_yoksunluk_kazi_kazan.csv (Modül 4 Kazı-Kazan 10 sütun)
-export function exportDeprivationScratchCsv(students = [], interactions = []) {
+export function exportDeprivationScratchCsv(students = [], interactions = [], { includeDemo = false } = {}) {
   const studentMap = new Map(students.map((s) => [s.detective_code, s]));
   const headers = [
     'dedektif_kodu',
@@ -466,7 +397,8 @@ export function exportDeprivationScratchCsv(students = [], interactions = []) {
       i.module_id === 'modul-4' &&
       (i.interaction_type === 'modul4_scratch_scene' ||
         i.interaction_type === 'scratch_reality_completed' ||
-        String(i.item_id || '').startsWith('m4_k'))
+        String(i.item_id || '').startsWith('m4_k')) &&
+      (includeDemo || !isDemoOrSystemRow(i, studentMap))
   );
 
   const rows = m4Logs.map((log) => {
@@ -489,8 +421,8 @@ export function exportDeprivationScratchCsv(students = [], interactions = []) {
   downloadCsvFile('goreli_yoksunluk_kazi_kazan.csv', toUtf8Csv(headers, rows));
 }
 
-// 7. on_son_test_ve_yoksunluk_spss.csv (Faz 7 SPSS Hazır 19 sütunlu Ön/Son Test + Likert çıktı)
-export function exportPrePostSpssCsv(students = [], phase7Assessments = []) {
+// 7. on_son_test_ve_yoksunluk_spss.csv (Faz 7 SPSS Hazır Ön/Son Test + Likert + Tepki Süresi)
+export function exportPrePostSpssCsv(students = [], phase7Assessments = [], { includeDemo = false } = {}) {
   const studentMap = new Map(students.map((s) => [s.detective_code, s]));
   const headers = [
     'dedektif_kodu',
@@ -502,6 +434,7 @@ export function exportPrePostSpssCsv(students = [], phase7Assessments = []) {
     'boyut3_puan',
     'boyut4_puan',
     'bilissel_kalkan_toplam',
+    'ort_tepki_ms',
     'y1',
     'y2',
     'y3',
@@ -514,7 +447,11 @@ export function exportPrePostSpssCsv(students = [], phase7Assessments = []) {
     'sure_sn',
   ];
 
-  const rows = phase7Assessments.map((rec) => {
+  const targetList = includeDemo
+    ? phase7Assessments
+    : phase7Assessments.filter((r) => !isDemoOrSystemRow(r, studentMap));
+
+  const rows = targetList.map((rec) => {
     const st = studentMap.get(rec.student_code);
     const sc = rec.likert_scored_items || {};
     return [
@@ -527,6 +464,7 @@ export function exportPrePostSpssCsv(students = [], phase7Assessments = []) {
       rec.dim3_score ?? 0,
       rec.dim4_score ?? 0,
       rec.total_cognitive_score ?? 0,
+      rec.avg_reaction_time_ms ?? '',
       sc.y1 ?? '',
       sc.y2 ?? '',
       sc.y3 ?? '',
@@ -543,8 +481,8 @@ export function exportPrePostSpssCsv(students = [], phase7Assessments = []) {
   downloadCsvFile('on_son_test_ve_yoksunluk_spss.csv', toUtf8Csv(headers, rows));
 }
 
-// 8. modul5_direksiyon_sinavi.csv (Faz 7 Modül 5 Ehliyet Sınavı 10 sütunlu çıktı)
-export function exportModul5ExamCsv(students = [], m5Results = []) {
+// 8. modul5_direksiyon_sinavi.csv (Faz 7 Modül 5 Ehliyet Sınavı + Model 2C Yanlış Alarm & Değer Filtresi)
+export function exportModul5ExamCsv(students = [], m5Results = [], { includeDemo = false } = {}) {
   const studentMap = new Map(students.map((s) => [s.detective_code, s]));
   const headers = [
     'dedektif_kodu',
@@ -554,13 +492,22 @@ export function exportModul5ExamCsv(students = [], m5Results = []) {
     'final_puani',
     'deneme_sayisi',
     'durtu_tuzagi_tiklama_sayisi',
+    'dogru_manipulasyon_tespiti',
+    'yanlis_alarm_dijital_paranoya',
+    'deger_filtresi_durak_sayisi',
     'm3_video_fren_ms_ort',
     'ehliyet_kazandi_mi',
     'sure_sn',
   ];
 
-  const rows = m5Results.map((rec) => {
+  const targetList = includeDemo
+    ? m5Results
+    : m5Results.filter((r) => !isDemoOrSystemRow(r, studentMap));
+
+  const rows = targetList.map((rec) => {
     const st = studentMap.get(rec.student_code);
+    const vf = rec.value_filter_usage;
+    const vfCount = typeof vf === 'object' && vf !== null ? vf.stops_with_filter ?? 0 : Number(vf || 0);
     return [
       rec.student_code,
       rec.group_name || st?.group_type || '',
@@ -569,6 +516,9 @@ export function exportModul5ExamCsv(students = [], m5Results = []) {
       rec.final_score ?? 0,
       rec.attempt_count ?? 1,
       rec.impulse_trap_clicks ?? 0,
+      rec.feed_true_positive ?? '',
+      rec.false_alarm_count ?? rec.feed_false_positive ?? 0,
+      vfCount,
       rec.avg_video_freeze_ms ?? 0,
       rec.passed ? 'EVET' : 'HAYIR',
       rec.duration_sec ?? 0,

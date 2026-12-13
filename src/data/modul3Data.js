@@ -95,7 +95,7 @@ export const MODULE3_CASES = [
     id: 'm3_v1',
     code: 'V1',
     title: 'VİDEO V1 — Sınavda Neon Mavi Kalem Mucizesi!',
-    duration: 12,
+    duration: 10,
     difficulty: 'Kolay',
     audioProfile: 'upbeat_pop',
     videoUrl: '/media/modul3/modul3-v1-kalem.mp4',
@@ -105,8 +105,8 @@ export const MODULE3_CASES = [
     weapons: ['Zıplayan Kinetik Kelimeler', 'Ritmik Hızlı Müzik'],
     kineticCues: [
       { start: 0, end: 3.5, text: 'ÖĞRETMENLER BUNU SÖYLEMİYOR!', color: 'yellow' },
-      { start: 3.5, end: 9, text: 'SADECE BU KALEMLE +20 PUAN!', color: 'cyan' },
-      { start: 9, end: 12, text: 'HEMEN KAYDET VE AL!', color: 'red' },
+      { start: 3.5, end: 7, text: 'SADECE BU KALEMLE +20 PUAN!', color: 'cyan' },
+      { start: 7, end: 10, text: 'HEMEN KAYDET VE AL!', color: 'red' },
     ],
     segments: [
       {
@@ -157,7 +157,7 @@ export const MODULE3_CASES = [
     id: 'm3_v2',
     code: 'V2',
     title: 'VİDEO V2 — Son 10 Saniye: Ücretsiz 10.000 Oyun Elması!',
-    duration: 12,
+    duration: 10,
     difficulty: 'Kolay',
     audioProfile: 'countdown_alarm',
     videoUrl: '/media/modul3/modul3-v2-elmas.mp4',
@@ -167,8 +167,8 @@ export const MODULE3_CASES = [
     weapons: ['Acil Geri Sayım Sesi', 'Görsel Şok'],
     kineticCues: [
       { start: 0, end: 3.5, text: 'SON 10 SANİYE! KAÇIRMA!', color: 'red' },
-      { start: 3.5, end: 9, text: 'ÜCRETSİZ +10.000 OYUN ELMASI!', color: 'cyan' },
-      { start: 9, end: 12, text: 'ŞİMDİ TIKLA, HAKKIN SİLİNİYOR!', color: 'yellow' },
+      { start: 3.5, end: 7, text: 'ÜCRETSİZ +10.000 OYUN ELMASI!', color: 'cyan' },
+      { start: 7, end: 10, text: 'ŞİMDİ TIKLA, HAKKIN SİLİNİYOR!', color: 'yellow' },
     ],
     segments: [
       {
@@ -213,7 +213,7 @@ export const MODULE3_CASES = [
     id: 'm3_v3',
     code: 'V3',
     title: 'VİDEO V3 — Limonlu Gazozla 1 Ayda 10 Santim Boy Uzatma!',
-    duration: 14,
+    duration: 10,
     difficulty: 'Orta',
     audioProfile: 'dramatic_pop',
     videoUrl: '/media/modul3/modul3-v3-gazoz.mp4',
@@ -223,8 +223,8 @@ export const MODULE3_CASES = [
     weapons: ['Görsel Şok', 'Zıplayan Kinetik Kelimeler'],
     kineticCues: [
       { start: 0, end: 3.5, text: 'BİLİM İNSANLARI ŞOKTA!', color: 'red' },
-      { start: 3.5, end: 10, text: '1 AYDA +10 CM BOY UZATMA!', color: 'yellow' },
-      { start: 10, end: 14, text: 'HER GECE İÇ, HEMEN PAYLAŞ!', color: 'cyan' },
+      { start: 3.5, end: 7, text: '1 AYDA +10 CM BOY UZATMA!', color: 'yellow' },
+      { start: 7, end: 10, text: 'HER GECE İÇ, HEMEN PAYLAŞ!', color: 'cyan' },
     ],
     segments: [
       {
@@ -275,7 +275,7 @@ export const MODULE3_CASES = [
     id: 'm3_v4',
     code: 'V4',
     title: 'VİDEO V4 — Sınıftaki Herkes Bu Işıklı Çantaya Geçti!',
-    duration: 13,
+    duration: 10,
     difficulty: 'Orta',
     audioProfile: 'trend_bass',
     videoUrl: '/media/modul3/modul3-v4-canta.mp4',
@@ -285,8 +285,8 @@ export const MODULE3_CASES = [
     weapons: ['Ritmik Hızlı Müzik', 'Zıplayan Kinetik Kelimeler', 'Kıyaslama Baskısı'],
     kineticCues: [
       { start: 0, end: 3.5, text: 'HÂLÂ ESKİ ÇANTAYI MI TAKIYORSUN?', color: 'yellow' },
-      { start: 3.5, end: 9, text: '1 MİLYON ÖĞRENCİ ALDI!', color: 'cyan' },
-      { start: 9, end: 13, text: 'HERKES ALDI, SAKIN GERİ KALMA!', color: 'red' },
+      { start: 3.5, end: 7, text: '1 MİLYON ÖĞRENCİ ALDI!', color: 'cyan' },
+      { start: 7, end: 10, text: 'HERKES ALDI, SAKIN GERİ KALMA!', color: 'red' },
     ],
     segments: [
       {
@@ -336,8 +336,8 @@ export const MODULE3_CASES = [
   {
     id: 'm3_v5',
     code: 'V5',
-    title: 'VİDEO V5 — Telefonlar Gece Rüyalarını Lazerle Kaydediyor!',
-    duration: 14,
+    title: 'VİDEO V5 — Ekranlar ve Tabletler Gece Rüyalarını Lazerle Kaydediyor!',
+    duration: 10,
     difficulty: 'Orta-Zor',
     audioProfile: 'thriller_siren',
     videoUrl: '/media/modul3/modul3-v5-ruya.mp4',
@@ -347,8 +347,8 @@ export const MODULE3_CASES = [
     weapons: ['Gerilim Sireni', 'Karanlık Görsel Şok', 'Korku Çerçevelemesi'],
     kineticCues: [
       { start: 0, end: 3.5, text: 'BUNU SENDEN GİZLİYORLAR!', color: 'red' },
-      { start: 3.5, end: 10, text: 'RÜYALARIN FİLME ALINIYOR!', color: 'yellow' },
-      { start: 10, end: 14, text: 'HEMEN 10 ARKADAŞINA GÖNDER!', color: 'red' },
+      { start: 3.5, end: 7, text: 'RÜYALARIN FİLME ALINIYOR!', color: 'yellow' },
+      { start: 7, end: 10, text: 'HEMEN 10 ARKADAŞINA GÖNDER!', color: 'red' },
     ],
     segments: [
       {
@@ -400,7 +400,7 @@ export const MODULE3_CASES = [
     id: 'm3_v6',
     code: 'V6',
     title: 'VİDEO V6 — 3 Milyon Takipçili Fenomen: Piramitleri Uzaylılar Yaptı!',
-    duration: 15,
+    duration: 10,
     difficulty: 'Zor',
     audioProfile: 'epic_mystery',
     videoUrl: '/media/modul3/modul3-v6-piramit.mp4',
@@ -410,8 +410,8 @@ export const MODULE3_CASES = [
     weapons: ['Görsel Şok', 'Epik Gerilim Müziği', 'Zıplayan Kinetik Kelimeler', 'Komplo Çerçevelemesi'],
     kineticCues: [
       { start: 0, end: 3.5, text: 'TARİH KİTAPLARI YALAN SÖYLÜYOR!', color: 'red' },
-      { start: 3.5, end: 11, text: '3 MİLYON TAKİPÇİ — BANA GÜVEN!', color: 'yellow' },
-      { start: 11, end: 15, text: 'GERÇEĞİ SAKLIYORLAR! YORUMA YAZ!', color: 'cyan' },
+      { start: 3.5, end: 7, text: '3 MİLYON TAKİPÇİ — BANA GÜVEN!', color: 'yellow' },
+      { start: 7, end: 10, text: 'GERÇEĞİ SAKLIYORLAR! YORUMA YAZ!', color: 'cyan' },
     ],
     segments: [
       {

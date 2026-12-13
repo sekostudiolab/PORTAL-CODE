@@ -94,14 +94,14 @@ function Module5Content() {
     );
   }
 
-  const handlePass = async () => {
+  const handlePass = async ({ finalScore } = {}) => {
     if (!moduleAwarded) {
       setModuleAwarded(true);
       await completeModule(
         'modul-5',
         250,
         'bilissel-mimar',
-        { modul5: 96, kanitUretimi: 96 },
+        { modul5: Math.round(Number(finalScore || 80)) },
         { rank_title: '15 Yaş Öncesi Dijital Ehliyet Sahibi' }
       );
     }
@@ -117,7 +117,7 @@ function Module5Content() {
               src={MODUL5_BANNER.imageUrl}
               alt={MODUL5_BANNER.title}
               title={MODUL5_BANNER.title}
-              subtitle="8 Duraklık Dijital Şehir Parkuru"
+              subtitle="10 Duraklık Karma Dijital Şehir Parkuru"
               badge="MODÜL 5 EHLİYET SINAVI"
               variant="banner"
               className="w-full h-full object-cover"
@@ -154,7 +154,7 @@ function Module5Content() {
         detectiveCode={user.detective_code}
         groupName={user.group_type || role}
         grade={user.grade || 7}
-        earnedXp={Math.max(1000, Number(user?.xp || 1000))}
+        earnedXp={Math.max(moduleAwarded ? 1250 : 1000, Number(user?.xp || 1000))}
         onPass={handlePass}
       />
     </div>

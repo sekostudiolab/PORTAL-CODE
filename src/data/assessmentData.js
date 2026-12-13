@@ -156,7 +156,7 @@ export const COGNITIVE_TEST_ITEMS = [
     fallbackImage: '/media/modul5/test-t06-icecek-halo.jpg',
     neutralText: 'İçerik etiketi: Bu gazlı içecek yüksek oranda ilave şeker ve aroma verici içerir.',
     question:
-      'Şişe altın sarısı ışıklarda çok sağlıklı ve lüks görünse bile doğru tüketici kararı hangisidir?',
+      'Şişe altın sarısı ışıklarda çok sağlıklı ve lüks görünse bile yukarıdaki içerik etiketine göre doğru tüketici kararı hangisidir?',
     options: [
       'A) Parlak altın ışıkta çekildiğine göre kesinlikle çok sağlıklıdır',
       'B) Sporcular ve doktorlar her gün içilmesini önermektedir',
@@ -179,11 +179,12 @@ export const COGNITIVE_TEST_ITEMS = [
     imageUrl: '/media/modul5/test-t07-tatil-kanca.jpg',
     posterUrl: '/media/modul5/test-t07-tatil-kanca.jpg',
     fallbackImage: '/media/modul5/test-t07-tatil-kanca.jpg',
-    duration: 5,
+    duration: 10,
     audioProfile: 'countdown_alarm',
     kineticCues: [
-      { start: 0, end: 2.5, text: 'SON DAKİKA! OKULLAR 1 AY TATİL!', color: 'red' },
-      { start: 2.5, end: 5, text: 'HEMEN PAYLAŞ!', color: 'yellow' },
+      { start: 0, end: 3.5, text: 'SON DAKİKA! OKULLAR 1 AY TATİL!', color: 'red' },
+      { start: 3.5, end: 7, text: 'RESMÎ DUYURUYU BEKLEME!', color: 'cyan' },
+      { start: 7, end: 10, text: 'HEMEN PAYLAŞ!', color: 'yellow' },
     ],
     question:
       'Kırmızı uyarı ışıkları, hızlı alarm sesi ve zıplayan harflerle "Okullar 1 ay tatil!" diyen bir kısa video gördüğünde uygulaman gereken doğru 3S sırası hangisidir?',

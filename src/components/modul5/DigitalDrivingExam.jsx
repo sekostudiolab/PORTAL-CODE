@@ -13,7 +13,7 @@ import SmartModuleImage from '../common/smart-module-image';
 import DualLayerHookVideo from '../common/dual-layer-hook-video';
 import ActivityFullscreenShell, { FullscreenTriggerButton } from '../common/activity-fullscreen-shell';
 import DigitalLicenseCertificate from './DigitalLicenseCertificate';
-import { MODUL5_CONFIG, MODUL5_STOPS } from '../../data/modul5Data';
+import { MODUL5_CONFIG, MODUL5_STOPS, MODUL5_VALUE_FILTERS } from '../../data/modul5Data';
 import { saveModule5Result } from '../../services/dataAdapter';
 import { useScrollTopOnChange } from '../../hooks/useScrollTopOnChange';
 
@@ -30,7 +30,8 @@ export default function DigitalDrivingExam({
   const [attemptCount, setAttemptCount] = useState(1);
   const [firstAttemptScore, setFirstAttemptScore] = useState(null);
 
-  const [stopOutcomes, setStopOutcomes] = useState({}); // { D1: { isCorrect, impulseTrap, chosenLabel, score, freezeMs } }
+  const [stopOutcomes, setStopOutcomes] = useState({}); // { D1: { isCorrect, impulseTrap, falseAlarm, isTrustedControl, chosenLabel, score, freezeMs, valueFilters } }
+  const [filterMap, setFilterMap] = useState({}); // { D1: ['sevgi_saygi', ...] }
   const [freezeMap, setFreezeMap] = useState({}); // { D5: ms, D6: ms }
   const [impulseTrapClicks, setImpulseTrapClicks] = useState(0);
   const [activeFeedback, setActiveFeedback] = useState(null); // { isCorrect, impulseTrap, text }
@@ -60,19 +61,35 @@ export default function DigitalDrivingExam({
       isCorrect: outcomeObj.isCorrect,
       impulseTrap: outcomeObj.impulseTrap,
       text: outcomeObj.impulseTrap
-        ? 'Dürtü Tuzağına Yakalandın! Direksiyonda acele tepki vermek yerine kanıtı denetlemelisin.'
+        ? activeStop.isTrustedControl
+          ? 'Dijital Paranoya Tuzağı! Kanıtı incelenmiş güvenilir kaynağı sırf şüpheyle reddetmemelisin.'
+          : 'Dürtü Tuzağına Yakalandın! Direksiyonda acele tepki vermek yerine kanıtı denetlemelisin.'
         : outcomeObj.isCorrect
-          ? 'Doğru Direksiyon Hamlesi (+12.5 Puan)! Kanıtı ve bağlamı başarıyla doğruladın.'
+          ? `Doğru Direksiyon Hamlesi (+${MODUL5_CONFIG.pointsPerStop} Puan)! Kanıtı ve bağlamı başarıyla doğruladın.`
           : activeStop.autopsyNote,
+    });
+  };
+
+  const toggleValueFilter = (filterId) => {
+    if (currentOutcome) return;
+    setFilterMap((prev) => {
+      const current = Array.isArray(prev[activeStop.id]) ? prev[activeStop.id] : [];
+      const exists = current.includes(filterId);
+      const next = exists ? current.filter((id) => id !== filterId) : [...current, filterId];
+      return { ...prev, [activeStop.id]: next };
     });
   };
 
   const handleChooseOption = (opt) => {
     if (currentOutcome) return;
     if (activeStop.requires3S && !isVideo3SReady) return;
+    const isTrusted = Boolean(activeStop.isTrustedControl);
     recordOutcome({
       isCorrect: opt.isCorrect,
       impulseTrap: false,
+      isTrustedControl: isTrusted,
+      falseAlarm: isTrusted && !opt.isCorrect,
+      valueFilters: filterMap[activeStop.id] || [],
       chosenLabel: opt.label,
       score: opt.isCorrect ? MODUL5_CONFIG.pointsPerStop : 0,
       freezeMs: freezeMap[activeStop.id] ?? null,
@@ -82,9 +99,13 @@ export default function DigitalDrivingExam({
   const handleClickImpulseTrap = () => {
     if (currentOutcome) return;
     setImpulseTrapClicks((prev) => prev + 1);
+    const isTrusted = Boolean(activeStop.isTrustedControl);
     recordOutcome({
       isCorrect: false,
       impulseTrap: true,
+      isTrustedControl: isTrusted,
+      falseAlarm: isTrusted,
+      valueFilters: filterMap[activeStop.id] || [],
       chosenLabel: activeStop.impulseTrapLabel,
       score: 0,
       freezeMs: freezeMap[activeStop.id] ?? null,
@@ -100,12 +121,33 @@ export default function DigitalDrivingExam({
       return;
     }
 
-    // 8 durak tamamlandı -> Puan hesapla ve kaydet
-    const finalScore = Object.values(stopOutcomes).reduce((s, o) => s + Number(o.score || 0), 0);
+    // 10 durak tamamlandı -> Puan, yanlış alarm (Model 2C) ve 3 Değer Filtresi kullanımını hesapla ve kaydet
+    const outcomesList = Object.values(stopOutcomes);
+    const finalScore = outcomesList.reduce((s, o) => s + Number(o.score || 0), 0);
     const firstScore = firstAttemptScore === null ? finalScore : firstAttemptScore;
     if (firstAttemptScore === null) {
       setFirstAttemptScore(finalScore);
     }
+
+    const truePositives = MODUL5_STOPS.filter(
+      (st) => !st.isTrustedControl && stopOutcomes[st.id]?.isCorrect
+    ).length;
+    const falseAlarms = MODUL5_STOPS.filter(
+      (st) => st.isTrustedControl && !stopOutcomes[st.id]?.isCorrect
+    ).length;
+
+    const filterCounts = MODUL5_VALUE_FILTERS.reduce((acc, f) => {
+      acc[f.id] = 0;
+      return acc;
+    }, {});
+    let stopsWithFilter = 0;
+    MODUL5_STOPS.forEach((st) => {
+      const picked = filterMap[st.id] || [];
+      if (picked.length > 0) stopsWithFilter += 1;
+      picked.forEach((fid) => {
+        if (filterCounts[fid] !== undefined) filterCounts[fid] += 1;
+      });
+    });
 
     const d5Freeze = freezeMap.D5 ?? null;
     const d6Freeze = freezeMap.D6 ?? null;
@@ -126,6 +168,16 @@ export default function DigitalDrivingExam({
       final_score: finalScore,
       attempt_count: attemptCount,
       impulse_trap_clicks: impulseTrapClicks,
+      feed_total_manipulative: MODUL5_CONFIG.totalManipulative,
+      feed_total_real: MODUL5_CONFIG.totalTrustedControl,
+      feed_true_positive: truePositives,
+      feed_false_positive: falseAlarms,
+      false_alarm_count: falseAlarms,
+      value_filter_usage: {
+        stops_with_filter: stopsWithFilter,
+        total_stops: MODUL5_CONFIG.totalStops,
+        counts: filterCounts,
+      },
       d5_freeze_ms: d5Freeze,
       d6_freeze_ms: d6Freeze,
       avg_video_freeze_ms: avgFreezeMs,
@@ -139,7 +191,7 @@ export default function DigitalDrivingExam({
     setPassed(didPass);
 
     if (didPass && onPass) {
-      onPass({ finalScore, firstAttemptScore: firstScore, attemptCount });
+      onPass({ finalScore, firstAttemptScore: firstScore, attemptCount, falseAlarmCount: falseAlarms });
     }
   };
 
@@ -148,6 +200,7 @@ export default function DigitalDrivingExam({
     setAttemptCount((prev) => prev + 1);
     setStopIdx(0);
     setStopOutcomes({});
+    setFilterMap({});
     setFreezeMap({});
     setActiveFeedback(null);
     setFinishedScore(null);
@@ -203,7 +256,8 @@ export default function DigitalDrivingExam({
               Sınav Puanın: {finishedScore} / 100 — Tekrar Deneyebilirsin!
             </h2>
             <p className="mt-1 text-sm text-slate-600">
-              Ehliyet belgeni almak için 8 duraktan en az 6’sında doğru karar vererek 70 puan barajını geçmelisin.
+              Ehliyet belgeni almak için {MODUL5_CONFIG.totalStops} duraktan en az 7’sinde doğru karar vererek{' '}
+              {MODUL5_CONFIG.passThreshold} puan barajını geçmelisin.
             </p>
           </div>
           <span className="font-mono text-2xl font-extrabold rounded-2xl bg-slate-900 text-amber-300 px-5 py-3">
@@ -399,6 +453,39 @@ export default function DigitalDrivingExam({
               gürültüyü durdur; ardından karar seçenekleri açılacaktır.
             </div>
           )}
+
+          {/* 3 Değer Filtresi Pusulası */}
+          <div className="rounded-2xl bg-slate-50 border border-slate-200 p-3 space-y-2">
+            <div className="flex items-center justify-between gap-2">
+              <span className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-slate-700">
+                <Compass className="w-3.5 h-3.5 text-shield-blue" />
+                3 Değer Filtresi Pusulası
+              </span>
+              <span className="text-[11px] text-slate-500">Karar öncesi uygun değeri işaretle</span>
+            </div>
+            <div className="flex flex-wrap gap-1.5">
+              {MODUL5_VALUE_FILTERS.map((vf) => {
+                const active = (filterMap[activeStop.id] || []).includes(vf.id);
+                return (
+                  <button
+                    key={vf.id}
+                    type="button"
+                    disabled={Boolean(currentOutcome)}
+                    onClick={() => toggleValueFilter(vf.id)}
+                    title={vf.hint}
+                    className={`rounded-xl border px-2.5 py-1.5 text-[11px] font-bold transition disabled:opacity-60 ${
+                      active
+                        ? 'border-shield-blue bg-blue-50 text-shield-blue'
+                        : 'border-slate-200 bg-white text-slate-700 hover:border-slate-300'
+                    }`}
+                  >
+                    {active ? '✓ ' : '+ '}
+                    {vf.label}
+                  </button>
+                );
+              })}
+            </div>
+          </div>
 
           <div className="space-y-2">
             {activeStop.options.map((opt) => {

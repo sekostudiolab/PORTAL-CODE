@@ -84,7 +84,7 @@ function Module4Content() {
   const allMatched = matchCorrectCount >= MODUL4_MATCHING.cards.length;
 
   const canAccessStep = (target) => {
-    if (isPrivileged) return true;
+    if (isPrivileged || moduleAwarded) return true;
     if (target === 1) return true;
     if (target === 2) return Boolean(warmupGuess);
     if (target === 3) return scenesDoneCount >= MODULE4_CASES.length;

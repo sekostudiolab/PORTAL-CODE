@@ -97,7 +97,7 @@ export default function EthicsPage() {
           <ul className="space-y-2 text-sm text-slate-700">
             <li>• Sistem tarafından üretilen anonim Dedektif Kodu (ör. DK-D104)</li>
             <li>• Sınıf düzeyi (6, 7 veya 8) ve grup bilgisi (Deney / Kontrol)</li>
-            <li>• 10+10 Ön/Son test, 8 maddelik Likert ve Modül 1–5 etkileşim puanları</li>
+            <li>• 12+12 Ön/Son test (4 boyut), 8 maddelik Likert ve Modül 1–5 etkileşim puanları</li>
             <li>• İmzalı veli onamı ve öğrenci gönüllü katılım onay bayrağı</li>
           </ul>
         </div>

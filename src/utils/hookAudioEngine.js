@@ -7,9 +7,10 @@ class HookAudioEngine {
     this.intervalId = null;
     this.activeNodes = new Set();
     this.running = false;
+    this.runToken = 0;
   }
 
-  ensureContext() {
+  async ensureContext() {
     if (typeof window === 'undefined') return null;
     const AudioCtx = window.AudioContext || window.webkitAudioContext;
     if (!AudioCtx) return null;
@@ -17,7 +18,11 @@ class HookAudioEngine {
       this.ctx = new AudioCtx();
     }
     if (this.ctx.state === 'suspended') {
-      this.ctx.resume().catch(() => {});
+      try {
+        await this.ctx.resume();
+      } catch {
+        // Tarayıcı otomatik oynatma kısıtı olursa sessizce devam et
+      }
     }
     return this.ctx;
   }
@@ -62,10 +67,11 @@ class HookAudioEngine {
     };
   }
 
-  start(profile = 'countdown_alarm') {
+  async start(profile = 'countdown_alarm') {
     this.stop();
-    const ctx = this.ensureContext();
-    if (!ctx) return;
+    const token = ++this.runToken;
+    const ctx = await this.ensureContext();
+    if (!ctx || token !== this.runToken) return;
 
     this.running = true;
     let step = 0;
@@ -144,6 +150,7 @@ class HookAudioEngine {
 
   stop() {
     this.running = false;
+    this.runToken += 1;
     if (this.intervalId) {
       window.clearInterval(this.intervalId);
       this.intervalId = null;

@@ -146,7 +146,7 @@ export const MODULE2_CASES = [
     web2EmbedUrl: '',
     adjectives: mixAdjectives(
       {
-        gergin: ['Eski', 'Sıradan', 'Kalitesiz'],
+        gergin: ['Eski', 'Dayanıksız', 'Kalitesiz'],
         halo: ['Mucizevi', 'Lüks', 'Çok Sağlıklı'],
         notr: ['Plastik', 'Renkli', 'Standart'],
       },

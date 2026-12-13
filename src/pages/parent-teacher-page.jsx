@@ -44,7 +44,7 @@ const WEEKLY_PLAN = [
     modules: 'Modül 5 (Model 2C: Dijital Direksiyon) + Son Test & Dijital Ehliyet',
     objectives: [
       'Karma bir medya akışında gerçek ile manipülasyonu Dijital Paranoya (yanlış alarm) tuzağına düşmeden ayırır.',
-      '3 Değer Filtresi (Doğruluk, Empati, Sorumluluk) ile etik karar verip eşdeğer Son Testi tamamlar ve Dijital Ehliyet alır.',
+      '3 Değer Filtresi (Sevgi & Saygı, Adalet & Merhamet, Sorumluluk & Tasarruf) ile etik karar verip Son Testi tamamlar ve Dijital Ehliyet alır.',
     ],
     mebNote: 'Kontrol grubuna bilimsel ölçüm sonrası tüm modüller bekleme listesi adaletiyle açılır.',
   },
@@ -55,7 +55,7 @@ const TYMM_ROWS = [
     module: 'Modül 1: Göz Kamaşması Büyüteci',
     value: 'Dürüstlük ve Hakikat Arayışı',
     outcome: 'Görselin çekiciliğine kapılmadan ışık, gölge ve doku kanıtlarını inceler.',
-    indicator: '6 görsel vakada sentetik ipuçlarını doğru işaretleme ve Zaman ve Mekân Dedektifi rozeti.',
+    indicator: '8 görsel vakada (24 kanıt) sentetik ipuçlarını doğru işaretleme ve Zaman ve Mekân Dedektifi rozeti.',
   },
   {
     module: 'Modül 2: Üçlü Bağlam Perdesi',
@@ -73,11 +73,11 @@ const TYMM_ROWS = [
     module: 'Modül 4: Gerçeği Kazı Laboratuvarı',
     value: 'Mütevazılık, Tasarruf ve Aile Bütünlüğü',
     outcome: 'Kusursuzluk filtrelerinin altındaki ham gerçeği görerek öz-değerini korur.',
-    indicator: 'Kazı-Kazan sonrası envy_delta azalması ve Hakikat Aynası rozeti.',
+    indicator: 'Kazı-Kazan sonrası envy_delta azalması ve Gerçeklik Mimarı rozeti.',
   },
   {
     module: 'Modül 5: Dijital Direksiyon ve Etik Karar Simülasyonu (Model 2C)',
-    value: 'Doğruluk, Empati ve Sorumluluk (3 Değer Filtresi)',
+    value: 'Sevgi & Saygı, Adalet & Merhamet, Sorumluluk & Tasarruf (3 Değer Filtresi)',
     outcome: 'Karma akışta gerçek ile manipülasyonu yanlış alarma düşmeden ayırıp etik karar verir.',
     indicator: 'Model 2C simülasyonu başarısı ve Dijital Direksiyon ve Etik Sürücü rozeti.',
   },

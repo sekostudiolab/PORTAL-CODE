@@ -24,6 +24,7 @@ import {
 import AuthGuard from '../components/layout/auth-guard';
 import {
   exportAllLocalDataJson,
+  fetchPortalSettingsFromCloud,
   getAllStudents,
   getAssessmentResults,
   getDrivingEthicsLogs,
@@ -65,16 +66,18 @@ function AdminContent() {
   const [drivingLogs, setDrivingLogs] = useState([]);
   const [m5Results, setM5Results] = useState([]);
   const [settings, setSettings] = useState(() => getPortalSettings());
+  const [includeDemoInCsv, setIncludeDemoInCsv] = useState(false);
   const [notice, setNotice] = useState('');
 
   const loadAll = async () => {
-    const [st, asm, p7Asm, inter, drv, m5Res] = await Promise.all([
+    const [st, asm, p7Asm, inter, drv, m5Res, cloudSettings] = await Promise.all([
       getAllStudents(),
       getAssessmentResults(),
       getPhase7Assessments(),
       getModuleInteractions(),
       getDrivingEthicsLogs(),
       getModule5Results(),
+      fetchPortalSettingsFromCloud(),
     ]);
     setStudents(st);
     setAssessments(asm);
@@ -82,7 +85,7 @@ function AdminContent() {
     setInteractions(inter);
     setDrivingLogs(drv);
     setM5Results(m5Res);
-    setSettings(getPortalSettings());
+    setSettings(cloudSettings || getPortalSettings());
   };
 
   useEffect(() => {
@@ -106,11 +109,11 @@ function AdminContent() {
 
     const totalLogs = drivingLogs.length;
     const captureSum = drivingLogs.reduce((sum, l) => {
-      const denom = Number(l.feed_total_manipulative || 4);
+      const denom = Number(l.feed_total_manipulative ?? 8);
       return sum + (denom > 0 ? (Number(l.feed_true_positive || 0) / denom) * 100 : 0);
     }, 0);
     const falseAlarmSum = drivingLogs.reduce((sum, l) => {
-      const denom = Number(l.feed_total_real || 2);
+      const denom = Number(l.feed_total_real ?? 2);
       return sum + (denom > 0 ? (Number(l.feed_false_positive || 0) / denom) * 100 : 0);
     }, 0);
     const ethicsSum = drivingLogs.reduce((sum, l) => sum + Number(l.ethics_decision_score || 0), 0);
@@ -128,8 +131,8 @@ function AdminContent() {
 
   const drivingChartData = useMemo(() => {
     return drivingLogs.map((log) => {
-      const totalManip = Number(log.feed_total_manipulative || 4);
-      const totalReal = Number(log.feed_total_real || 2);
+      const totalManip = Number(log.feed_total_manipulative ?? 8);
+      const totalReal = Number(log.feed_total_real ?? 2);
       return {
         code: log.detective_code,
         DogruTespitYuzde: totalManip > 0 ? Math.round((Number(log.feed_true_positive || 0) / totalManip) * 100) : 0,
@@ -234,7 +237,7 @@ function AdminContent() {
     };
   }, [phase7Assessments]);
 
-  // Faz 7: Modül 5 Direksiyon Sınavı Özeti (8 Durak, 100 Puan, >=70 Geçti)
+  // Faz 7: Modül 5 Direksiyon Sınavı Özeti (10 Durak, 100 Puan, >=70 Geçti)
   const m5ExamSummary = useMemo(() => {
     if (m5Results.length === 0) {
       return { count: 0, passRatePct: 0, avgFinalScore: 0, avgImpulseTraps: 0, avgFreezeMs: 0 };
@@ -546,7 +549,7 @@ function AdminContent() {
           <div className="flex items-center justify-between">
             <div>
               <span className="text-xs font-bold uppercase tracking-wider text-emerald-700">
-                Faz 7 • 8 Durak (100 Puan, ≥ 70 Ehliyet)
+                Faz 7 • 10 Durak (100 Puan, ≥ 70 Ehliyet)
               </span>
               <h2 className="font-display font-extrabold text-lg text-slate-900">
                 Modül 5 Direksiyon Sınavı Özeti ({m5ExamSummary.count} Kayıt)
@@ -683,7 +686,7 @@ function AdminContent() {
             <span className="mt-1 font-mono text-2xl font-extrabold text-slate-900 block">
               %{drivingMetrics.avgCapturePct}
             </span>
-            <span className="text-[11px] text-slate-600">4 manipülatif karttaki doğru fren oranı</span>
+            <span className="text-[11px] text-slate-600">Manipülatif duraklardaki doğru fren oranı</span>
           </div>
 
           <div className="rounded-2xl bg-amber-50/70 border border-amber-200 p-4">
@@ -761,10 +764,10 @@ function AdminContent() {
                   <tr key={log.id} className="hover:bg-slate-50/70">
                     <td className="py-3 px-4 font-mono font-bold text-slate-900">{log.detective_code}</td>
                     <td className="py-3 px-4 font-mono text-shield-blue font-semibold">
-                      {log.feed_true_positive ?? 0} / {log.feed_total_manipulative || 4}
+                      {log.feed_true_positive ?? 0} / {log.feed_total_manipulative ?? 8}
                     </td>
                     <td className="py-3 px-4 font-mono text-amber-700 font-semibold">
-                      {log.feed_false_positive ?? 0} / {log.feed_total_real || 2}
+                      {log.feed_false_positive ?? 0} / {log.feed_total_real ?? 2}
                     </td>
                     <td className="py-3 px-4 font-mono font-bold text-slate-900">
                       {log.ethics_decision_score ?? 0} / 100
@@ -791,20 +794,32 @@ function AdminContent() {
 
       {/* 5 Ayrı UTF-8 BOM CSV Dışa Aktarım + Yerel JSON Yedek */}
       <section className="rounded-3xl bg-white border border-slate-200 p-6 sm:p-8 lab-card-shadow space-y-5">
-        <div>
-          <span className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-shield-blue">
-            <FileSpreadsheet className="w-4 h-4" />
-            SPSS / Jamovi / Excel Uyumlu UTF-8 BOM Dışa Aktarım
-          </span>
-          <h2 className="mt-1 font-display font-extrabold text-xl text-slate-900">
-            8 Ayrı Bilimsel Veri Seti (SPSS Hazır) ve Tam JSON Yedekleme
-          </h2>
+        <div className="flex flex-wrap items-end justify-between gap-4">
+          <div>
+            <span className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-shield-blue">
+              <FileSpreadsheet className="w-4 h-4" />
+              SPSS / Jamovi / Excel Uyumlu UTF-8 BOM Dışa Aktarım
+            </span>
+            <h2 className="mt-1 font-display font-extrabold text-xl text-slate-900">
+              8 Ayrı Bilimsel Veri Seti (SPSS Hazır) ve Tam JSON Yedekleme
+            </h2>
+          </div>
+
+          <label className="inline-flex items-center gap-2 rounded-xl border border-slate-300 bg-slate-50 px-3.5 py-2 text-xs font-semibold text-slate-700 cursor-pointer hover:bg-slate-100">
+            <input
+              type="checkbox"
+              checked={includeDemoInCsv}
+              onChange={(e) => setIncludeDemoInCsv(e.target.checked)}
+              className="rounded border-slate-400 text-shield-blue focus:ring-shield-blue"
+            />
+            Örnek / Demo verileri (seed) CSV&apos;ye dâhil et
+          </label>
         </div>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
           <button
             type="button"
-            onClick={() => exportPrePostSpssCsv(students, phase7Assessments)}
+            onClick={() => exportPrePostSpssCsv(students, phase7Assessments, { includeDemo: includeDemoInCsv })}
             className="text-left rounded-2xl border-2 border-shield-blue bg-blue-50/50 hover:bg-blue-50 p-4 transition space-y-1.5"
           >
             <Download className="w-5 h-5 text-shield-blue" />
@@ -814,36 +829,36 @@ function AdminContent() {
 
           <button
             type="button"
-            onClick={() => exportModul5ExamCsv(students, m5Results)}
+            onClick={() => exportModul5ExamCsv(students, m5Results, { includeDemo: includeDemoInCsv })}
             className="text-left rounded-2xl border-2 border-emerald-500 bg-emerald-50/50 hover:bg-emerald-50 p-4 transition space-y-1.5"
           >
             <Download className="w-5 h-5 text-emerald-700" />
             <span className="font-mono text-xs font-bold text-slate-900 block">modul5_direksiyon_sinavi.csv</span>
-            <span className="text-xs text-slate-600 block">Faz 7 SPSS: 8 Durak, Dürtü Tuzağı, Video Fren (ms)</span>
+            <span className="text-xs text-slate-600 block">Faz 7 SPSS: 10 Durak, Yanlış Alarm, 3 Değer Filtresi, Video Fren (ms)</span>
           </button>
           <button
             type="button"
-            onClick={() => exportPrePostCsv(students, assessments)}
+            onClick={() => exportPrePostCsv(students, assessments, { includeDemo: includeDemoInCsv })}
             className="text-left rounded-2xl border border-slate-200 hover:border-shield-blue hover:bg-blue-50/40 p-4 transition space-y-1.5"
           >
             <Download className="w-5 h-5 text-shield-blue" />
             <span className="font-mono text-xs font-bold text-slate-900 block">on_son_test_verileri.csv</span>
-            <span className="text-xs text-slate-600 block">10+10 madde, 100 puan, 5 boyut ve tepki süresi (ms)</span>
+            <span className="text-xs text-slate-600 block">12+12 madde, 100 puan, 4 boyut ve tepki süresi (ms)</span>
           </button>
 
           <button
             type="button"
-            onClick={() => exportLikertCsv(students, assessments, interactions)}
+            onClick={() => exportLikertCsv(students, assessments, interactions, { includeDemo: includeDemoInCsv })}
             className="text-left rounded-2xl border border-slate-200 hover:border-rose-400 hover:bg-rose-50/40 p-4 transition space-y-1.5"
           >
             <Download className="w-5 h-5 text-rose-600" />
             <span className="font-mono text-xs font-bold text-slate-900 block">goreceli_yoksunluk_likert.csv</span>
-            <span className="text-xs text-slate-600 block">8 madde (M7–M8 ters çevrilmiş) ve 8–40 toplam puan</span>
+            <span className="text-xs text-slate-600 block">8 madde (Y6, Y8 ters çevrilmiş) ve 8–40 toplam puan</span>
           </button>
 
           <button
             type="button"
-            onClick={() => exportInteractionsCsv(interactions)}
+            onClick={() => exportInteractionsCsv(interactions, students, { includeDemo: includeDemoInCsv })}
             className="text-left rounded-2xl border border-slate-200 hover:border-immune-teal hover:bg-teal-50/40 p-4 transition space-y-1.5"
           >
             <Download className="w-5 h-5 text-immune-teal" />
@@ -853,7 +868,7 @@ function AdminContent() {
 
           <button
             type="button"
-            onClick={() => exportPixelMemoryCsv(students, interactions)}
+            onClick={() => exportPixelMemoryCsv(students, interactions, { includeDemo: includeDemoInCsv })}
             className="text-left rounded-2xl border border-slate-200 hover:border-amber-400 hover:bg-amber-50/40 p-4 transition space-y-1.5"
           >
             <Download className="w-5 h-5 text-glare-amber" />
@@ -863,7 +878,7 @@ function AdminContent() {
 
           <button
             type="button"
-            onClick={() => exportDeprivationScratchCsv(students, interactions)}
+            onClick={() => exportDeprivationScratchCsv(students, interactions, { includeDemo: includeDemoInCsv })}
             className="text-left rounded-2xl border border-rose-300 bg-rose-50/40 hover:border-rose-500 hover:bg-rose-50 p-4 transition space-y-1.5"
           >
             <Download className="w-5 h-5 text-rose-700" />
@@ -873,7 +888,7 @@ function AdminContent() {
 
           <button
             type="button"
-            onClick={() => exportDrivingEthicsCsv(students, drivingLogs)}
+            onClick={() => exportDrivingEthicsCsv(students, drivingLogs, { includeDemo: includeDemoInCsv })}
             className="text-left rounded-2xl border border-emerald-300 bg-emerald-50/40 hover:border-emerald-500 hover:bg-emerald-50 p-4 transition space-y-1.5"
           >
             <Download className="w-5 h-5 text-emerald-700" />

@@ -91,13 +91,15 @@ export default function DigitalLicenseCertificate({
         ctx.fillRect(0, 0, W, H);
       }
 
-      // 2. Çift Altın & Petrol Çerçeve
-      ctx.strokeStyle = '#facc15';
-      ctx.lineWidth = 8;
-      drawRoundedRect(ctx, 48, 48, W - 96, H - 96, 36);
-      ctx.stroke();
+      // 2. Çerçeve (Arka plan görselinin kendi altın çerçevesi varsa çift çerçeve çakışmasın)
+      if (!bgImg) {
+        ctx.strokeStyle = '#facc15';
+        ctx.lineWidth = 8;
+        drawRoundedRect(ctx, 48, 48, W - 96, H - 96, 36);
+        ctx.stroke();
+      }
 
-      ctx.strokeStyle = 'rgba(45, 212, 191, 0.65)';
+      ctx.strokeStyle = 'rgba(45, 212, 191, 0.48)';
       ctx.lineWidth = 3;
       drawRoundedRect(ctx, 72, 72, W - 144, H - 144, 24);
       ctx.stroke();
@@ -138,7 +140,7 @@ export default function DigitalLicenseCertificate({
       // 5. Başarı Özeti Kutuları
       const stats = [
         { label: 'DİREKSİYON SINAV PUANI', val: `${finalScore} / 100`, color: '#34d399' },
-        { label: 'TAMAMLANAN EĞİTİM', val: `${earnedXp} / 1000 XP`, color: '#fde047' },
+        { label: 'TAMAMLANAN EĞİTİM', val: `${earnedXp} / 1250 XP`, color: '#fde047' },
         { label: 'BELGE DURUMU', val: 'YETKİN SÜRÜCÜ', color: '#38bdf8' },
       ];
       stats.forEach((st, idx) => {
@@ -181,8 +183,8 @@ export default function DigitalLicenseCertificate({
         ctx.stroke();
 
         ctx.fillStyle = '#f0fdfa';
-        ctx.font = 'bold 20px sans-serif';
-        ctx.fillText(`★ ${badgeTitle}`, rx + 18, ry + 35);
+        ctx.font = 'bold 17px sans-serif';
+        ctx.fillText(`★ ${badgeTitle}`, rx + 14, ry + 34, 210);
       });
 
       // 7. Sağ Alt Köşe 3D Altın Mühür (Dairesel Maske)
@@ -197,7 +199,9 @@ export default function DigitalLicenseCertificate({
       ctx.clip();
 
       if (sealImg) {
-        ctx.drawImage(sealImg, cx - radius, cy - radius, radius * 2, radius * 2);
+        const sScale = 1.18;
+        const sSize = radius * 2 * sScale;
+        ctx.drawImage(sealImg, cx - sSize / 2, cy - sSize / 2, sSize, sSize);
       } else {
         const sGrad = ctx.createRadialGradient(cx, cy, 20, cx, cy, radius);
         sGrad.addColorStop(0, '#fef08a');
@@ -234,9 +238,9 @@ export default function DigitalLicenseCertificate({
   return (
     <div className="space-y-6">
       {/* YAZDIRILABİLİR ANONİM DİJİTAL EHLİYET BELGESİ */}
-      <div className="print-area relative rounded-3xl overflow-hidden border-4 border-amber-400 shadow-2xl bg-lab-navy text-white">
-        {/* Arka Plan Katmanı (.jpg + yerel fallback) */}
-        <div className="absolute inset-0">
+      <div className="print-area relative rounded-3xl overflow-hidden border-4 border-amber-400 shadow-2xl bg-lab-navy text-white print:bg-white print:text-slate-900 print:border-slate-800 print:shadow-none">
+        {/* Arka Plan Katmanı (.jpg + yerel fallback; baskıda koyu perde gizlenir) */}
+        <div className="absolute inset-0 print:hidden">
           <SmartModuleImage
             src={MODUL5_CERTIFICATE_ASSETS.backgroundImage}
             alt="Dijital Ehliyet 101 Belge Fonu"
@@ -248,61 +252,61 @@ export default function DigitalLicenseCertificate({
         </div>
 
         {/* İç Altın Çerçeve */}
-        <div className="relative z-10 m-3 sm:m-5 rounded-2xl border-2 border-teal-400/55 p-6 sm:p-10 space-y-6">
+        <div className="relative z-10 m-3 sm:m-5 rounded-2xl border-2 border-teal-400/55 print:border-teal-800 p-6 sm:p-10 space-y-6">
           <div className="flex flex-wrap items-start justify-between gap-4">
             <div>
-              <span className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-widest text-amber-300">
+              <span className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-widest text-amber-300 print:text-amber-800">
                 <ShieldCheck className="w-4 h-4" />
                 %100 Anonim KVKK Uyumlu Resmî Katılımcı Belgesi
               </span>
-              <h2 className="mt-1 font-display font-extrabold text-2xl sm:text-3xl text-white">
+              <h2 className="mt-1 font-display font-extrabold text-2xl sm:text-3xl text-white print:text-slate-950">
                 DİJİTAL EHLİYET 101 — YETKİN DİJİTAL SÜRÜCÜ BELGESİ
               </h2>
             </div>
 
-            <div className="rounded-2xl bg-white/10 border border-white/20 px-4 py-2 text-right font-mono text-xs">
-              <span className="text-slate-300 block">Belge Tarihi</span>
-              <strong className="text-amber-300 text-sm">{formattedDate}</strong>
+            <div className="rounded-2xl bg-white/10 border border-white/20 print:bg-slate-100 print:border-slate-300 px-4 py-2 text-right font-mono text-xs">
+              <span className="text-slate-300 print:text-slate-600 block">Belge Tarihi</span>
+              <strong className="text-amber-300 print:text-slate-900 text-sm">{formattedDate}</strong>
             </div>
           </div>
 
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
             <div className="lg:col-span-9 space-y-5">
-              <div className="rounded-2xl bg-white/10 border border-white/20 p-5 flex flex-wrap items-center justify-between gap-4">
+              <div className="rounded-2xl bg-white/10 border border-white/20 print:bg-slate-50 print:border-slate-300 p-5 flex flex-wrap items-center justify-between gap-4">
                 <div>
-                  <span className="text-[11px] uppercase tracking-wider font-bold text-teal-300 block">
+                  <span className="text-[11px] uppercase tracking-wider font-bold text-teal-300 print:text-teal-800 block">
                     Anonim Dedektif Kodu
                   </span>
-                  <span className="font-mono text-2xl sm:text-3xl font-extrabold text-amber-300">
+                  <span className="font-mono text-2xl sm:text-3xl font-extrabold text-amber-300 print:text-slate-950">
                     Dedektif Kodu: {studentCode}
                   </span>
                 </div>
                 <div className="flex flex-wrap gap-2 text-xs font-bold">
-                  <span className="rounded-full bg-blue-500/25 border border-blue-300/40 px-3 py-1">
+                  <span className="rounded-full bg-blue-500/25 border border-blue-300/40 print:bg-blue-50 print:border-blue-300 print:text-blue-900 px-3 py-1">
                     {groupLabel}
                   </span>
-                  <span className="rounded-full bg-teal-500/25 border border-teal-300/40 px-3 py-1">
+                  <span className="rounded-full bg-teal-500/25 border border-teal-300/40 print:bg-teal-50 print:border-teal-300 print:text-teal-900 px-3 py-1">
                     {grade}. Sınıf
                   </span>
                 </div>
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                <div className="rounded-2xl bg-slate-950/65 border border-emerald-400/40 p-4">
-                  <span className="text-xs font-bold text-slate-300 block">Direksiyon Sınav Puanı</span>
-                  <span className="mt-1 font-mono text-2xl font-extrabold text-emerald-300 block">
+                <div className="rounded-2xl bg-slate-950/65 border border-emerald-400/40 print:bg-emerald-50 print:border-emerald-300 p-4">
+                  <span className="text-xs font-bold text-slate-300 print:text-slate-700 block">Direksiyon Sınav Puanı</span>
+                  <span className="mt-1 font-mono text-2xl font-extrabold text-emerald-300 print:text-emerald-900 block">
                     {finalScore} / 100
                   </span>
                 </div>
-                <div className="rounded-2xl bg-slate-950/65 border border-amber-400/40 p-4">
-                  <span className="text-xs font-bold text-slate-300 block">Tamamlanan Eğitim</span>
-                  <span className="mt-1 font-mono text-2xl font-extrabold text-amber-300 block">
-                    {earnedXp} / 1000 XP
+                <div className="rounded-2xl bg-slate-950/65 border border-amber-400/40 print:bg-amber-50 print:border-amber-300 p-4">
+                  <span className="text-xs font-bold text-slate-300 print:text-slate-700 block">Tamamlanan Eğitim</span>
+                  <span className="mt-1 font-mono text-2xl font-extrabold text-amber-300 print:text-amber-900 block">
+                    {earnedXp} / 1250 XP
                   </span>
                 </div>
               </div>
 
-              <p className="text-xs sm:text-sm text-slate-200 leading-relaxed italic">
+              <p className="text-xs sm:text-sm text-slate-200 print:text-slate-800 leading-relaxed italic">
                 “Bu belge, Algoritmik Göz Kamaşmasına karşı eleştirel medya okuryazarlığı, 3S Protokolü ve öz değer
                 kalkanı eğitimlerini başarıyla tamamlayan anonim katılımcıya verilmiştir.”
               </p>
@@ -310,7 +314,7 @@ export default function DigitalLicenseCertificate({
 
             {/* Sağ Alt Köşe 3D Altın Mühür */}
             <div className="lg:col-span-3 flex flex-col items-center justify-center">
-              <div className="w-36 h-36 sm:w-44 sm:h-44 rounded-full overflow-hidden border-4 border-amber-400 shadow-2xl ring-4 ring-amber-300/30 bg-slate-900">
+              <div className="w-36 h-36 sm:w-44 sm:h-44 rounded-full overflow-hidden border-4 border-amber-400 print:border-amber-700 shadow-2xl ring-4 ring-amber-300/30 bg-slate-900">
                 <SmartModuleImage
                   src={MODUL5_CERTIFICATE_ASSETS.sealImage}
                   alt="Dijital Ehliyet Altın Mühür"
@@ -318,23 +322,23 @@ export default function DigitalLicenseCertificate({
                   badge="ONAYLI MÜHÜR"
                   variant="badge"
                   aspect="1/1"
-                  className="w-full h-full object-cover"
+                  className="w-full h-full object-cover scale-110"
                 />
               </div>
-              <span className="mt-2 font-mono text-[11px] font-bold tracking-wider text-amber-300 uppercase">
+              <span className="mt-2 font-mono text-[11px] font-bold tracking-wider text-amber-300 print:text-amber-900 uppercase">
                 Yetkin Sürücü Mührü
               </span>
             </div>
           </div>
 
           {/* Kazanılan 4+1 Rozet Şeridi */}
-          <div className="pt-4 border-t border-white/15 flex flex-wrap gap-2">
+          <div className="pt-4 border-t border-white/15 print:border-slate-300 flex flex-wrap gap-2">
             {MODUL5_CERTIFICATE_ASSETS.earnedBadges.map((b) => (
               <span
                 key={b}
-                className="inline-flex items-center gap-1.5 rounded-xl bg-teal-500/20 border border-teal-300/45 px-3.5 py-1.5 text-xs font-bold text-teal-100"
+                className="inline-flex items-center gap-1.5 rounded-xl bg-teal-500/20 border border-teal-300/45 print:bg-teal-50 print:border-teal-300 px-3.5 py-1.5 text-xs font-bold text-teal-100 print:text-teal-950"
               >
-                <Award className="w-3.5 h-3.5 text-amber-300" />
+                <Award className="w-3.5 h-3.5 text-amber-300 print:text-amber-700" />
                 {b}
               </span>
             ))}

@@ -829,32 +829,47 @@ function writeLocal(key, value) {
   }
 }
 
+const DEMO_SEED_CODES = new Set([
+  'DK-D101',
+  'DK-D102',
+  'DK-D103',
+  'DK-D104',
+  'DK-D105',
+  'DK-K201',
+  'DK-K202',
+  'DK-K203',
+  'DK-JURI',
+  'ADMIN01',
+]);
+
 export function ensureSeeded() {
   if (typeof window === 'undefined') return;
+  const tagDemo = (rows) => rows.map((r) => ({ ...r, is_demo: true }));
+
   const existingStudents = readLocal(STORAGE_KEYS.STUDENTS, null);
   if (!existingStudents || existingStudents.length === 0) {
-    writeLocal(STORAGE_KEYS.STUDENTS, buildSeedStudents());
+    writeLocal(STORAGE_KEYS.STUDENTS, tagDemo(buildSeedStudents()));
+  } else if (existingStudents.some((s) => DEMO_SEED_CODES.has(s.detective_code) && s.is_demo === undefined)) {
+    writeLocal(
+      STORAGE_KEYS.STUDENTS,
+      existingStudents.map((s) => (DEMO_SEED_CODES.has(s.detective_code) && s.is_demo === undefined ? { ...s, is_demo: true } : s))
+    );
   }
-  const existingAssessments = readLocal(STORAGE_KEYS.ASSESSMENTS, null);
-  if (!existingAssessments) {
-    writeLocal(STORAGE_KEYS.ASSESSMENTS, buildSeedAssessments());
-  }
-  const existingInteractions = readLocal(STORAGE_KEYS.INTERACTIONS, null);
-  if (!existingInteractions) {
-    writeLocal(STORAGE_KEYS.INTERACTIONS, buildSeedInteractions());
-  }
-  const existingDriving = readLocal(STORAGE_KEYS.DRIVING_ETHICS, null);
-  if (!existingDriving) {
-    writeLocal(STORAGE_KEYS.DRIVING_ETHICS, buildSeedDrivingEthicsLogs());
-  }
-  const existingPhase7Asm = readLocal(STORAGE_KEYS.PHASE7_ASSESSMENTS, null);
-  if (!existingPhase7Asm) {
-    writeLocal(STORAGE_KEYS.PHASE7_ASSESSMENTS, buildSeedPhase7Assessments());
-  }
-  const existingM5Results = readLocal(STORAGE_KEYS.MODULE5_RESULTS, null);
-  if (!existingM5Results) {
-    writeLocal(STORAGE_KEYS.MODULE5_RESULTS, buildSeedModule5Results());
-  }
+
+  const seedMap = [
+    [STORAGE_KEYS.ASSESSMENTS, buildSeedAssessments],
+    [STORAGE_KEYS.INTERACTIONS, buildSeedInteractions],
+    [STORAGE_KEYS.DRIVING_ETHICS, buildSeedDrivingEthicsLogs],
+    [STORAGE_KEYS.PHASE7_ASSESSMENTS, buildSeedPhase7Assessments],
+    [STORAGE_KEYS.MODULE5_RESULTS, buildSeedModule5Results],
+  ];
+  seedMap.forEach(([key, builder]) => {
+    const existing = readLocal(key, null);
+    if (!existing) {
+      writeLocal(key, tagDemo(builder()));
+    }
+  });
+
   const existingSettings = readLocal(STORAGE_KEYS.PORTAL_SETTINGS, null);
   if (!existingSettings) {
     writeLocal(STORAGE_KEYS.PORTAL_SETTINGS, DEFAULT_SETTINGS);
@@ -874,6 +889,36 @@ export function getPortalSettings() {
   };
 }
 
+export async function fetchPortalSettingsFromCloud() {
+  ensureSeeded();
+  if (isSupabaseConfigured && navigator.onLine) {
+    try {
+      const { data, error } = await supabase
+        .from('portal_settings')
+        .select('*')
+        .eq('id', 'global')
+        .maybeSingle();
+      if (!error && data) {
+        const merged = {
+          ...DEFAULT_SETTINGS,
+          inviteCodeDeney: data.invite_code_deney || DEFAULT_SETTINGS.inviteCodeDeney,
+          inviteCodeKontrol: data.invite_code_kontrol || DEFAULT_SETTINGS.inviteCodeKontrol,
+          unlockControlAfterPostTest: Boolean(data.unlock_control_after_post_test),
+          moduleLocks: {
+            ...DEFAULT_SETTINGS.moduleLocks,
+            ...(data.module_locks || {}),
+          },
+        };
+        writeLocal(STORAGE_KEYS.PORTAL_SETTINGS, merged);
+        return merged;
+      }
+    } catch {
+      // Yerel ayarlara düş
+    }
+  }
+  return getPortalSettings();
+}
+
 export function updatePortalSettings(patch) {
   const current = getPortalSettings();
   const next = {
@@ -885,6 +930,25 @@ export function updatePortalSettings(patch) {
     },
   };
   writeLocal(STORAGE_KEYS.PORTAL_SETTINGS, next);
+
+  if (isSupabaseConfigured && navigator.onLine) {
+    supabase
+      .from('portal_settings')
+      .upsert(
+        {
+          id: 'global',
+          invite_code_deney: next.inviteCodeDeney,
+          invite_code_kontrol: next.inviteCodeKontrol,
+          unlock_control_after_post_test: Boolean(next.unlockControlAfterPostTest),
+          module_locks: next.moduleLocks,
+          updated_at: new Date().toISOString(),
+        },
+        { onConflict: 'id' }
+      )
+      .then(() => {})
+      .catch(() => {});
+  }
+
   return next;
 }
 
@@ -1086,17 +1150,24 @@ export async function updateStudentProgress(detectiveCode, patch) {
     writeLocal(STORAGE_KEYS.STUDENTS, students);
   }
 
-  if (isSupabaseConfigured && navigator.onLine && updated) {
+  if (isSupabaseConfigured && navigator.onLine) {
     try {
+      const source = updated || patch;
       const dbPatch = {
-        xp: Number(updated.xp || 0),
-        rank_title: updated.rank_title || RANKS[0].title,
-        badges: Array.isArray(updated.badges) ? updated.badges : [],
-        completed_modules: Array.isArray(updated.completed_modules) ? updated.completed_modules : [],
-        module5_unlocked: Boolean(updated.module5Unlocked || updated.module5_unlocked),
-        glare_profile: updated.glare_profile || {},
         updated_at: now,
       };
+      if (source.xp !== undefined) dbPatch.xp = Number(source.xp || 0);
+      if (source.rank_title !== undefined) dbPatch.rank_title = source.rank_title || RANKS[0].title;
+      if (source.badges !== undefined) dbPatch.badges = Array.isArray(source.badges) ? source.badges : [];
+      if (source.completed_modules !== undefined) {
+        dbPatch.completed_modules = Array.isArray(source.completed_modules) ? source.completed_modules : [];
+      }
+      if (source.module5Unlocked !== undefined || source.module5_unlocked !== undefined) {
+        dbPatch.module5_unlocked = Boolean(source.module5Unlocked || source.module5_unlocked);
+      }
+      if (source.glare_profile !== undefined) dbPatch.glare_profile = source.glare_profile || {};
+      if (source.baseline_profile !== undefined) dbPatch.baseline_profile = source.baseline_profile || {};
+
       await supabase.from('students').update(dbPatch).eq('detective_code', code);
     } catch {
       // Yerel güncelleme korundu
@@ -1152,11 +1223,15 @@ export async function getAssessmentResults(detectiveCode = null) {
 
 export async function saveModuleInteraction(interaction) {
   ensureSeeded();
-  const inferredModuleNo =
-    interaction.module_no ??
-    (interaction.module_id?.startsWith('modul-')
-      ? Number(interaction.module_id.replace('modul-', '')) || null
-      : null);
+  let inferredModuleNo = interaction.module_no;
+  if (inferredModuleNo === undefined || inferredModuleNo === null) {
+    if (interaction.module_id?.startsWith('modul-')) {
+      const parsedNo = Number(interaction.module_id.replace('modul-', ''));
+      inferredModuleNo = Number.isFinite(parsedNo) ? parsedNo : null;
+    } else {
+      inferredModuleNo = null;
+    }
+  }
 
   const entry = {
     id: `int-${Date.now()}`,
@@ -1327,13 +1402,37 @@ export async function savePhase7Assessment(record) {
     modul2: Math.round((Number(entry.dim2_score || 0) / 3) * 100),
     modul3: Math.round((Number(entry.dim3_score || 0) / 3) * 100),
     modul4: Math.round((Number(entry.dim4_score || 0) / 3) * 100),
-    modul5: Math.round((Number(entry.total_cognitive_score || 0) / 12) * 100),
+    avg_reaction_time_ms: Number(entry.avg_reaction_time_ms || 0),
     dim1_score: entry.dim1_score,
     dim2_score: entry.dim2_score,
     dim3_score: entry.dim3_score,
     dim4_score: entry.dim4_score,
     total_cognitive_score: entry.total_cognitive_score,
   };
+
+  if (isSupabaseConfigured && navigator.onLine) {
+    try {
+      await supabase.from('phase7_assessments').insert({
+        student_code: entry.student_code,
+        group_name: entry.group_name,
+        grade: Number(entry.grade || 7),
+        assessment_type: entry.assessment_type,
+        dim1_score: Number(entry.dim1_score || 0),
+        dim2_score: Number(entry.dim2_score || 0),
+        dim3_score: Number(entry.dim3_score || 0),
+        dim4_score: Number(entry.dim4_score || 0),
+        total_cognitive_score: Number(entry.total_cognitive_score || 0),
+        avg_reaction_time_ms: Number(entry.avg_reaction_time_ms || 0),
+        likert_raw_items: entry.likert_raw_items || {},
+        likert_scored_items: entry.likert_scored_items || {},
+        deprivation_total: Number(entry.deprivation_total || 0),
+        duration_sec: Number(entry.duration_sec || 0),
+        item_answers: entry.item_answers || [],
+      });
+    } catch {
+      // Yerel kayıt korundu
+    }
+  }
 
   await saveAssessmentResult({
     detective_code: entry.student_code,
@@ -1379,19 +1478,45 @@ export async function savePhase7Assessment(record) {
 
 export async function getPhase7Assessments(studentCode = null) {
   ensureSeeded();
+  if (isSupabaseConfigured && navigator.onLine) {
+    try {
+      let query = supabase.from('phase7_assessments').select('*').order('created_at', { ascending: true });
+      if (studentCode) query = query.eq('student_code', studentCode);
+      const { data, error } = await query;
+      if (!error && Array.isArray(data) && data.length > 0) return data;
+    } catch {
+      // Yerel yedek
+    }
+  }
   const list = readLocal(STORAGE_KEYS.PHASE7_ASSESSMENTS, []);
   return studentCode ? list.filter((r) => r.student_code === studentCode) : list;
 }
 
 export async function saveModule5Result(record) {
   ensureSeeded();
-  const entry = {
-    id: `m5-${Date.now()}`,
-    created_at: record.created_at || new Date().toISOString(),
-    ...record,
-  };
   const list = readLocal(STORAGE_KEYS.MODULE5_RESULTS, []);
-  writeLocal(STORAGE_KEYS.MODULE5_RESULTS, [...list, entry]);
+  const existingIdx = list.findIndex((r) => r.student_code === record.student_code);
+  const existing = existingIdx !== -1 ? list[existingIdx] : null;
+
+  const entry = {
+    id: existing?.id || `m5-${Date.now()}`,
+    created_at: existing?.created_at || record.created_at || new Date().toISOString(),
+    updated_at: new Date().toISOString(),
+    ...record,
+    first_attempt_score:
+      existing?.first_attempt_score !== undefined ? existing.first_attempt_score : record.first_attempt_score,
+    attempt_count: existing
+      ? Math.max(Number(record.attempt_count || 1), Number(existing.attempt_count || 1) + 1)
+      : Number(record.attempt_count || 1),
+  };
+
+  if (existingIdx !== -1) {
+    const nextList = [...list];
+    nextList[existingIdx] = entry;
+    writeLocal(STORAGE_KEYS.MODULE5_RESULTS, nextList);
+  } else {
+    writeLocal(STORAGE_KEYS.MODULE5_RESULTS, [...list, entry]);
+  }
 
   await saveModuleInteraction({
     detective_code: entry.student_code,
@@ -1405,6 +1530,8 @@ export async function saveModule5Result(record) {
       final_score: entry.final_score,
       attempt_count: entry.attempt_count,
       impulse_trap_clicks: entry.impulse_trap_clicks,
+      false_alarm_count: entry.false_alarm_count ?? 0,
+      value_filter_usage: entry.value_filter_usage || {},
       d5_freeze_ms: entry.d5_freeze_ms,
       d6_freeze_ms: entry.d6_freeze_ms,
       avg_video_freeze_ms: entry.avg_video_freeze_ms,
@@ -1421,16 +1548,42 @@ export async function saveModule5Result(record) {
         .eq('detective_code', entry.student_code)
         .maybeSingle();
 
+      await supabase.from('module5_results').upsert(
+        {
+          student_code: entry.student_code,
+          group_name: entry.group_name,
+          grade: Number(entry.grade || 7),
+          first_attempt_score: Number(entry.first_attempt_score || 0),
+          final_score: Number(entry.final_score || 0),
+          attempt_count: Number(entry.attempt_count || 1),
+          impulse_trap_clicks: Number(entry.impulse_trap_clicks || 0),
+          feed_total_manipulative: Number(entry.feed_total_manipulative ?? 8),
+          feed_total_real: Number(entry.feed_total_real ?? 2),
+          feed_true_positive: Number(entry.feed_true_positive ?? 0),
+          feed_false_positive: Number(entry.feed_false_positive ?? entry.false_alarm_count ?? 0),
+          false_alarm_count: Number(entry.false_alarm_count ?? 0),
+          value_filter_usage: entry.value_filter_usage || {},
+          d5_freeze_ms: entry.d5_freeze_ms ?? null,
+          d6_freeze_ms: entry.d6_freeze_ms ?? null,
+          avg_video_freeze_ms: Number(entry.avg_video_freeze_ms || 0),
+          passed: Boolean(entry.passed),
+          duration_sec: Number(entry.duration_sec || 0),
+          stop_details: entry.stop_details || {},
+          updated_at: entry.updated_at,
+        },
+        { onConflict: 'student_code' }
+      );
+
       await supabase.from('driving_ethics_logs').insert({
         student_id: studentRow?.id || null,
         detective_code: entry.student_code,
-        feed_true_positive: Math.round(Number(entry.final_score || 0) / 12.5),
-        feed_false_positive: entry.impulse_trap_clicks || 0,
-        feed_total_manipulative: 8,
-        feed_total_real: 0,
+        feed_true_positive: Number(entry.feed_true_positive ?? Math.round(Number(entry.final_score || 0) / 10)),
+        feed_false_positive: Number(entry.feed_false_positive ?? entry.false_alarm_count ?? 0),
+        feed_total_manipulative: Number(entry.feed_total_manipulative ?? 8),
+        feed_total_real: Number(entry.feed_total_real ?? 2),
         feed_reaction_time_ms: entry.avg_video_freeze_ms || 0,
         ethics_decision_score: Math.round(entry.final_score || 0),
-        value_filter_usage: entry.attempt_count || 1,
+        value_filter_usage: Number(entry.value_filter_usage?.stops_with_filter ?? entry.attempt_count ?? 0),
         passed: Boolean(entry.passed),
         details_json: entry,
       });
@@ -1444,6 +1597,16 @@ export async function saveModule5Result(record) {
 
 export async function getModule5Results(studentCode = null) {
   ensureSeeded();
+  if (isSupabaseConfigured && navigator.onLine) {
+    try {
+      let query = supabase.from('module5_results').select('*').order('created_at', { ascending: true });
+      if (studentCode) query = query.eq('student_code', studentCode);
+      const { data, error } = await query;
+      if (!error && Array.isArray(data) && data.length > 0) return data;
+    } catch {
+      // Yerel yedek
+    }
+  }
   const list = readLocal(STORAGE_KEYS.MODULE5_RESULTS, []);
   return studentCode ? list.filter((r) => r.student_code === studentCode) : list;
 }

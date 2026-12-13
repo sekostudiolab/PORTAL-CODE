@@ -97,7 +97,7 @@ function RehberAiContent() {
       if (res.quota) setQuota(res.quota);
       setLastEngine(
         res.mode === 'gemini-2.5-flash'
-          ? 'Gemini 2.5 Flash (Bulut)'
+          ? 'Akıllı Sokratik Rehber (Bulut)'
           : res.mode === 'quota-exceeded'
             ? 'Günlük Limit Doldu'
             : 'Türkçe Demo / Çevrimdışı Simülasyon'

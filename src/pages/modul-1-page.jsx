@@ -97,7 +97,7 @@ function Module1Content() {
   const totalEvidenceCount = (historyCompletedCount + geoCompletedCount) * 3;
 
   const canAccessStep = (targetStep) => {
-    if (isPrivileged) return true;
+    if (isPrivileged || moduleAwarded) return true;
     if (targetStep === 1) return true;
     if (targetStep === 2) return Boolean(warmupChoice);
     if (targetStep === 3) return historyCompletedCount >= MODUL1_HISTORY_CASES.length;

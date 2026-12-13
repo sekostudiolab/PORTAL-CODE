@@ -118,7 +118,7 @@ function Module3Content() {
   const allMatched = matchCorrectCount >= MODUL3_MATCHING.cards.length;
 
   const canAccessStep = (target) => {
-    if (isPrivileged) return true;
+    if (isPrivileged || moduleAwarded) return true;
     if (target === 1) return true;
     if (target === 2) return Boolean(warmupFeeling);
     if (target === 3) return videosDoneCount >= MODULE3_CASES.length;
@@ -369,7 +369,7 @@ function Module3Content() {
               ) : isWarmupHookPhase ? (
                 <div className="space-y-3">
                   <span className="inline-block rounded-full bg-amber-300 text-slate-950 px-3 py-1 font-mono text-xs font-extrabold">
-                    0.0s – 3.5s • BİLİŞSEL DARBE ANİ!
+                    0.0s – 3.5s • BİLİŞSEL DARBE ANI!
                   </span>
                   <h3 className="font-display font-extrabold text-2xl sm:text-4xl text-amber-300 animate-hook-bounce">
                     {MODUL3_WARMUP.hookHeadline}

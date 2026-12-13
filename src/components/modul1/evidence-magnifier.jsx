@@ -282,7 +282,7 @@ export default function EvidenceMagnifier({
 
   const buildLoupeGeo = (isFullscreen) => {
     if (!aimState || !loupeBgSrc) return null;
-    const Z = 2.6;
+    const Z = 2.5;
     const L = aimState.stageW < 520 ? 136 : 156;
     let loupeX = clamp(aimState.pxX, L / 2 - 6, aimState.stageW - L / 2 + 6);
     let loupeY = aimState.pxY - (L / 2 + 44);
@@ -462,7 +462,7 @@ export default function EvidenceMagnifier({
               <Crosshair className="w-4 h-4 text-cyan-700 shrink-0" />
               <span>
                 <strong>Nasıl Kullanılır:</strong> Görselin üzerinde <strong>basılı tut</strong> → parmağının üstünde
-                açılan <strong>2,6x büyüteçteki hedef işaretini (+)</strong> kanıtın üzerine götür →{' '}
+                açılan <strong>2,5x büyüteçteki hedef işaretini (+)</strong> kanıtın üzerine götür →{' '}
                 <strong>bıraktığında</strong> taranır!
               </span>
             </div>
@@ -610,7 +610,7 @@ export default function EvidenceMagnifier({
                 <span className="absolute bottom-1.5 left-1/2 -translate-x-1/2 whitespace-nowrap bg-slate-950/90 text-cyan-200 font-mono text-[10px] font-bold px-2 py-0.5 rounded-full border border-cyan-400/40">
                   {calibrationMode
                     ? `X:${aimState.xPct.toFixed(1)}% Y:${aimState.yPct.toFixed(1)}%`
-                    : '2,6x • Bırak → Tara'}
+                    : '2,5x • Bırak → Tara'}
                 </span>
               </div>
             )}

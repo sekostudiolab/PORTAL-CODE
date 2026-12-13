@@ -19,9 +19,14 @@ CREATE TABLE IF NOT EXISTS public.students (
   completed_modules JSONB NOT NULL DEFAULT '[]'::jsonb,
   module5_unlocked BOOLEAN NOT NULL DEFAULT FALSE,
   glare_profile JSONB NOT NULL DEFAULT '{"gorselSuphe": 25, "baglamKontrolu": 25, "ucSaniyeFreni": 25, "kanitUretimi": 25}'::jsonb,
+  baseline_profile JSONB NOT NULL DEFAULT '{}'::jsonb,
   created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
   updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
+
+-- Mevcut veritabanları için idempotent sütun eklemesi
+ALTER TABLE public.students
+  ADD COLUMN IF NOT EXISTS baseline_profile JSONB NOT NULL DEFAULT '{}'::jsonb;
 
 -- 2. Ön Test, Son Test ve Göreceli Yoksunluk Likert Ölçeği Sonuçları
 CREATE TABLE IF NOT EXISTS public.assessment_results (
@@ -82,7 +87,7 @@ CREATE TABLE IF NOT EXISTS public.driving_ethics_logs (
   detective_code TEXT NOT NULL REFERENCES public.students(detective_code) ON DELETE CASCADE,
   feed_true_positive INTEGER NOT NULL DEFAULT 0,
   feed_false_positive INTEGER NOT NULL DEFAULT 0,
-  feed_total_manipulative INTEGER NOT NULL DEFAULT 4,
+  feed_total_manipulative INTEGER NOT NULL DEFAULT 8,
   feed_total_real INTEGER NOT NULL DEFAULT 2,
   feed_reaction_time_ms INTEGER NOT NULL DEFAULT 0,
   ethics_decision_score NUMERIC(6, 2) NOT NULL DEFAULT 0,
@@ -124,3 +129,78 @@ CREATE POLICY "AI sohbet günlüğü ekleme" ON public.ai_chat_logs FOR INSERT W
 
 CREATE POLICY "Dijital direksiyon logları okuma" ON public.driving_ethics_logs FOR SELECT USING (true);
 CREATE POLICY "Dijital direksiyon logları ekleme" ON public.driving_ethics_logs FOR INSERT WITH CHECK (true);
+
+-- 8. Küresel Portal Ayarları (Modül Kilitleri, Davet Kodları, Kontrol Telafi Açılışı)
+CREATE TABLE IF NOT EXISTS public.portal_settings (
+  id TEXT PRIMARY KEY DEFAULT 'global',
+  invite_code_deney TEXT NOT NULL DEFAULT 'DENEY2027',
+  invite_code_kontrol TEXT NOT NULL DEFAULT 'KONTROL2027',
+  unlock_control_after_post_test BOOLEAN NOT NULL DEFAULT FALSE,
+  module_locks JSONB NOT NULL DEFAULT '{"modul-1": true, "modul-2": true, "modul-3": true, "modul-4": true, "modul-5": true, "son-test": true}'::jsonb,
+  updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+
+INSERT INTO public.portal_settings (id) VALUES ('global') ON CONFLICT (id) DO NOTHING;
+
+-- 9. Faz 7 SPSS Ön/Son Test & Göreli Yoksunluk Likert Bataryası
+CREATE TABLE IF NOT EXISTS public.phase7_assessments (
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  student_code TEXT NOT NULL REFERENCES public.students(detective_code) ON DELETE CASCADE,
+  group_name TEXT NOT NULL,
+  grade INTEGER NOT NULL CHECK (grade IN (6, 7, 8)),
+  assessment_type TEXT NOT NULL CHECK (assessment_type IN ('pre', 'post')),
+  dim1_score INTEGER NOT NULL DEFAULT 0,
+  dim2_score INTEGER NOT NULL DEFAULT 0,
+  dim3_score INTEGER NOT NULL DEFAULT 0,
+  dim4_score INTEGER NOT NULL DEFAULT 0,
+  total_cognitive_score INTEGER NOT NULL DEFAULT 0,
+  avg_reaction_time_ms INTEGER NOT NULL DEFAULT 0,
+  likert_raw_items JSONB NOT NULL DEFAULT '{}'::jsonb,
+  likert_scored_items JSONB NOT NULL DEFAULT '{}'::jsonb,
+  deprivation_total INTEGER NOT NULL DEFAULT 0,
+  duration_sec INTEGER NOT NULL DEFAULT 0,
+  item_answers JSONB NOT NULL DEFAULT '[]'::jsonb,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+
+-- 10. Modül 5: Dijital Direksiyon Sınav Sonuçları (Öğrenci Başına Tek Güncel Satır / Upsert)
+CREATE TABLE IF NOT EXISTS public.module5_results (
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  student_code TEXT NOT NULL UNIQUE REFERENCES public.students(detective_code) ON DELETE CASCADE,
+  group_name TEXT NOT NULL,
+  grade INTEGER NOT NULL CHECK (grade IN (6, 7, 8)),
+  first_attempt_score NUMERIC(6, 2) NOT NULL DEFAULT 0,
+  final_score NUMERIC(6, 2) NOT NULL DEFAULT 0,
+  attempt_count INTEGER NOT NULL DEFAULT 1,
+  impulse_trap_clicks INTEGER NOT NULL DEFAULT 0,
+  feed_total_manipulative INTEGER NOT NULL DEFAULT 8,
+  feed_total_real INTEGER NOT NULL DEFAULT 2,
+  feed_true_positive INTEGER NOT NULL DEFAULT 0,
+  feed_false_positive INTEGER NOT NULL DEFAULT 0,
+  false_alarm_count INTEGER NOT NULL DEFAULT 0,
+  value_filter_usage JSONB NOT NULL DEFAULT '{}'::jsonb,
+  d5_freeze_ms INTEGER,
+  d6_freeze_ms INTEGER,
+  avg_video_freeze_ms INTEGER NOT NULL DEFAULT 0,
+  passed BOOLEAN NOT NULL DEFAULT FALSE,
+  duration_sec INTEGER NOT NULL DEFAULT 0,
+  stop_details JSONB NOT NULL DEFAULT '{}'::jsonb,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+  updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+
+CREATE INDEX IF NOT EXISTS idx_phase7_student_type ON public.phase7_assessments(student_code, assessment_type);
+CREATE INDEX IF NOT EXISTS idx_module5_results_student ON public.module5_results(student_code);
+
+ALTER TABLE public.portal_settings ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.phase7_assessments ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.module5_results ENABLE ROW LEVEL SECURITY;
+
+CREATE POLICY "Portal ayarları okuma" ON public.portal_settings FOR SELECT USING (true);
+CREATE POLICY "Portal ayarları güncelleme" ON public.portal_settings FOR ALL USING (true) WITH CHECK (true);
+
+CREATE POLICY "Faz 7 ölçüm okuma" ON public.phase7_assessments FOR SELECT USING (true);
+CREATE POLICY "Faz 7 ölçüm ekleme" ON public.phase7_assessments FOR INSERT WITH CHECK (true);
+
+CREATE POLICY "Modül 5 sonuç okuma" ON public.module5_results FOR SELECT USING (true);
+CREATE POLICY "Modül 5 sonuç yazma" ON public.module5_results FOR ALL USING (true) WITH CHECK (true);

@@ -209,9 +209,9 @@ export default function DualLayerHookVideo({
             <div className="absolute top-2.5 right-2.5 z-20">{fullscreenTrigger}</div>
           )}
 
-          {/* Kinetik Türkçe Alt Yazılar */}
+          {/* Kinetik Türkçe Alt Yazılar (orta görsel odak alanını kapatmaması için alt bantta gösterilir) */}
           {!frozenMuted && (playing || endedWithoutFreeze) && activeCue && (
-            <div className="relative z-10 h-[72%] flex flex-col items-center justify-center px-3 text-center pointer-events-none">
+            <div className="relative z-10 h-[72%] flex flex-col items-center justify-end pb-12 px-3 text-center pointer-events-none">
               <div
                 style={{ animationPlayState: playing ? 'running' : 'paused' }}
                 className={`rounded-2xl border-2 px-3.5 py-2.5 font-display font-extrabold text-sm sm:text-base shadow-xl ${cueColorClass} ${

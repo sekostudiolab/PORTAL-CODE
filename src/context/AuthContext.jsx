@@ -2,6 +2,7 @@ import React, { createContext, useCallback, useContext, useEffect, useMemo, useR
 import { MODULES, RANKS } from '../data/contentConfig';
 import {
   ensureSeeded,
+  fetchPortalSettingsFromCloud,
   getPortalSettings,
   getStorageMode,
   getStudentByCode,
@@ -95,6 +96,10 @@ export function AuthProvider({ children }) {
     async function bootstrap() {
       ensureSeeded();
       try {
+        const cloudSettings = await fetchPortalSettingsFromCloud().catch(() => null);
+        if (mounted && cloudSettings) {
+          setPortalSettings(cloudSettings);
+        }
         const raw = window.sessionStorage.getItem(SESSION_KEY);
         if (raw) {
           const parsed = JSON.parse(raw);
@@ -324,15 +329,21 @@ export function AuthProvider({ children }) {
             'Kontrol grubu öğrencileri önce Ön Testi tamamlar; etkileşimli eğitim modülleri ve Modül 5 son test sonrasında bekleme listesi adaletiyle açılır.',
         };
       }
-      // deney rolü: sıralı kilit mantığı + Modül 5 için 1000 XP ve ilk 4 modül şartı
-      if (moduleId === 'son-test') {
-        return { status: 'unlocked', unlocked: true, reason: 'Son Test ve Mezuniyet ölçümü açık.' };
-      }
       const completed = Array.isArray(user?.completed_modules) ? user.completed_modules : [];
+      if (moduleId === 'son-test') {
+        if (completed.includes('modul-5') || completed.includes('son-test')) {
+          return { status: 'unlocked', unlocked: true, reason: 'Modül 5 tamamlandığı için Son Test ve Mezuniyet ölçümü açık.' };
+        }
+        return {
+          status: 'locked_sequence',
+          unlocked: false,
+          reason: 'Son Test ekranını açmak için önce Modül 5 (Dijital Direksiyon Sınavı) görevini tamamlamalısın.',
+        };
+      }
       if (moduleId === 'modul-5') {
         const firstFourDone = ['modul-1', 'modul-2', 'modul-3', 'modul-4'].every((m) => completed.includes(m));
         const hasEnoughXp = (user?.xp || 0) >= 1000;
-        if ((firstFourDone && hasEnoughXp) || Boolean(user?.module5Unlocked) || completed.includes('modul-5')) {
+        if ((firstFourDone && hasEnoughXp) || Boolean(user?.module5Unlocked || user?.module5_unlocked) || completed.includes('modul-5')) {
           return { status: 'unlocked', unlocked: true, reason: 'İlk 4 modül ve 1000 XP tamamlandığı için açık.' };
         }
         return {

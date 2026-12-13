@@ -274,7 +274,7 @@ export default function HomePage() {
               </h3>
               <p className="mt-2 text-xs sm:text-sm text-slate-700 leading-relaxed">
                 Öğrenci 15 yaşına gelmeden önce güvenli laboratuvarda sentetik görselleri ve hızlı akış kancalarını çözer;
-                <strong> Doğruluk, Empati ve Sorumluluk</strong> filtreleriyle etik karar becerisi kazanır.
+                <strong> Sevgi &amp; Saygı, Adalet &amp; Merhamet ve Sorumluluk &amp; Tasarruf</strong> filtreleriyle etik karar becerisi kazanır.
               </p>
             </div>
           </div>

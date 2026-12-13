@@ -53,7 +53,7 @@ const SUB_PROBLEMS = [
 const PROJECT_TIMELINE = [
   {
     week: '1. Hafta',
-    scope: 'Anonim Kayıt + Modül 0 (10 Ön Test & 8 Likert) + Modül 1 (Büyüteç)',
+    scope: 'Anonim Kayıt + Modül 0 (12 Ön Test & 8 Likert) + Modül 1 (Büyüteç)',
     detail: 'Çifte Kalkan Modeli tanıtımı, başlangıç karar süresi ölçümü ve Tarih/Coğrafya sentetik ipuçları.',
   },
   {

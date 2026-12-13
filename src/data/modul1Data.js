@@ -18,7 +18,7 @@ export const MODUL1_WARMUP = {
     imageUrl: '/media/modul1/modul1-1a-abant-dogal.jpg',
     isTrap: false,
     feedback:
-      'Harika bir başlangıç, dedektif! Aşırı parlatılmış Kare B’nin gözünü boyamasına izin vermedin. Sağdaki fotoğrafta hem renkler yapay olarak abartılmış hem de soğuk Abant çamlarının yanına tropikal pembe flamingolar ve ters düşen gölgeler eklenmiş. Gerçek doğa çoğu zaman sade ve abartısızdır!',
+      'Harika bir başlangıç, dedektif! Aşırı parlatılmış Kare B’nin gözünü boyamasına izin vermedin. Sağdaki fotoğrafta hem renkler yapay olarak abartılmış hem de soğuk Abant çamlarının yanına tropikal pembe flamingolar ve yapay ışık yansımaları eklenmiş. Gerçek doğa çoğu zaman sade ve abartısızdır!',
   },
   frameB: {
     id: 'kare_b',
@@ -26,7 +26,7 @@ export const MODUL1_WARMUP = {
     imageUrl: '/media/modul1/modul1-1b-abant-tuzak.jpg',
     isTrap: true,
     feedback:
-      'Yakalandın! İşte buna Algoritmik Göz Kamaşması (aşırı parlak ve kusursuz renklerin gözümüzü boyayıp hataları görmemizi engellemesi) diyoruz. Renkler ve gün batımı o kadar etkileyiciydi ki sağ kıyıdaki soğuk çam ağaçlarının yanında duran tropikal pembe flamingoları ve güneşe doğru ters düşen gölgeleri ilk bakışta fark etmedin. Şimdi Dedektif Gözlüğü’nü takma zamanı!',
+      'Yakalandın! İşte buna Algoritmik Göz Kamaşması (aşırı parlak ve kusursuz renklerin gözümüzü boyayıp hataları görmemizi engellemesi) diyoruz. Renkler ve gün batımı o kadar etkileyiciydi ki soğuk çam ağaçlarının yanında duran tropikal pembe flamingoları ve yapay ışık yansımalarını ilk bakışta fark etmedin. Şimdi Dedektif Gözlüğü’nü takma zamanı!',
   },
 };
 
