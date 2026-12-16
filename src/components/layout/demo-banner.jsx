@@ -1,10 +1,16 @@
 import React from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { Award, Clock, LogOut, Sparkles } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 
 export default function DemoBanner() {
   const { role, idleWarning, dismissIdleWarning, logout } = useAuth();
+  const navigate = useNavigate();
+
+  const handleDemoLogout = () => {
+    logout('manual');
+    navigate('/');
+  };
 
   return (
     <>
@@ -27,7 +33,7 @@ export default function DemoBanner() {
               </Link>
               <button
                 type="button"
-                onClick={() => logout('manual')}
+                onClick={handleDemoLogout}
                 className="inline-flex items-center gap-1.5 rounded-lg bg-amber-100/90 text-slate-900 px-3 py-2 min-h-[44px] sm:min-h-0 sm:py-1.5 text-xs font-semibold hover:bg-white transition"
               >
                 <LogOut className="w-3.5 h-3.5" />

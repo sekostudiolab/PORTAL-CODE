@@ -1,4 +1,4 @@
-import React, { useRef, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import html2canvas from 'html2canvas';
 import { jsPDF } from 'jspdf';
@@ -15,6 +15,29 @@ import {
   UserPlus,
 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
+import { STARTER_CHARACTERS } from '../data/character-gear-data';
+import StudentCharacterCard, { CharacterPortraitSvg } from '../components/common/student-character-card';
+
+function StarterCharacterThumb({ starter }) {
+  const [imgFailed, setImgFailed] = useState(false);
+
+  useEffect(() => {
+    setImgFailed(false);
+  }, [starter?.starterImage]);
+
+  if (imgFailed || !starter?.starterImage) {
+    return <CharacterPortraitSvg gender={starter.id} completedModules={[]} className="w-full h-full" />;
+  }
+
+  return (
+    <img
+      src={starter.starterImage}
+      alt={`${starter.label} — ${starter.subtitle}`}
+      onError={() => setImgFailed(true)}
+      className="w-full h-full object-cover object-top"
+    />
+  );
+}
 
 export default function AuthPage() {
   const { register, login, enterJuryDemo, sessionNotice, clearSessionNotice } = useAuth();
@@ -26,6 +49,7 @@ export default function AuthPage() {
   const [inviteCode, setInviteCode] = useState('DENEY2027');
   const [pin, setPin] = useState('');
   const [pinConfirm, setPinConfirm] = useState('');
+  const [avatarGender, setAvatarGender] = useState('kiz');
   const [voluntaryConsent, setVoluntaryConsent] = useState(false);
   const [parentConsent, setParentConsent] = useState(false);
 
@@ -57,6 +81,7 @@ export default function AuthPage() {
         inviteCode,
         pin,
         consentConfirmed: true,
+        avatarGender,
       });
       setCreatedCard(student);
     } catch (err) {
@@ -247,6 +272,8 @@ export default function AuthPage() {
                   <ArrowRight className="w-4 h-4" />
                 </button>
               </div>
+
+              <StudentCharacterCard student={createdCard} compact={true} />
             </div>
           ) : tab === 'register' ? (
             <form onSubmit={handleRegister} className="mt-6 space-y-5">
@@ -321,6 +348,58 @@ export default function AuthPage() {
                     className="w-full rounded-xl border border-slate-300 px-4 py-2.5 font-mono text-sm tracking-widest focus:border-shield-blue focus:ring-2 focus:ring-blue-100 outline-none"
                     required
                   />
+                </div>
+              </div>
+
+              <div>
+                <div className="flex flex-wrap items-center justify-between gap-2 mb-2">
+                  <label className="block text-sm font-semibold text-slate-800">
+                    4. Başlangıç Karakterini Seç
+                  </label>
+                  <span className="text-[11px] font-bold text-rose-700 bg-rose-50 border border-rose-200 px-2.5 py-0.5 rounded-full">
+                    Kırmızı Okul Forması • Lacivert Pantolon
+                  </span>
+                </div>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  {Object.values(STARTER_CHARACTERS).map((starter) => {
+                    const selected = avatarGender === starter.id;
+                    return (
+                      <button
+                        key={starter.id}
+                        type="button"
+                        aria-pressed={selected}
+                        onClick={() => setAvatarGender(starter.id)}
+                        className={`text-left rounded-2xl border-2 p-3 transition flex items-center gap-3.5 min-h-[44px] ${
+                          selected
+                            ? starter.id === 'kiz'
+                              ? 'border-rose-500 bg-rose-50/70 ring-2 ring-rose-200'
+                              : 'border-shield-blue bg-blue-50/70 ring-2 ring-blue-200'
+                            : 'border-slate-200 bg-white hover:border-slate-300'
+                        }`}
+                      >
+                        <div className="w-16 aspect-[3/4] rounded-xl overflow-hidden bg-slate-900 border border-slate-300 shrink-0">
+                          <StarterCharacterThumb starter={starter} />
+                        </div>
+                        <div className="min-w-0">
+                          <span className="font-display font-bold text-sm text-slate-900 block">
+                            {starter.label}
+                          </span>
+                          <span className="text-[11px] text-slate-600 block mt-0.5">
+                            {starter.subtitle}
+                          </span>
+                          <span
+                            className={`inline-block mt-1.5 rounded-full px-2 py-0.5 text-[10px] font-bold ${
+                              selected
+                                ? 'bg-slate-900 text-amber-300'
+                                : 'bg-slate-100 text-slate-600'
+                            }`}
+                          >
+                            {selected ? 'Seçili Başlangıç' : 'Seçmek için tıkla'}
+                          </span>
+                        </div>
+                      </button>
+                    );
+                  })}
                 </div>
               </div>
 
@@ -455,7 +534,10 @@ export default function AuthPage() {
             </div>
             <div className="pt-2 text-xs text-slate-500">
               Kişisel verilerin korunması hakkında detaylı bilgi için{' '}
-              <Link to="/etik" className="text-shield-blue font-semibold underline">
+              <Link
+                to="/etik"
+                className="inline-flex items-center min-h-[36px] px-1.5 text-shield-blue font-semibold underline underline-offset-2"
+              >
                 Etik & KVKK sayfamızı
               </Link>{' '}
               inceleyebilirsin.

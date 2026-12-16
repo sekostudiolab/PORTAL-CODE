@@ -473,7 +473,7 @@ export default function DigitalDrivingExam({
                     disabled={Boolean(currentOutcome)}
                     onClick={() => toggleValueFilter(vf.id)}
                     title={vf.hint}
-                    className={`rounded-xl border px-2.5 py-1.5 text-[11px] font-bold transition disabled:opacity-60 ${
+                    className={`rounded-xl border min-h-[40px] px-3 py-2 text-xs font-bold transition disabled:opacity-60 ${
                       active
                         ? 'border-shield-blue bg-blue-50 text-shield-blue'
                         : 'border-slate-200 bg-white text-slate-700 hover:border-slate-300'

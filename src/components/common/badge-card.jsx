@@ -26,7 +26,7 @@ export default function BadgeCard({ badge, earned = false }) {
     <div
       className={`rounded-2xl border p-4 transition ${
         earned
-          ? 'bg-white border-teal-300 shadow-sm'
+          ? 'bg-gradient-to-br from-white via-white to-teal-50/40 border-teal-300 showcase-glow-ring showcase-card-hover'
           : 'bg-slate-50 border-slate-200 opacity-80'
       }`}
     >
@@ -34,7 +34,9 @@ export default function BadgeCard({ badge, earned = false }) {
         {badge.imageUrl ? (
           <div
             className={`w-14 h-14 rounded-xl overflow-hidden border shrink-0 bg-lab-navy ${
-              earned ? 'border-teal-300 shadow-sm' : 'border-slate-300 grayscale opacity-65'
+              earned
+                ? 'border-teal-400 ring-2 ring-teal-400/30 shadow-sm'
+                : 'border-slate-300 grayscale opacity-65'
             }`}
           >
             <SmartModuleImage

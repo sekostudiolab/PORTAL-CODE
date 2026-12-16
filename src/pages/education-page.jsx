@@ -100,7 +100,7 @@ export default function EducationPage() {
               key={tab.id}
               type="button"
               onClick={() => setActiveTab(tab.id)}
-              className={`px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition ${
+              className={`px-4 py-2.5 min-h-[44px] rounded-xl text-xs sm:text-sm font-bold transition ${
                 activeTab === tab.id
                   ? 'bg-white text-lab-navy shadow'
                   : 'bg-white/10 text-slate-200 hover:bg-white/20'
@@ -286,7 +286,7 @@ export default function EducationPage() {
                 <button
                   type="button"
                   onClick={handlePrintGuide}
-                  className="inline-flex items-center gap-1.5 rounded-xl bg-lab-navy text-white px-4 py-2 text-xs font-bold hover:bg-slate-800 transition"
+                  className="inline-flex items-center gap-1.5 rounded-xl bg-lab-navy text-white px-4 py-2 min-h-[44px] text-xs font-bold hover:bg-slate-800 transition"
                 >
                   <Printer className="w-4 h-4" />
                   Yazdır
@@ -295,7 +295,7 @@ export default function EducationPage() {
                   type="button"
                   disabled={pdfBusy}
                   onClick={() => handleDownloadGuidePdf(activeGuide)}
-                  className="inline-flex items-center gap-1.5 rounded-xl border border-slate-300 bg-white text-slate-800 px-4 py-2 text-xs font-bold hover:bg-slate-50 transition disabled:opacity-50"
+                  className="inline-flex items-center gap-1.5 rounded-xl border border-slate-300 bg-white text-slate-800 px-4 py-2 min-h-[44px] text-xs font-bold hover:bg-slate-50 transition disabled:opacity-50"
                 >
                   <Download className="w-4 h-4" />
                   {pdfBusy ? 'PDF Hazırlanıyor...' : 'PDF Kaydet'}

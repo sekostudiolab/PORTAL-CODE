@@ -47,6 +47,40 @@ export function calculateRankFromXp(xp = 0) {
   return current.title;
 }
 
+const SEED_AVATAR_GENDER_MAP = {
+  'DK-D101': 'erkek',
+  'DK-D102': 'kiz',
+  'DK-D103': 'erkek',
+  'DK-D104': 'kiz',
+  'DK-D105': 'erkek',
+  'DK-K201': 'kiz',
+  'DK-K202': 'erkek',
+  'DK-K203': 'kiz',
+  'DK-K204': 'erkek',
+  'DK-K205': 'kiz',
+  'DK-JURI': 'kiz',
+  'DK-A001': 'kiz',
+};
+
+function normalizeAvatarGender(gender) {
+  return gender === 'erkek' ? 'erkek' : 'kiz';
+}
+
+function isMissingAvatarGenderColumnError(error) {
+  if (!error) return false;
+  const code = String(error.code || '');
+  const message = String(error.message || '');
+  const details = String(error.details || '');
+  const hint = String(error.hint || '');
+  return (
+    code === 'PGRST204' ||
+    code === '42703' ||
+    /avatar_gender/i.test(message) ||
+    /avatar_gender/i.test(details) ||
+    /avatar_gender/i.test(hint)
+  );
+}
+
 function buildSeedStudents() {
   const defaultPinHash = hashPin('1234');
   const adminPinHash = hashPin(import.meta.env.VITE_ADMIN_PIN || '2204');
@@ -104,6 +138,7 @@ function buildSeedStudents() {
     pin_hash: defaultPinHash,
     role: 'deney',
     group_type: 'deney',
+    avatar_gender: SEED_AVATAR_GENDER_MAP[s.detective_code] || 'kiz',
     consent_confirmed: true,
     rank_title: calculateRankFromXp(s.xp),
     created_at: now,
@@ -122,6 +157,7 @@ function buildSeedStudents() {
     role: 'kontrol',
     grade: s.grade,
     group_type: 'kontrol',
+    avatar_gender: SEED_AVATAR_GENDER_MAP[s.detective_code] || 'kiz',
     consent_confirmed: true,
     xp: s.xp,
     rank_title: calculateRankFromXp(s.xp),
@@ -140,6 +176,7 @@ function buildSeedStudents() {
       role: 'jury_demo',
       grade: 7,
       group_type: 'demo',
+      avatar_gender: SEED_AVATAR_GENDER_MAP['DK-JURI'],
       consent_confirmed: true,
       xp: 1000,
       rank_title: calculateRankFromXp(1000),
@@ -156,6 +193,7 @@ function buildSeedStudents() {
       role: 'admin',
       grade: 8,
       group_type: 'admin',
+      avatar_gender: SEED_AVATAR_GENDER_MAP['DK-A001'],
       consent_confirmed: true,
       xp: 1250,
       rank_title: '15 Yaş Öncesi Dijital Ehliyet Sahibi',
@@ -847,13 +885,33 @@ export function ensureSeeded() {
   const tagDemo = (rows) => rows.map((r) => ({ ...r, is_demo: true }));
 
   const existingStudents = readLocal(STORAGE_KEYS.STUDENTS, null);
-  if (!existingStudents || existingStudents.length === 0) {
+  if (!Array.isArray(existingStudents) || existingStudents.length === 0) {
     writeLocal(STORAGE_KEYS.STUDENTS, tagDemo(buildSeedStudents()));
-  } else if (existingStudents.some((s) => DEMO_SEED_CODES.has(s.detective_code) && s.is_demo === undefined)) {
-    writeLocal(
-      STORAGE_KEYS.STUDENTS,
-      existingStudents.map((s) => (DEMO_SEED_CODES.has(s.detective_code) && s.is_demo === undefined ? { ...s, is_demo: true } : s))
-    );
+  } else {
+    const validStudents = existingStudents.filter((s) => s && typeof s === 'object' && !Array.isArray(s));
+    if (validStudents.length === 0) {
+      writeLocal(STORAGE_KEYS.STUDENTS, tagDemo(buildSeedStudents()));
+    } else {
+      let changed = validStudents.length !== existingStudents.length;
+      const patchedStudents = validStudents.map((s) => {
+        let next = s;
+        if (DEMO_SEED_CODES.has(next.detective_code) && next.is_demo === undefined) {
+          next = { ...next, is_demo: true };
+          changed = true;
+        }
+        if (next.avatar_gender === undefined) {
+          next = {
+            ...next,
+            avatar_gender: SEED_AVATAR_GENDER_MAP[next.detective_code] || 'kiz',
+          };
+          changed = true;
+        }
+        return next;
+      });
+      if (changed) {
+        writeLocal(STORAGE_KEYS.STUDENTS, patchedStudents);
+      }
+    }
   }
 
   const seedMap = [
@@ -865,13 +923,18 @@ export function ensureSeeded() {
   ];
   seedMap.forEach(([key, builder]) => {
     const existing = readLocal(key, null);
-    if (!existing) {
+    if (!Array.isArray(existing)) {
       writeLocal(key, tagDemo(builder()));
+    } else {
+      const validRows = existing.filter((item) => item && typeof item === 'object' && !Array.isArray(item));
+      if (validRows.length !== existing.length) {
+        writeLocal(key, validRows);
+      }
     }
   });
 
   const existingSettings = readLocal(STORAGE_KEYS.PORTAL_SETTINGS, null);
-  if (!existingSettings) {
+  if (!existingSettings || typeof existingSettings !== 'object' || Array.isArray(existingSettings)) {
     writeLocal(STORAGE_KEYS.PORTAL_SETTINGS, DEFAULT_SETTINGS);
   }
 }
@@ -971,7 +1034,10 @@ export function getStorageMode() {
 function sanitizeStudent(student) {
   if (!student) return null;
   const { pin_hash: _pinHash, ...safe } = student;
-  return safe;
+  return {
+    ...safe,
+    avatar_gender: normalizeAvatarGender(safe.avatar_gender),
+  };
 }
 
 function generateNextDetectiveCode(students, groupType) {
@@ -1022,12 +1088,18 @@ export async function getStudentByCode(detectiveCode) {
   return sanitizeStudent(found);
 }
 
-export async function registerStudent({ grade, inviteCode, pin, consentConfirmed }) {
+export async function registerStudent({ grade, inviteCode, pin, consentConfirmed, avatarGender = 'kiz' }) {
   ensureSeeded();
   const settings = getPortalSettings();
   const cleanInvite = String(inviteCode || '').trim().toUpperCase();
   const cleanPin = String(pin || '').trim();
   const parsedGrade = Number(grade);
+  const rawGender = avatarGender === undefined || avatarGender === null || avatarGender === '' ? 'kiz' : String(avatarGender).trim();
+
+  if (!['kiz', 'erkek'].includes(rawGender)) {
+    throw new Error('Lütfen geçerli bir başlangıç karakteri seç (kiz veya erkek).');
+  }
+  const normalizedGender = normalizeAvatarGender(rawGender);
 
   if (![6, 7, 8].includes(parsedGrade)) {
     throw new Error('Lütfen 6, 7 veya 8. sınıf düzeyini seç.');
@@ -1074,6 +1146,7 @@ export async function registerStudent({ grade, inviteCode, pin, consentConfirmed
     role: groupType,
     grade: parsedGrade,
     group_type: groupType,
+    avatar_gender: normalizedGender,
     consent_confirmed: true,
     xp: 0,
     rank_title: RANKS[0].title,
@@ -1088,7 +1161,11 @@ export async function registerStudent({ grade, inviteCode, pin, consentConfirmed
   if (isSupabaseConfigured && navigator.onLine) {
     try {
       const { baseline_profile: _bp, ...dbPayload } = newStudent;
-      await supabase.from('students').insert(dbPayload);
+      const { error } = await supabase.from('students').insert(dbPayload);
+      if (error && isMissingAvatarGenderColumnError(error)) {
+        const { avatar_gender: _ag, ...compatPayload } = dbPayload;
+        await supabase.from('students').insert(compatPayload);
+      }
     } catch {
       // Sessiz yerel yedek
     }
@@ -1138,12 +1215,16 @@ export async function updateStudentProgress(detectiveCode, patch) {
   const students = readLocal(STORAGE_KEYS.STUDENTS, []);
   const idx = students.findIndex((s) => s.detective_code === code);
   const now = new Date().toISOString();
+  const normalizedPatch = { ...(patch || {}) };
+  if (normalizedPatch.avatar_gender !== undefined) {
+    normalizedPatch.avatar_gender = normalizeAvatarGender(normalizedPatch.avatar_gender);
+  }
 
   let updated = null;
   if (idx !== -1) {
     updated = {
       ...students[idx],
-      ...patch,
+      ...normalizedPatch,
       updated_at: now,
     };
     students[idx] = updated;
@@ -1152,7 +1233,7 @@ export async function updateStudentProgress(detectiveCode, patch) {
 
   if (isSupabaseConfigured && navigator.onLine) {
     try {
-      const source = updated || patch;
+      const source = updated || normalizedPatch;
       const dbPatch = {
         updated_at: now,
       };
@@ -1167,8 +1248,17 @@ export async function updateStudentProgress(detectiveCode, patch) {
       }
       if (source.glare_profile !== undefined) dbPatch.glare_profile = source.glare_profile || {};
       if (source.baseline_profile !== undefined) dbPatch.baseline_profile = source.baseline_profile || {};
+      if (normalizedPatch.avatar_gender !== undefined || source.avatar_gender !== undefined) {
+        dbPatch.avatar_gender = normalizeAvatarGender(
+          normalizedPatch.avatar_gender !== undefined ? normalizedPatch.avatar_gender : source.avatar_gender
+        );
+      }
 
-      await supabase.from('students').update(dbPatch).eq('detective_code', code);
+      const { error } = await supabase.from('students').update(dbPatch).eq('detective_code', code);
+      if (error && isMissingAvatarGenderColumnError(error)) {
+        const { avatar_gender: _ag, ...compatPatch } = dbPatch;
+        await supabase.from('students').update(compatPatch).eq('detective_code', code);
+      }
     } catch {
       // Yerel güncelleme korundu
     }

@@ -7,6 +7,7 @@ import {
   CheckCircle2,
   Layers,
   Lock,
+  ShieldCheck,
   Sparkles,
   Sun,
   Trophy,
@@ -15,7 +16,9 @@ import AuthGuard from '../components/layout/auth-guard';
 import SmartModuleImage from '../components/common/smart-module-image';
 import Web2EmbedCard from '../components/common/web2-embed-card';
 import ActivityFullscreenShell, { FullscreenTriggerButton } from '../components/common/activity-fullscreen-shell';
+import { DefenseGearIcon } from '../components/common/student-character-card';
 import TripleContextCurtain from '../components/modul2/triple-context-curtain';
+import { getDefenseGearForModule } from '../data/character-gear-data';
 import {
   MODUL2_BANNER,
   MODUL2_CLOSING,
@@ -212,6 +215,7 @@ function Module2Content() {
 
   const activeSlide = MODUL2_LIGHT_SLIDES[activeSlideIdx] || MODUL2_LIGHT_SLIDES[0];
   const activeScenario = MODULE2_CASES[scenarioIdx] || MODULE2_CASES[0];
+  const unlockedGear = getDefenseGearForModule('modul-2');
 
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-6">
@@ -803,7 +807,7 @@ function Module2Content() {
           </section>
 
           {(closingCompleted || moduleAwarded) && (
-            <section className="rounded-3xl bg-gradient-to-br from-emerald-50 via-teal-50 to-white border-2 border-emerald-300 p-6 sm:p-8 lab-card-shadow">
+            <section className="rounded-3xl bg-gradient-to-br from-emerald-50 via-teal-50 to-white border-2 border-emerald-300 p-6 sm:p-8 lab-card-shadow space-y-6">
               <div className="grid grid-cols-1 md:grid-cols-12 gap-6 items-center">
                 <div className="md:col-span-5 aspect-[16/10] rounded-2xl overflow-hidden bg-emerald-900">
                   <SmartModuleImage
@@ -853,6 +857,34 @@ function Module2Content() {
                   </div>
                 </div>
               </div>
+
+              {unlockedGear && (
+                <div className="rounded-2xl bg-white border-2 border-teal-300 p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4 shadow-sm">
+                  <div className="flex items-start sm:items-center gap-3.5">
+                    <DefenseGearIcon gear={unlockedGear} unlocked={true} sizeClass="w-14 h-14 shrink-0" />
+                    <div className="space-y-1">
+                      <div className="flex flex-wrap items-center gap-2">
+                        <span className="inline-flex items-center gap-1 rounded-full bg-teal-100 text-teal-900 px-2.5 py-0.5 text-[11px] font-bold">
+                          <ShieldCheck className="w-3.5 h-3.5" />
+                          Yeni Savunma Ekipmanı Karakterine Eklendi!
+                        </span>
+                        <span className="rounded-full bg-slate-100 text-slate-700 px-2.5 py-0.5 text-[10px] font-bold">
+                          Sadece Savunma • Şiddet/Silah Yok
+                        </span>
+                      </div>
+                      <h3 className="font-display font-extrabold text-base text-slate-900">{unlockedGear.title}</h3>
+                      <p className="text-xs text-slate-700 leading-relaxed">{unlockedGear.defenseRole}</p>
+                    </div>
+                  </div>
+                  <Link
+                    to="/panel"
+                    className="inline-flex items-center justify-center gap-2 rounded-xl bg-lab-navy text-white px-4 py-2.5 min-h-[44px] text-xs font-bold hover:bg-shield-blue transition shrink-0"
+                  >
+                    Karakter Kartını Gör
+                    <ArrowRight className="w-4 h-4" />
+                  </Link>
+                </div>
+              )}
             </section>
           )}
         </div>

@@ -166,8 +166,14 @@ export function AuthProvider({ children }) {
   }, []);
 
   const register = useCallback(
-    async ({ grade, inviteCode, pin, consentConfirmed }) => {
-      const created = await registerStudent({ grade, inviteCode, pin, consentConfirmed });
+    async ({ grade, inviteCode, pin, consentConfirmed, avatarGender = 'kiz' }) => {
+      const created = await registerStudent({
+        grade,
+        inviteCode,
+        pin,
+        consentConfirmed,
+        avatarGender,
+      });
       persistSessionUser(created);
       return created;
     },
@@ -194,6 +200,7 @@ export function AuthProvider({ children }) {
       role: 'jury_demo',
       grade: 7,
       group_type: 'demo',
+      avatar_gender: 'kiz',
       consent_confirmed: true,
       xp: 1000,
       rank_title: calculateRank(1000).currentRank.title,
@@ -274,6 +281,20 @@ export function AuthProvider({ children }) {
       const nextProfile = { ...(user.glare_profile || {}), ...glarePatch };
       const updated = await updateStudentProgress(user.detective_code, { glare_profile: nextProfile });
       const nextUser = updated || { ...user, glare_profile: nextProfile };
+      persistSessionUser(nextUser);
+      return nextUser;
+    },
+    [user, persistSessionUser]
+  );
+
+  const updateAvatarGender = useCallback(
+    async (gender) => {
+      if (!user) return null;
+      const normalizedGender = gender === 'erkek' ? 'erkek' : 'kiz';
+      const updated = await updateStudentProgress(user.detective_code, {
+        avatar_gender: normalizedGender,
+      });
+      const nextUser = { ...(updated || user), avatar_gender: normalizedGender };
       persistSessionUser(nextUser);
       return nextUser;
     },
@@ -390,6 +411,7 @@ export function AuthProvider({ children }) {
       awardBadge,
       completeModule,
       updateGlareProfile,
+      updateAvatarGender,
       getModuleLockStatus,
       rankInfo: calculateRank(user?.xp || 0),
     }),
@@ -411,6 +433,7 @@ export function AuthProvider({ children }) {
       awardBadge,
       completeModule,
       updateGlareProfile,
+      updateAvatarGender,
       getModuleLockStatus,
     ]
   );

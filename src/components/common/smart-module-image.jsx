@@ -114,6 +114,22 @@ const TONE_PALETTES = {
     text: '#ffffff',
     badgeLabel: 'RESMÎ BİLİŞSEL KALKAN ROZETİ',
   },
+  'character-kiz': {
+    top: '#0f172a',
+    bottom: '#0f766e',
+    panel: '#1e293b',
+    accent: '#fb7185',
+    text: '#f8fafc',
+    badgeLabel: 'KIZ DEDEKTİF KARAKTER KARTI',
+  },
+  'character-erkek': {
+    top: '#0f172a',
+    bottom: '#1d4ed8',
+    panel: '#1e293b',
+    accent: '#38bdf8',
+    text: '#f8fafc',
+    badgeLabel: 'ERKEK DEDEKTİF KARAKTER KARTI',
+  },
 };
 
 export function buildSmartPlaceholderSvg({
@@ -128,8 +144,10 @@ export function buildSmartPlaceholderSvg({
   const paletteKey = tone || variant;
   const pal = TONE_PALETTES[paletteKey] || TONE_PALETTES.banner;
   const isVertical = aspect === '9/16' || variant === 'reel';
-  const w = isVertical ? 450 : 800;
-  const h = isVertical ? 800 : aspect === '16/10' ? 500 : aspect === '1/1' ? 450 : 450;
+  const isPortrait34 = aspect === '3/4';
+  const w = isVertical || isPortrait34 ? 450 : 800;
+  const h = isVertical ? 800 : isPortrait34 ? 600 : aspect === '16/10' ? 500 : aspect === '1/1' ? 450 : 450;
+  const isNarrow = isVertical || isPortrait34;
 
   const isLight = paletteKey === 'neutral';
   const titleColor = isLight ? '#0f172a' : '#ffffff';
@@ -159,6 +177,13 @@ export function buildSmartPlaceholderSvg({
     extraScene = `
       <circle cx="${w / 2}" cy="${h / 2 - 15}" r="118" fill="none" stroke="${pal.accent}" stroke-width="6" stroke-dasharray="10 6" opacity="0.85"/>
       <circle cx="${w / 2}" cy="${h / 2 - 15}" r="94" fill="${pal.panel}" opacity="0.7" stroke="#ffffff" stroke-opacity="0.35" stroke-width="2"/>
+    `;
+  } else if (paletteKey === 'character-kiz' || paletteKey === 'character-erkek' || variant === 'character') {
+    extraScene = `
+      <ellipse cx="${w / 2}" cy="${Math.round(h * 0.84)}" rx="115" ry="22" fill="#2dd4bf" opacity="0.22" stroke="${pal.accent}" stroke-opacity="0.55" stroke-width="2"/>
+      <circle cx="${w / 2}" cy="${Math.round(h * 0.34)}" r="46" fill="#fde68a" opacity="0.92"/>
+      <path d="M${w / 2 - 54} ${Math.round(h * 0.45)} Q${w / 2} ${Math.round(h * 0.4)} ${w / 2 + 54} ${Math.round(h * 0.45)} L${w / 2 + 64} ${Math.round(h * 0.65)} L${w / 2 - 64} ${Math.round(h * 0.65)} Z" fill="#dc2626"/>
+      <rect x="${w / 2 - 48}" y="${Math.round(h * 0.65)}" width="96" height="${Math.round(h * 0.16)}" rx="10" fill="#1e3a8a"/>
     `;
   }
 
@@ -199,10 +224,10 @@ export function buildSmartPlaceholderSvg({
         targets.length > 0
           ? `<text x="${w / 2}" y="${h - 46}" font-family="sans-serif" font-size="18" font-weight="bold" fill="${titleColor}" text-anchor="middle">${titleText}</text>
              <text x="${w / 2}" y="${h - 22}" font-family="sans-serif" font-size="12" fill="${subColor}" text-anchor="middle">2,5x Büyüteç ile 3 gizli bölgeyi incele ve tıkla</text>`
-          : `<text x="${w / 2}" y="${Math.round(h * 0.48)}" font-family="sans-serif" font-size="${isVertical ? 20 : 24}" font-weight="bold" fill="${titleColor}" text-anchor="middle">${titleText}</text>
+          : `<text x="${w / 2}" y="${Math.round(h * (isPortrait34 ? 0.9 : 0.48))}" font-family="sans-serif" font-size="${isNarrow ? 20 : 24}" font-weight="bold" fill="${titleColor}" text-anchor="middle">${titleText}</text>
              ${
                subText
-                 ? `<text x="${w / 2}" y="${Math.round(h * 0.56)}" font-family="sans-serif" font-size="${isVertical ? 13 : 14}" fill="${subColor}" text-anchor="middle">${subText}</text>`
+                 ? `<text x="${w / 2}" y="${Math.round(h * (isPortrait34 ? 0.95 : 0.56))}" font-family="sans-serif" font-size="${isNarrow ? 12 : 14}" fill="${subColor}" text-anchor="middle">${subText}</text>`
                  : ''
              }`
       }

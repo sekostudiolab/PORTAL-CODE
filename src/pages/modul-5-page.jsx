@@ -1,11 +1,13 @@
 import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { ArrowRight, Car, Lock } from 'lucide-react';
+import { ArrowRight, Car, Lock, ShieldCheck } from 'lucide-react';
 import AuthGuard from '../components/layout/auth-guard';
 import SmartModuleImage from '../components/common/smart-module-image';
+import { DefenseGearIcon } from '../components/common/student-character-card';
 import DigitalDrivingExam from '../components/modul5/DigitalDrivingExam';
 import { MODULES } from '../data/contentConfig';
 import { MODUL5_BANNER, MODUL5_CONFIG } from '../data/modul5Data';
+import { getDefenseGearForModule } from '../data/character-gear-data';
 import { useAuth } from '../context/AuthContext';
 
 function Module5Content() {
@@ -107,6 +109,8 @@ function Module5Content() {
     }
   };
 
+  const unlockedGear = getDefenseGearForModule('modul-5');
+
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8">
       {/* 16:9 Üst Banner */}
@@ -149,6 +153,36 @@ function Module5Content() {
           </div>
         </div>
       </div>
+
+      {moduleAwarded && unlockedGear && (
+        <section className="no-print rounded-3xl bg-gradient-to-br from-emerald-50 via-teal-50 to-amber-50/40 border-2 border-emerald-400 p-5 sm:p-6 lab-card-shadow">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div className="flex items-start sm:items-center gap-4">
+              <DefenseGearIcon gear={unlockedGear} unlocked={true} sizeClass="w-16 h-16 shrink-0" />
+              <div className="space-y-1">
+                <div className="flex flex-wrap items-center gap-2">
+                  <span className="inline-flex items-center gap-1 rounded-full bg-emerald-200/80 text-emerald-950 px-3 py-0.5 text-xs font-bold">
+                    <ShieldCheck className="w-3.5 h-3.5" />
+                    Yeni Savunma Ekipmanı Karakterine Eklendi!
+                  </span>
+                  <span className="rounded-full bg-white border border-slate-200 text-slate-700 px-2.5 py-0.5 text-[10px] font-bold">
+                    Sadece Savunma • Şiddet/Silah Yok
+                  </span>
+                </div>
+                <h2 className="font-display font-extrabold text-lg text-slate-900">{unlockedGear.title}</h2>
+                <p className="text-xs sm:text-sm text-slate-700 leading-relaxed">{unlockedGear.defenseRole}</p>
+              </div>
+            </div>
+            <Link
+              to="/panel"
+              className="inline-flex items-center justify-center gap-2 rounded-xl bg-lab-navy text-white px-5 py-3 min-h-[44px] text-xs font-bold hover:bg-shield-blue transition shrink-0"
+            >
+              Karakter Kartını Gör
+              <ArrowRight className="w-4 h-4" />
+            </Link>
+          </div>
+        </section>
+      )}
 
       <DigitalDrivingExam
         detectiveCode={user.detective_code}

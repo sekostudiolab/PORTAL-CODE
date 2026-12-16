@@ -328,7 +328,7 @@ export default function EvidenceMagnifier({
         ) : (
           <span className="rounded-full bg-amber-100 text-amber-900 px-2.5 py-0.5 text-[11px] font-bold inline-flex items-center gap-1">
             <Lock className="w-3 h-3" />
-            Seçim yapılınca 2,6x Büyüteç açılır
+            Seçim yapılınca 2,5x Büyüteç açılır
           </span>
         )}
       </div>
@@ -405,7 +405,7 @@ export default function EvidenceMagnifier({
       resetScrollKey={caseItem.id}
       normalWrapperClassName="rounded-3xl bg-white border border-slate-200 p-5 sm:p-6 lab-card-shadow space-y-5"
       normalBodyClassName="space-y-5"
-      renderNormalHeader={() => (
+      renderNormalHeader={({ isFullscreen, toggleFullscreen }) => (
         <div className="space-y-4">
           {/* Üst Başlık ve İlerleme */}
           <div className="flex flex-wrap items-start justify-between gap-3">
@@ -429,7 +429,7 @@ export default function EvidenceMagnifier({
                 <button
                   type="button"
                   onClick={() => setCalibrationMode((prev) => !prev)}
-                  className={`inline-flex items-center gap-1.5 rounded-xl border px-3 py-2 text-xs font-bold transition ${
+                  className={`inline-flex items-center gap-1.5 rounded-xl border px-3 py-2 min-h-[44px] text-xs font-bold transition ${
                     calibrationMode
                       ? 'border-amber-400 bg-amber-100 text-amber-950'
                       : 'border-slate-300 bg-slate-50 text-slate-700 hover:bg-slate-100'
@@ -439,9 +439,15 @@ export default function EvidenceMagnifier({
                   Koordinat Kalibrasyon Modu: {calibrationMode ? 'AÇIK' : 'KAPALI'}
                 </button>
               )}
-              <div className="rounded-xl bg-slate-900 text-white px-3.5 py-2 text-xs font-mono font-bold">
+              <div className="rounded-xl bg-slate-900 text-white px-3.5 py-2 min-h-[44px] flex items-center text-xs font-mono font-bold">
                 Bulunan Kanıt: {foundFlawIds.length} / {flaws.length}
               </div>
+              {!isFullscreen && (
+                <FullscreenTriggerButton
+                  isFullscreen={isFullscreen}
+                  onClick={toggleFullscreen}
+                />
+              )}
             </div>
           </div>
 
@@ -469,7 +475,7 @@ export default function EvidenceMagnifier({
           )}
         </div>
       )}
-      renderStage={({ isFullscreen, toggleFullscreen }) => {
+      renderStage={({ isFullscreen }) => {
         const loupeGeo = buildLoupeGeo(isFullscreen);
         return (
           <div
@@ -501,24 +507,6 @@ export default function EvidenceMagnifier({
                 onResolvedSrc={setResolvedImgSrc}
                 className="w-full h-full object-fill pointer-events-none select-none"
               />
-
-              {!isFullscreen && (
-                <FullscreenTriggerButton
-                  isFullscreen={isFullscreen}
-                  onClick={toggleFullscreen}
-                  className="absolute top-3 right-3 z-20"
-                />
-              )}
-
-              {/* Büyüteç Kilitli İken Şeffaf Bilgi Şeridi */}
-              {!isMagnifierUnlocked && !calibrationMode && (
-                <div className="absolute bottom-3 left-3 right-3 rounded-xl bg-slate-950/80 text-white px-4 py-2.5 text-xs flex items-center justify-between gap-2 pointer-events-none">
-                  <span>
-                    Görseli tam netliğiyle incele; İlk Bakış sorusunu yanıtlayınca 2,6x büyüteç açılacak.
-                  </span>
-                  <Lock className="w-4 h-4 text-amber-300 shrink-0" />
-                </div>
-              )}
 
               {/* Kalibrasyon Modu Hedef Önizleme Noktaları */}
               {calibrationMode &&
@@ -585,7 +573,7 @@ export default function EvidenceMagnifier({
               </svg>
             )}
 
-            {/* Yüzen 2,6x Hedefli Dairesel Büyüteç Lensi */}
+            {/* Yüzen 2,5x Hedefli Dairesel Büyüteç Lensi */}
             {aimState && loupeGeo && canInteractWithStage && (
               <div
                 style={{
@@ -617,6 +605,22 @@ export default function EvidenceMagnifier({
           </div>
         );
       }}
+      renderStageFooter={({ isFullscreen }) =>
+        !isMagnifierUnlocked && !calibrationMode ? (
+          <div
+            className={`rounded-xl px-3.5 py-2 text-xs flex items-center justify-between gap-2 ${
+              isFullscreen
+                ? 'bg-slate-900 border border-slate-700 text-slate-100 shrink-0'
+                : 'mt-2.5 bg-slate-900 text-white'
+            }`}
+          >
+            <span>
+              Görseli tam netliğiyle incele; İlk Bakış sorusunu yanıtlayınca 2,5x büyüteç açılacak.
+            </span>
+            <Lock className="w-4 h-4 text-amber-300 shrink-0" />
+          </div>
+        ) : null
+      }
       renderControls={({ isFullscreen }) => (
         <div className={isFullscreen ? 'space-y-3' : 'space-y-5'}>
           {isFullscreen && (

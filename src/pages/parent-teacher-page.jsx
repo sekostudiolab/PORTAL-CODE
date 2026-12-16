@@ -220,7 +220,26 @@ export default function ParentTeacherPage() {
           TYMM Erdem–Değer–Eylem ve Öğrenme Çıktısı Eşleşme Tablosu
         </h2>
 
-        <div className="overflow-x-auto">
+        <div className="md:hidden space-y-3">
+          {TYMM_ROWS.map((row) => (
+            <article key={row.module} className="rounded-2xl border border-slate-200 bg-slate-50/70 p-4 space-y-2.5">
+              <h3 className="font-display font-bold text-sm text-slate-900">{row.module}</h3>
+              <span className="inline-block rounded-lg bg-teal-50 border border-teal-200 text-teal-800 px-2.5 py-1 text-xs font-bold">
+                {row.value}
+              </span>
+              <div className="space-y-1 text-xs">
+                <p className="text-slate-700 leading-relaxed">
+                  <strong className="text-slate-900">Hedef Öğrenme Çıktısı:</strong> {row.outcome}
+                </p>
+                <p className="text-slate-600 leading-relaxed">
+                  <strong className="text-slate-800">Ölçme Göstergesi:</strong> {row.indicator}
+                </p>
+              </div>
+            </article>
+          ))}
+        </div>
+
+        <div className="hidden md:block overflow-x-auto">
           <table className="w-full text-left border-collapse text-sm">
             <thead>
               <tr className="border-b-2 border-slate-200 bg-slate-50 text-xs uppercase text-slate-600">

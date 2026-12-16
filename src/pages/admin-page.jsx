@@ -420,7 +420,7 @@ function AdminContent() {
                 onChange={(e) =>
                   handleSaveSettings({ inviteCodeDeney: e.target.value.toUpperCase() })
                 }
-                className="w-full rounded-xl border border-slate-300 px-3 py-2 font-mono text-xs font-bold"
+                className="w-full min-h-[44px] rounded-xl border border-slate-300 px-3 py-2 font-mono text-xs font-bold"
               />
             </div>
             <div>
@@ -431,7 +431,7 @@ function AdminContent() {
                 onChange={(e) =>
                   handleSaveSettings({ inviteCodeKontrol: e.target.value.toUpperCase() })
                 }
-                className="w-full rounded-xl border border-slate-300 px-3 py-2 font-mono text-xs font-bold"
+                className="w-full min-h-[44px] rounded-xl border border-slate-300 px-3 py-2 font-mono text-xs font-bold"
               />
             </div>
           </div>
@@ -739,8 +739,57 @@ function AdminContent() {
           </div>
         )}
 
-        {/* Öğrenci Bazlı Sade Sonuç Tablosu */}
-        <div className="overflow-x-auto">
+        {/* Öğrenci Bazlı Sade Sonuç Kartları (Mobil) & Tablo (Masaüstü) */}
+        <div className="md:hidden space-y-3">
+          {drivingLogs.length === 0 ? (
+            <div className="rounded-2xl border border-slate-200 bg-slate-50 py-6 px-4 text-center text-slate-500 text-xs">
+              Henüz Modül 5 Dijital Direksiyon kaydı bulunmuyor.
+            </div>
+          ) : (
+            drivingLogs.map((log) => (
+              <div key={log.id} className="rounded-2xl border border-slate-200 bg-slate-50/70 p-4 space-y-3">
+                <div className="flex items-center justify-between gap-2">
+                  <span className="font-mono text-sm font-bold text-slate-900">{log.detective_code}</span>
+                  <span
+                    className={`inline-block rounded-full px-2.5 py-0.5 text-xs font-bold ${
+                      log.passed ? 'bg-emerald-100 text-emerald-800' : 'bg-rose-100 text-rose-800'
+                    }`}
+                  >
+                    {log.passed ? 'Geçti' : 'Tekrar'}
+                  </span>
+                </div>
+                <div className="grid grid-cols-2 gap-2.5 text-xs">
+                  <div className="rounded-xl bg-white border border-slate-200 p-2.5">
+                    <span className="text-[11px] text-slate-500 block">Doğru Tespit</span>
+                    <span className="font-mono text-shield-blue font-bold whitespace-nowrap">
+                      {log.feed_true_positive ?? 0} / {log.feed_total_manipulative ?? 8}
+                    </span>
+                  </div>
+                  <div className="rounded-xl bg-white border border-slate-200 p-2.5">
+                    <span className="text-[11px] text-slate-500 block">Yanlış Alarm</span>
+                    <span className="font-mono text-amber-700 font-bold whitespace-nowrap">
+                      {log.feed_false_positive ?? 0} / {log.feed_total_real ?? 2}
+                    </span>
+                  </div>
+                  <div className="rounded-xl bg-white border border-slate-200 p-2.5">
+                    <span className="text-[11px] text-slate-500 block">Etik Puan</span>
+                    <span className="font-mono text-slate-900 font-bold whitespace-nowrap">
+                      {log.ethics_decision_score ?? 0} / 100
+                    </span>
+                  </div>
+                  <div className="rounded-xl bg-white border border-slate-200 p-2.5">
+                    <span className="text-[11px] text-slate-500 block">Tepki Süresi</span>
+                    <span className="font-mono text-slate-700 font-bold whitespace-nowrap">
+                      {log.feed_reaction_time_ms ?? 0} ms
+                    </span>
+                  </div>
+                </div>
+              </div>
+            ))
+          )}
+        </div>
+
+        <div className="hidden md:block overflow-x-auto">
           <table className="w-full text-left border-collapse text-sm">
             <thead>
               <tr className="border-b-2 border-slate-200 bg-slate-50 text-xs uppercase text-slate-600">
@@ -805,7 +854,7 @@ function AdminContent() {
             </h2>
           </div>
 
-          <label className="inline-flex items-center gap-2 rounded-xl border border-slate-300 bg-slate-50 px-3.5 py-2 text-xs font-semibold text-slate-700 cursor-pointer hover:bg-slate-100">
+          <label className="min-h-[44px] inline-flex items-center gap-2 rounded-xl border border-slate-300 bg-slate-50 px-3.5 py-2 text-xs font-semibold text-slate-700 cursor-pointer hover:bg-slate-100">
             <input
               type="checkbox"
               checked={includeDemoInCsv}

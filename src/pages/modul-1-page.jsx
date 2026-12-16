@@ -19,7 +19,9 @@ import AuthGuard from '../components/layout/auth-guard';
 import SmartModuleImage from '../components/common/smart-module-image';
 import Web2EmbedCard from '../components/common/web2-embed-card';
 import ActivityFullscreenShell, { FullscreenTriggerButton } from '../components/common/activity-fullscreen-shell';
+import { DefenseGearIcon } from '../components/common/student-character-card';
 import EvidenceMagnifier from '../components/modul1/evidence-magnifier';
+import { getDefenseGearForModule } from '../data/character-gear-data';
 import {
   MODUL1_BANNER,
   MODUL1_CLOSING,
@@ -223,6 +225,7 @@ function Module1Content() {
   const activeHistoryCase = MODUL1_HISTORY_CASES[historyIdx] || MODUL1_HISTORY_CASES[0];
   const activeGeoCase = MODUL1_GEOGRAPHY_CASES[geoIdx] || MODUL1_GEOGRAPHY_CASES[0];
   const activeSlide = MODUL1_GLASSES_SLIDES[activeSlideIdx] || MODUL1_GLASSES_SLIDES[0];
+  const unlockedGear = getDefenseGearForModule('modul-1');
 
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-6">
@@ -307,7 +310,7 @@ function Module1Content() {
             resetScrollKey={warmupChoice}
             normalWrapperClassName="rounded-3xl bg-white border border-slate-200 p-6 sm:p-8 lab-card-shadow space-y-5"
             normalBodyClassName="space-y-5"
-            renderNormalHeader={() => (
+            renderNormalHeader={({ isFullscreen, toggleFullscreen }) => (
               <div className="space-y-4">
                 <div className="flex flex-wrap items-center justify-between gap-3">
                   <div>
@@ -318,9 +321,17 @@ function Module1Content() {
                       İlk 5 Saniyede Hangisini Beğenip Paylaşırdın?
                     </h2>
                   </div>
-                  <div className="rounded-xl bg-slate-900 text-white px-4 py-2 text-xs font-mono font-bold flex items-center gap-2">
-                    <Clock className="w-4 h-4 text-amber-300" />
-                    {warmupChoice ? 'Seçim Kaydedildi' : `5 Sn Sayaç: ${countdown}s`}
+                  <div className="flex flex-wrap items-center gap-2">
+                    <div className="rounded-xl bg-slate-900 text-white px-4 py-2 min-h-[44px] text-xs font-mono font-bold flex items-center gap-2">
+                      <Clock className="w-4 h-4 text-amber-300" />
+                      {warmupChoice ? 'Seçim Kaydedildi' : `5 Sn Sayaç: ${countdown}s`}
+                    </div>
+                    {!isFullscreen && (
+                      <FullscreenTriggerButton
+                        isFullscreen={isFullscreen}
+                        onClick={toggleFullscreen}
+                      />
+                    )}
                   </div>
                 </div>
 
@@ -337,15 +348,8 @@ function Module1Content() {
                 <p className="text-sm text-slate-700 leading-relaxed">{MODUL1_WARMUP.instruction}</p>
               </div>
             )}
-            renderStage={({ isFullscreen, toggleFullscreen }) => (
+            renderStage={({ isFullscreen }) => (
               <div className={`relative w-full ${isFullscreen ? 'h-full flex items-center justify-center' : ''}`}>
-                {!isFullscreen && (
-                  <FullscreenTriggerButton
-                    isFullscreen={isFullscreen}
-                    onClick={toggleFullscreen}
-                    className="absolute top-3 right-3 z-20"
-                  />
-                )}
                 <div
                   className={`grid w-full ${
                     isFullscreen ? 'grid-cols-2 gap-3 max-w-4xl' : 'grid-cols-1 md:grid-cols-2 gap-5'
@@ -887,6 +891,34 @@ function Module1Content() {
                   </div>
                 </div>
               </div>
+
+              {unlockedGear && (
+                <div className="rounded-2xl bg-white border-2 border-teal-300 p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4 shadow-sm">
+                  <div className="flex items-start sm:items-center gap-3.5">
+                    <DefenseGearIcon gear={unlockedGear} unlocked={true} sizeClass="w-14 h-14 shrink-0" />
+                    <div className="space-y-1">
+                      <div className="flex flex-wrap items-center gap-2">
+                        <span className="inline-flex items-center gap-1 rounded-full bg-teal-100 text-teal-900 px-2.5 py-0.5 text-[11px] font-bold">
+                          <ShieldCheck className="w-3.5 h-3.5" />
+                          Yeni Savunma Ekipmanı Karakterine Eklendi!
+                        </span>
+                        <span className="rounded-full bg-slate-100 text-slate-700 px-2.5 py-0.5 text-[10px] font-bold">
+                          Sadece Savunma • Şiddet/Silah Yok
+                        </span>
+                      </div>
+                      <h3 className="font-display font-extrabold text-base text-slate-900">{unlockedGear.title}</h3>
+                      <p className="text-xs text-slate-700 leading-relaxed">{unlockedGear.defenseRole}</p>
+                    </div>
+                  </div>
+                  <Link
+                    to="/panel"
+                    className="inline-flex items-center justify-center gap-2 rounded-xl bg-lab-navy text-white px-4 py-2.5 min-h-[44px] text-xs font-bold hover:bg-shield-blue transition shrink-0"
+                  >
+                    Karakter Kartını Gör
+                    <ArrowRight className="w-4 h-4" />
+                  </Link>
+                </div>
+              )}
             </section>
           )}
         </div>

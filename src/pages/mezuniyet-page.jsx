@@ -3,7 +3,9 @@ import { Link } from 'react-router-dom';
 import { ArrowRight, Award, GraduationCap, Lock, ShieldCheck } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { getModule5Results } from '../services/dataAdapter';
+import { getCharacterDefenseLevel } from '../data/character-gear-data';
 import DigitalLicenseCertificate from '../components/modul5/DigitalLicenseCertificate';
+import StudentCharacterCard from '../components/common/student-character-card';
 
 export default function MezuniyetPage() {
   const { user, role } = useAuth();
@@ -108,6 +110,7 @@ export default function MezuniyetPage() {
     bestPassedResult?.final_score ??
     (Number(user?.glare_profile?.modul5) > 0 ? Number(user.glare_profile.modul5) : 90);
   const displayXp = Math.max(1250, Number(user?.xp || 1250));
+  const defenseLevel = getCharacterDefenseLevel(user?.completed_modules);
 
   return (
     <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-6">
@@ -127,11 +130,14 @@ export default function MezuniyetPage() {
         </div>
 
         <div className="rounded-2xl bg-white/10 border border-white/15 px-4 py-3 text-xs space-y-1">
-          <span className="text-slate-300 block">Güncel Rütbe</span>
+          <span className="text-slate-300 block">Güncel Rütbe &amp; Savunma Seviyesi</span>
           <strong className="text-amber-300 inline-flex items-center gap-1.5 text-sm">
             <ShieldCheck className="w-4 h-4 text-emerald-300" />
             {user.rank_title || '15 Yaş Öncesi Dijital Ehliyet Sahibi'}
           </strong>
+          <span className="block font-mono text-[11px] text-teal-300 font-bold">
+            Savunma Seviyesi: {defenseLevel} / 5
+          </span>
         </div>
       </div>
 
@@ -140,14 +146,22 @@ export default function MezuniyetPage() {
           Dijital Ehliyet belgen hazırlanıyor...
         </div>
       ) : (
-        <DigitalLicenseCertificate
-          studentCode={user.detective_code}
-          groupName={user.group_type || role || 'deney'}
-          grade={user.grade || 7}
-          finalScore={displayScore}
-          earnedXp={displayXp}
-          issuedAt={bestPassedResult?.created_at}
-        />
+        <>
+          <DigitalLicenseCertificate
+            studentCode={user.detective_code}
+            groupName={user.group_type || role || 'deney'}
+            grade={user.grade || 7}
+            finalScore={displayScore}
+            earnedXp={displayXp}
+            issuedAt={bestPassedResult?.created_at}
+          />
+          <div className="no-print">
+            <StudentCharacterCard
+              student={user}
+              highlightModuleId={completedMods.includes('modul-5') ? 'modul-5' : null}
+            />
+          </div>
+        </>
       )}
     </div>
   );

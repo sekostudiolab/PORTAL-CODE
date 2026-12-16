@@ -31,14 +31,21 @@ import AuthGuard from '../components/layout/auth-guard';
 import XpBar from '../components/common/xp-bar';
 import BadgeCard from '../components/common/badge-card';
 import SmartModuleImage from '../components/common/smart-module-image';
+import StudentCharacterCard from '../components/common/student-character-card';
 import { BADGES, MODULES } from '../data/contentConfig';
+import {
+  DEFENSE_GEAR_CATALOG,
+  getCharacterDefenseLevel,
+  getDefenseGearForModule,
+} from '../data/character-gear-data';
 import { useAuth } from '../context/AuthContext';
 
 function DashboardContent() {
-  const { user, role, getModuleLockStatus } = useAuth();
+  const { user, role, getModuleLockStatus, updateAvatarGender } = useAuth();
   const [chartType, setChartType] = useState('radar');
 
   const completed = Array.isArray(user?.completed_modules) ? user.completed_modules : [];
+  const defenseLevel = getCharacterDefenseLevel(completed);
   const earnedBadges = Array.isArray(user?.badges) ? user.badges : [];
   const currentProfile = user?.glare_profile || {
     gorselSuphe: 30,
@@ -111,8 +118,12 @@ function DashboardContent() {
             Bilişsel Bağışıklık Yolculuk Panelin
           </h1>
           <p className="text-sm text-slate-300 max-w-2xl">
-            Tamamladığın modül sayısı: <strong className="text-white">{completed.length} / {MODULES.length}</strong>.
-            Her otopsi görevinde yeni XP ve rozet kazanarak Dijital Ehliyet sertifikana yaklaşırsın.
+            Tamamladığın modül sayısı: <strong className="text-white">{completed.length} / {MODULES.length}</strong> •
+            Savunma Ekipmanı Sayacı:{' '}
+            <strong className="text-teal-300">
+              {defenseLevel} / {DEFENSE_GEAR_CATALOG.length} Savunma Ekipmanı Açık
+            </strong>
+            . Her görevde yeni savunma ekipmanı ve XP kazanırsın.
           </p>
         </div>
 
@@ -145,6 +156,27 @@ function DashboardContent() {
 
       {/* XP Barı */}
       <XpBar xp={user?.xp || 0} />
+
+      {/* Savunma Ekipmanı Sayacı & Öğrenci Karakter Kartı */}
+      <div className="space-y-3">
+        <div className="flex flex-wrap items-center justify-between gap-2 rounded-2xl bg-gradient-to-r from-teal-50 via-sky-50 to-white border border-teal-200 px-4 py-3">
+          <div className="flex items-center gap-2 text-xs sm:text-sm font-bold text-slate-900">
+            <Shield className="w-4 h-4 text-immune-teal shrink-0" />
+            <span>
+              Savunma Ekipmanı Sayacı: <strong className="text-immune-teal">{defenseLevel} / 5 Savunma Ekipmanı Açık</strong>
+            </span>
+          </div>
+          <span className="text-[11px] font-semibold text-slate-600">
+            Her başarılı modül karakterine savaşsız yeni bir koruma katmanı ekler.
+          </span>
+        </div>
+
+        <StudentCharacterCard
+          student={user}
+          allowGenderSwitch={true}
+          onChangeGender={updateAvatarGender}
+        />
+      </div>
 
       {/* Göz Kamaşması Karnesi + Rozet Vitrini */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
@@ -180,10 +212,16 @@ function DashboardContent() {
           <div className="h-72 w-full overflow-hidden">
             <ResponsiveContainer width="100%" height="100%">
               {chartType === 'radar' ? (
-                <RadarChart data={chartData} outerRadius="62%" margin={{ top: 8, right: 24, bottom: 8, left: 24 }}>
+                <RadarChart data={chartData} outerRadius="64%" margin={{ top: 16, right: 28, bottom: 10, left: 28 }}>
                   <PolarGrid stroke="#cbd5e1" />
-                  <PolarAngleAxis dataKey="axis" tick={{ fill: '#0f172a', fontSize: 11, fontWeight: 600 }} />
-                  <PolarRadiusAxis angle={30} domain={[0, 100]} tick={{ fontSize: 10 }} />
+                  <PolarAngleAxis dataKey="axis" tick={{ fill: '#0f172a', fontSize: 12, fontWeight: 700 }} />
+                  <PolarRadiusAxis
+                    angle={54}
+                    domain={[0, 100]}
+                    tickCount={5}
+                    axisLine={false}
+                    tick={{ fill: '#475569', fontSize: 10, fontWeight: 600 }}
+                  />
                   <Radar name="Başlangıç" dataKey="Baslangic" stroke="#94a3b8" fill="#94a3b8" fillOpacity={0.25} />
                   <Radar name="Güncel Kalkan" dataKey="Guncel" stroke="#0d9488" fill="#0d9488" fillOpacity={0.45} />
                   <Legend wrapperStyle={{ fontSize: '12px' }} />
@@ -248,6 +286,7 @@ function DashboardContent() {
           {MODULES.map((mod) => {
             const isDone = completed.includes(mod.id);
             const lockInfo = getModuleLockStatus(mod.id);
+            const moduleGear = getDefenseGearForModule(mod.id);
 
             return (
               <div
@@ -302,6 +341,23 @@ function DashboardContent() {
                   <h3 className="mt-3 font-display font-bold text-base text-slate-900">{mod.title}</h3>
                   <p className="mt-1 text-xs font-semibold text-immune-teal">{mod.subtitle}</p>
                   <p className="mt-2 text-xs text-slate-600 leading-relaxed">{mod.description}</p>
+                  {moduleGear && (
+                    <div
+                      className={`mt-3 rounded-xl border px-3 py-2 text-[11px] font-semibold flex items-center justify-between gap-2 ${
+                        isDone
+                          ? 'bg-emerald-50 border-emerald-200 text-emerald-900'
+                          : 'bg-sky-50/70 border-sky-200 text-sky-950'
+                      }`}
+                    >
+                      <span className="inline-flex items-center gap-1.5 truncate">
+                        <Shield className="w-3.5 h-3.5 shrink-0 text-immune-teal" />
+                        <span className="truncate">Ödül: {moduleGear.shortLabel}</span>
+                      </span>
+                      <span className="shrink-0 font-bold">
+                        {isDone ? 'Açıldı ✓' : 'Savaşsız Savunma'}
+                      </span>
+                    </div>
+                  )}
                 </div>
 
                 <div className="mt-4 pt-4 border-t border-slate-100 space-y-3">

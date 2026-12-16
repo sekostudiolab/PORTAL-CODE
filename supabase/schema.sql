@@ -12,6 +12,7 @@ CREATE TABLE IF NOT EXISTS public.students (
   role TEXT NOT NULL CHECK (role IN ('deney', 'kontrol', 'admin', 'jury_demo', 'guest')),
   grade INTEGER NOT NULL CHECK (grade IN (6, 7, 8)),
   group_type TEXT NOT NULL CHECK (group_type IN ('deney', 'kontrol', 'admin', 'demo')),
+  avatar_gender TEXT NOT NULL DEFAULT 'kiz' CHECK (avatar_gender IN ('kiz', 'erkek')),
   consent_confirmed BOOLEAN NOT NULL DEFAULT FALSE,
   xp INTEGER NOT NULL DEFAULT 0,
   rank_title TEXT NOT NULL DEFAULT 'Ekran Yolcusu',
@@ -27,6 +28,10 @@ CREATE TABLE IF NOT EXISTS public.students (
 -- Mevcut veritabanları için idempotent sütun eklemesi
 ALTER TABLE public.students
   ADD COLUMN IF NOT EXISTS baseline_profile JSONB NOT NULL DEFAULT '{}'::jsonb;
+
+ALTER TABLE public.students
+  ADD COLUMN IF NOT EXISTS avatar_gender TEXT NOT NULL DEFAULT 'kiz'
+  CHECK (avatar_gender IN ('kiz', 'erkek'));
 
 -- 2. Ön Test, Son Test ve Göreceli Yoksunluk Likert Ölçeği Sonuçları
 CREATE TABLE IF NOT EXISTS public.assessment_results (

@@ -118,35 +118,39 @@ export default function Web2EmbedCard({
           </div>
 
           {fallbackSlides.length > 1 && (
-            <div className="mt-4 flex items-center justify-between">
+            <div className="mt-4 flex flex-wrap items-center justify-between gap-2">
               <button
                 type="button"
                 onClick={() => setSlideIndex((i) => (i - 1 + fallbackSlides.length) % fallbackSlides.length)}
-                className="inline-flex items-center gap-1 rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50 transition"
+                className="inline-flex items-center gap-1 rounded-lg border border-slate-300 bg-white px-2.5 sm:px-3 py-2 min-h-[40px] text-xs font-semibold text-slate-700 whitespace-nowrap hover:bg-slate-50 transition"
               >
-                <ChevronLeft className="w-4 h-4" />
+                <ChevronLeft className="w-4 h-4 shrink-0" />
                 Önceki Kart
               </button>
-              <div className="flex items-center gap-1.5">
+              <div className="flex items-center">
                 {fallbackSlides.map((s, idx) => (
                   <button
                     key={s.heading}
                     type="button"
                     onClick={() => setSlideIndex(idx)}
                     aria-label={`Kart ${idx + 1}`}
-                    className={`h-2 rounded-full transition-all ${
-                      idx === slideIndex ? 'w-6 bg-shield-blue' : 'w-2 bg-slate-300 hover:bg-slate-400'
-                    }`}
-                  />
+                    className="group min-w-[36px] min-h-[36px] inline-flex items-center justify-center rounded-full"
+                  >
+                    <span
+                      className={`block h-2 rounded-full transition-all ${
+                        idx === slideIndex ? 'w-5 sm:w-6 bg-shield-blue' : 'w-2 bg-slate-300 group-hover:bg-slate-400'
+                      }`}
+                    />
+                  </button>
                 ))}
               </div>
               <button
                 type="button"
                 onClick={() => setSlideIndex((i) => (i + 1) % fallbackSlides.length)}
-                className="inline-flex items-center gap-1 rounded-lg bg-shield-blue text-white px-3 py-1.5 text-xs font-semibold hover:bg-blue-800 transition"
+                className="inline-flex items-center gap-1 rounded-lg bg-shield-blue text-white px-2.5 sm:px-3 py-2 min-h-[40px] text-xs font-semibold whitespace-nowrap hover:bg-blue-800 transition"
               >
                 Sonraki Kart
-                <ChevronRight className="w-4 h-4" />
+                <ChevronRight className="w-4 h-4 shrink-0" />
               </button>
             </div>
           )}

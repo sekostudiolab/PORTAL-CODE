@@ -95,6 +95,74 @@
   animation: phoneRotateHint 2.4s ease-in-out infinite;
 }
 
+@keyframes defenseFloat {
+  0%,
+  100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(-6px);
+  }
+}
+
+@keyframes shieldShimmer {
+  0% {
+    background-position: 0% 50%;
+    opacity: 0.92;
+  }
+  50% {
+    background-position: 100% 50%;
+    opacity: 1;
+  }
+  100% {
+    background-position: 0% 50%;
+    opacity: 0.92;
+  }
+}
+
+.animate-defense-float {
+  animation: defenseFloat 4.2s ease-in-out infinite;
+}
+
+.animate-shield-shimmer {
+  background-size: 200% 200%;
+  animation: shieldShimmer 4s ease-in-out infinite;
+}
+
+.showcase-card-hover {
+  transition: transform 220ms cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 220ms cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 220ms ease;
+}
+
+.showcase-card-hover:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 18px 36px -16px rgba(15, 23, 42, 0.22),
+    0 0 0 1px rgba(13, 148, 136, 0.2);
+}
+
+.showcase-glow-ring {
+  box-shadow: 0 0 0 1px rgba(13, 148, 136, 0.28),
+    0 12px 28px -12px rgba(13, 148, 136, 0.32);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-defense-float,
+  .animate-shield-shimmer,
+  .animate-hook-kenburns,
+  .animate-hook-flash,
+  .animate-hook-bounce,
+  .animate-phone-rotate {
+    animation: none !important;
+  }
+
+  .showcase-card-hover,
+  .showcase-card-hover:hover {
+    transform: none !important;
+    transition: border-color 150ms ease, box-shadow 150ms ease !important;
+  }
+}
+
 .fullscreen-safe-pad {
   padding-top: env(safe-area-inset-top);
   padding-bottom: env(safe-area-inset-bottom);
