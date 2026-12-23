@@ -514,7 +514,6 @@ export default function AuthPage() {
                 { code: 'DK-D101', pin: '1234', label: 'Deney Grubu Örnek (6. Sınıf • 750 XP)' },
                 { code: 'DK-D102', pin: '1234', label: 'Deney Grubu Mezun (7. Sınıf • 1250 XP)' },
                 { code: 'DK-K201', pin: '1234', label: 'Kontrol Grubu Örnek (6. Sınıf • Ön Test)' },
-                { code: 'DK-A001', pin: '2204', label: 'Araştırmacı / Öğretmen Yönetici' },
               ].map((item) => (
                 <button
                   key={item.code}

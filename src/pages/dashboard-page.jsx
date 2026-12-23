@@ -39,10 +39,13 @@ import {
   getDefenseGearForModule,
 } from '../data/character-gear-data';
 import { useAuth } from '../context/AuthContext';
+import { getActiveMeasurementAiLock } from '../utils/aiAccessPolicy';
 
 function DashboardContent() {
   const { user, role, getModuleLockStatus, updateAvatarGender } = useAuth();
   const [chartType, setChartType] = useState('radar');
+  const activeMeasurementAiLock = getActiveMeasurementAiLock();
+  const isAiBlockedForUser = Boolean(activeMeasurementAiLock && role !== 'admin');
 
   const completed = Array.isArray(user?.completed_modules) ? user.completed_modules : [];
   const defenseLevel = getCharacterDefenseLevel(completed);
@@ -128,13 +131,23 @@ function DashboardContent() {
         </div>
 
         <div className="flex flex-wrap gap-2.5">
-          <Link
-            to="/rehber-ai"
-            className="inline-flex items-center gap-1.5 rounded-xl bg-white/10 hover:bg-white/20 px-4 py-2.5 min-h-[44px] text-xs font-semibold transition"
-          >
-            <Bot className="w-4 h-4 text-sky-300" />
-            Sokratik Rehber
-          </Link>
+          {isAiBlockedForUser ? (
+            <span
+              className="inline-flex items-center gap-1.5 rounded-xl bg-white/10 px-4 py-2.5 min-h-[44px] text-xs font-semibold text-slate-300 opacity-65 cursor-not-allowed"
+              title="Aktif ölçme/sınav oturumu sırasında Sokratik AI Rehber kapalıdır."
+            >
+              <Lock className="w-4 h-4 text-amber-300" />
+              Sokratik Rehber (Ölçümde Kapalı)
+            </span>
+          ) : (
+            <Link
+              to="/rehber-ai"
+              className="inline-flex items-center gap-1.5 rounded-xl bg-white/10 hover:bg-white/20 px-4 py-2.5 min-h-[44px] text-xs font-semibold transition"
+            >
+              <Bot className="w-4 h-4 text-sky-300" />
+              Sokratik Rehber
+            </Link>
+          )}
           <Link
             to="/son-test"
             className="inline-flex items-center gap-1.5 rounded-xl bg-immune-teal hover:bg-teal-600 px-4 py-2.5 min-h-[44px] text-xs font-bold transition"

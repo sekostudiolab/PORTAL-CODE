@@ -1,7 +1,14 @@
 // SPSS / Jamovi / Excel uyumlu UTF-8 BOM bilimsel CSV dışa aktarıcılar
-import { DEPRIVATION_LIKERT_ITEMS } from '../data/assessmentData';
+import { DEPRIVATION_LIKERT_ITEMS, parseValidLikertValue, scoreDeprivationLikert } from '../data/assessmentData.js';
+import { isJuryDemoSession } from './dataAdapter.js';
 
-const EXCLUDED_SYSTEM_CODES = new Set(['DK-JURI', 'ADMIN01']);
+const EXCLUDED_SYSTEM_CODES = new Set(['DK-JURI', 'ADMIN01', 'DK-A001']);
+
+function assertCanExportCsv(options = {}) {
+  if (isJuryDemoSession(options)) {
+    throw new Error('Jüri Demo modu salt-okunurdur; gerçek CSV dışa aktarımı engellenmiştir.');
+  }
+}
 
 function isDemoOrSystemRow(row = {}, studentMap = null) {
   if (!row) return true;
@@ -23,9 +30,28 @@ function getResearchStudents(students = [], includeDemo = false) {
   });
 }
 
+// CSV-02: Excel / elektronik tablo formül enjeksiyonu koruması (=, +, -, @ önek kaçışı)
+export function sanitizeCsvCell(val) {
+  if (val === null || val === undefined) return '';
+  if (typeof val === 'number') {
+    return Number.isFinite(val) ? String(val) : '';
+  }
+  const str = String(val);
+  if (str === '') return '';
+  // Saf sayısal değerleri (ör. -2 veya -3.5) bozma
+  if (/^-?\d+(\.\d+)?$/.test(str)) {
+    return str;
+  }
+  // CSV-02: Excel/Calc formül enjeksiyonu koruması (=, +, -, @, \t, \r önek kaçışı)
+  if (/^[\t\r=+\-@]/.test(str) || /^[\s]*[=+\-@]/.test(str)) {
+    return `'${str}`;
+  }
+  return str;
+}
+
 export function toUtf8Csv(headers, rows) {
   const escapeCell = (val) => {
-    const str = String(val ?? '');
+    const str = sanitizeCsvCell(val);
     if (/[",\r\n;]/.test(str)) {
       return `"${str.replace(/"/g, '""')}"`;
     }
@@ -49,7 +75,12 @@ export function downloadCsvFile(filename, csvContent) {
 }
 
 // 1. on_son_test_verileri.csv (12+12 madde, 100 üzerinden puan, 4 boyut ve tepki süresi ms)
-export function exportPrePostCsv(students = [], assessments = [], { includeDemo = false } = {}) {
+export function exportPrePostCsv(
+  students = [],
+  assessments = [],
+  { includeDemo = false, role = null, download = true } = {}
+) {
+  assertCanExportCsv({ role });
   const studentMap = new Map(students.map((s) => [s.detective_code, s]));
   const headers = [
     'dedektif_kodu',
@@ -103,11 +134,19 @@ export function exportPrePostCsv(students = [], assessments = [], { includeDemo 
     ];
   });
 
-  downloadCsvFile('on_son_test_verileri.csv', toUtf8Csv(headers, rows));
+  const csv = toUtf8Csv(headers, rows);
+  if (download !== false) downloadCsvFile('on_son_test_verileri.csv', csv);
+  return csv;
 }
 
 // 2. goreceli_yoksunluk_likert.csv (8 madde Y1-Y8; Y6 ve Y8 otomatik ters çevrilmiş skor + 8-40 toplam puan)
-export function exportLikertCsv(students = [], assessments = [], interactions = [], { includeDemo = false } = {}) {
+export function exportLikertCsv(
+  students = [],
+  assessments = [],
+  interactions = [],
+  { includeDemo = false, role = null, download = true } = {}
+) {
+  assertCanExportCsv({ role });
   const studentMap = new Map(students.map((s) => [s.detective_code, s]));
   const itemHeadersPre = DEPRIVATION_LIKERT_ITEMS.map((item) => `on_${item.id}${item.reverse ? '_ters' : ''}`);
   const itemHeadersPost = DEPRIVATION_LIKERT_ITEMS.map((item) => `son_${item.id}${item.reverse ? '_ters' : ''}`);
@@ -142,22 +181,29 @@ export function exportLikertCsv(students = [], assessments = [], interactions = 
       };
     }
 
-    let sum = 0;
-    const items = DEPRIVATION_LIKERT_ITEMS.map((item) => {
-      const scored =
-        scoredMap[item.id] !== undefined
-          ? Number(scoredMap[item.id])
-          : (() => {
-              const raw = Number(rawMap[item.id] ?? 3);
-              return item.reverse ? 6 - raw : raw;
-            })();
-      sum += scored;
-      return scored;
-    });
+    const hasScoredAll = DEPRIVATION_LIKERT_ITEMS.every(
+      (item) => parseValidLikertValue(scoredMap[item.id]) !== null
+    );
+    if (hasScoredAll) {
+      let sum = 0;
+      const items = DEPRIVATION_LIKERT_ITEMS.map((item) => {
+        const val = parseValidLikertValue(scoredMap[item.id]);
+        sum += val;
+        return val;
+      });
+      return {
+        items,
+        total: sum,
+        avg: (sum / DEPRIVATION_LIKERT_ITEMS.length).toFixed(2),
+      };
+    }
+
+    const scoredResult = scoreDeprivationLikert(rawMap);
+    const items = DEPRIVATION_LIKERT_ITEMS.map((item) => scoredResult.scoredItems[item.id] ?? '');
     return {
       items,
-      total: sum,
-      avg: (sum / DEPRIVATION_LIKERT_ITEMS.length).toFixed(2),
+      total: scoredResult.isValid ? scoredResult.total : '',
+      avg: scoredResult.isValid ? scoredResult.average.toFixed(2) : '',
     };
   };
 
@@ -205,11 +251,18 @@ export function exportLikertCsv(students = [], assessments = [], interactions = 
     ];
   });
 
-  downloadCsvFile('goreceli_yoksunluk_likert.csv', toUtf8Csv(headers, rows));
+  const csv = toUtf8Csv(headers, rows);
+  if (download !== false) downloadCsvFile('goreceli_yoksunluk_likert.csv', csv);
+  return csv;
 }
 
 // 3. modul_1_4_etkilesim_loglari.csv (Satır bazlı saf etkileşim günlüğü — SPSS psödo-replikasyon önlenir)
-export function exportInteractionsCsv(interactions = [], students = [], { includeDemo = false } = {}) {
+export function exportInteractionsCsv(
+  interactions = [],
+  students = [],
+  { includeDemo = false, role = null, download = true } = {}
+) {
+  assertCanExportCsv({ role });
   const studentMap = Array.isArray(students) && students.length ? new Map(students.map((s) => [s.detective_code, s])) : null;
   const m14Logs = interactions.filter(
     (item) =>
@@ -280,11 +333,18 @@ export function exportInteractionsCsv(interactions = [], students = [], { includ
     ];
   });
 
-  downloadCsvFile('modul_1_4_etkilesim_loglari.csv', toUtf8Csv(headers, rows));
+  const csv = toUtf8Csv(headers, rows);
+  if (download !== false) downloadCsvFile('modul_1_4_etkilesim_loglari.csv', csv);
+  return csv;
 }
 
 // 4. piksel_sifat_ve_sahte_bellek.csv (Modül 2 13 sütun)
-export function exportPixelMemoryCsv(students = [], interactions = [], { includeDemo = false } = {}) {
+export function exportPixelMemoryCsv(
+  students = [],
+  interactions = [],
+  { includeDemo = false, role = null, download = true } = {}
+) {
+  assertCanExportCsv({ role });
   const studentMap = new Map(students.map((s) => [s.detective_code, s]));
   const headers = [
     'dedektif_kodu',
@@ -333,11 +393,18 @@ export function exportPixelMemoryCsv(students = [], interactions = [], { include
     ];
   });
 
-  downloadCsvFile('piksel_sifat_ve_sahte_bellek.csv', toUtf8Csv(headers, rows));
+  const csv = toUtf8Csv(headers, rows);
+  if (download !== false) downloadCsvFile('piksel_sifat_ve_sahte_bellek.csv', csv);
+  return csv;
 }
 
 // 5. modul5_direksiyon_ve_etik.csv
-export function exportDrivingEthicsCsv(students = [], drivingLogs = [], { includeDemo = false } = {}) {
+export function exportDrivingEthicsCsv(
+  students = [],
+  drivingLogs = [],
+  { includeDemo = false, role = null, download = true } = {}
+) {
+  assertCanExportCsv({ role });
   const studentMap = new Map(students.map((s) => [s.detective_code, s]));
   const headers = [
     'log_id',
@@ -373,11 +440,18 @@ export function exportDrivingEthicsCsv(students = [], drivingLogs = [], { includ
     ];
   });
 
-  downloadCsvFile('modul5_direksiyon_ve_etik.csv', toUtf8Csv(headers, rows));
+  const csv = toUtf8Csv(headers, rows);
+  if (download !== false) downloadCsvFile('modul5_direksiyon_ve_etik.csv', csv);
+  return csv;
 }
 
 // 6. goreli_yoksunluk_kazi_kazan.csv (Modül 4 Kazı-Kazan 10 sütun)
-export function exportDeprivationScratchCsv(students = [], interactions = [], { includeDemo = false } = {}) {
+export function exportDeprivationScratchCsv(
+  students = [],
+  interactions = [],
+  { includeDemo = false, role = null, download = true } = {}
+) {
+  assertCanExportCsv({ role });
   const studentMap = new Map(students.map((s) => [s.detective_code, s]));
   const headers = [
     'dedektif_kodu',
@@ -418,11 +492,18 @@ export function exportDeprivationScratchCsv(students = [], interactions = [], { 
     ];
   });
 
-  downloadCsvFile('goreli_yoksunluk_kazi_kazan.csv', toUtf8Csv(headers, rows));
+  const csv = toUtf8Csv(headers, rows);
+  if (download !== false) downloadCsvFile('goreli_yoksunluk_kazi_kazan.csv', csv);
+  return csv;
 }
 
 // 7. on_son_test_ve_yoksunluk_spss.csv (Faz 7 SPSS Hazır Ön/Son Test + Likert + Tepki Süresi)
-export function exportPrePostSpssCsv(students = [], phase7Assessments = [], { includeDemo = false } = {}) {
+export function exportPrePostSpssCsv(
+  students = [],
+  phase7Assessments = [],
+  { includeDemo = false, role = null, download = true } = {}
+) {
+  assertCanExportCsv({ role });
   const studentMap = new Map(students.map((s) => [s.detective_code, s]));
   const headers = [
     'dedektif_kodu',
@@ -478,11 +559,18 @@ export function exportPrePostSpssCsv(students = [], phase7Assessments = [], { in
     ];
   });
 
-  downloadCsvFile('on_son_test_ve_yoksunluk_spss.csv', toUtf8Csv(headers, rows));
+  const csv = toUtf8Csv(headers, rows);
+  if (download !== false) downloadCsvFile('on_son_test_ve_yoksunluk_spss.csv', csv);
+  return csv;
 }
 
 // 8. modul5_direksiyon_sinavi.csv (Faz 7 Modül 5 Ehliyet Sınavı + Model 2C Yanlış Alarm & Değer Filtresi)
-export function exportModul5ExamCsv(students = [], m5Results = [], { includeDemo = false } = {}) {
+export function exportModul5ExamCsv(
+  students = [],
+  m5Results = [],
+  { includeDemo = false, role = null, download = true } = {}
+) {
+  assertCanExportCsv({ role });
   const studentMap = new Map(students.map((s) => [s.detective_code, s]));
   const headers = [
     'dedektif_kodu',
@@ -525,5 +613,7 @@ export function exportModul5ExamCsv(students = [], m5Results = [], { includeDemo
     ];
   });
 
-  downloadCsvFile('modul5_direksiyon_sinavi.csv', toUtf8Csv(headers, rows));
+  const csv = toUtf8Csv(headers, rows);
+  if (download !== false) downloadCsvFile('modul5_direksiyon_sinavi.csv', csv);
+  return csv;
 }

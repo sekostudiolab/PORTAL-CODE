@@ -146,7 +146,7 @@ function Module5Content() {
               <div className="rounded-xl bg-white/10 border border-white/15 px-3.5 py-2">
                 <span className="text-slate-300 block">Geçme Barajı</span>
                 <span className="font-mono font-bold text-emerald-300 text-sm">
-                  ≥ {MODUL5_CONFIG.passThreshold} Puan (En az 6/8)
+                  ≥ {MODUL5_CONFIG.passThreshold} Puan (En az 7/10)
                 </span>
               </div>
             </div>

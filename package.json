@@ -7,7 +7,7 @@
     "dev": "vite",
     "build": "vite build",
     "preview": "vite preview",
-    "test": "node --test tests/character-progression.test.mjs",
+    "test": "node --test tests/character-progression.test.mjs tests/technical-fixes.test.mjs tests/paket1-integrity.test.mjs tests/paket2-psychometrics.test.mjs",
     "test:regression": "node tests/corrupted-storage-regression.mjs",
     "test:e2e": "node tests/e2e-showcase.mjs",
     "verify:assets": "node scripts/verify-media-assets.mjs"

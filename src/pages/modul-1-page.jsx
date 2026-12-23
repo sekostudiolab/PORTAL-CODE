@@ -33,6 +33,7 @@ import {
 import { saveModuleInteraction } from '../services/dataAdapter';
 import { useAuth } from '../context/AuthContext';
 import { useScrollTopOnChange } from '../hooks/useScrollTopOnChange';
+import { clearActiveMeasurementAiLock } from '../utils/aiAccessPolicy';
 
 const STEP_ITEMS = [
   { id: 1, title: 'Etkinlik 1.1', subtitle: 'Isınma ve Dedektif Gözlüğü' },
@@ -44,6 +45,9 @@ const STEP_ITEMS = [
 function Module1Content() {
   const { user, role, getModuleLockStatus, completeModule } = useAuth();
   const lockInfo = getModuleLockStatus('modul-1');
+  useEffect(() => {
+    clearActiveMeasurementAiLock();
+  }, []);
   const isPrivileged =
     role === 'admin' || role === 'jury_demo' || role === 'demo' || user?.group_type === 'demo';
 

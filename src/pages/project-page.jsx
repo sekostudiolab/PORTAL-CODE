@@ -14,7 +14,7 @@ import {
 } from 'lucide-react';
 import { getPromptLogbook } from '../services/dataAdapter';
 
-const STUDENT_FILTERS = ['Tümü', 'Öğrenci 1', 'Öğrenci 2', 'Öğrenci 3'];
+const STUDENT_FILTERS = ['Tümü', '1. Araştırmacı Öğrenci', '2. Araştırmacı Öğrenci'];
 const CATEGORY_FILTERS = ['Tümü', 'Vibe Coding', 'Web 2.0', 'Bilimsel Tasarım'];
 
 const SUB_PROBLEMS = [
@@ -45,8 +45,8 @@ const SUB_PROBLEMS = [
   },
   {
     no: '6. Alt Problem (V2 • Model 2C)',
-    title: 'Dijital Direksiyon, Dijital Paranoya Dengesi ve 3 Değer Filtresi (Modül 5)',
-    text: 'Modül 5: Dijital Direksiyon ve Etik Karar Simülasyonu, öğrencilerin karma akışta gerçek ile manipülasyonu ayırma, Dijital Paranoya (yanlış alarm) tuzağına düşmeme ve 3 Değer Filtresiyle etik karar verme becerilerini nasıl geliştirir?',
+    title: 'Dijital Direksiyon, Güvenilir İçeriği Yanlış Reddetme (Yanlış Alarm) Dengesi ve 3 Değer Filtresi (Modül 5)',
+    text: 'Modül 5: Dijital Direksiyon ve Etik Karar Simülasyonu, öğrencilerin karma akışta gerçek ile manipülasyonu ayırma, Güvenilir İçeriği Yanlış Reddetme (Yanlış Alarm) tuzağına düşmeme ve 3 Değer Filtresiyle etik karar verme becerilerini nasıl geliştirir?',
   },
 ];
 
@@ -69,7 +69,7 @@ const PROJECT_TIMELINE = [
   {
     week: '4. Hafta',
     scope: 'Modül 5 (Dijital Direksiyon ve Etik Karar Simülasyonu) + Son Test & Dijital Ehliyet',
-    detail: 'Karma akışta gerçek/manipülasyon ayrımı, 3 Değer Filtresiyle etik karar sınavı, eşdeğer Son Test ve mezuniyet.',
+    detail: 'Karma akışta gerçek/manipülasyon ayrımı, 3 Değer Filtresiyle etik karar sınavı, Son Test (Ön Test ile Aynı Ölçme Aracı) ve mezuniyet.',
   },
 ];
 
@@ -132,15 +132,16 @@ export default function ProjectPage() {
           <div className="rounded-2xl bg-white/5 border border-white/10 p-4">
             <h2 className="font-display font-bold text-sm text-amber-300">Anonim Geliştirme İlkesi</h2>
             <p className="mt-1.5 text-xs text-slate-300 leading-relaxed">
-              Proje ekibi yarışma kuralları gereği anonim olarak <strong>Öğrenci 1, Öğrenci 2 ve Öğrenci 3</strong>{' '}
+              Proje ekibi yarışma kuralları gereği anonim olarak{' '}
+              <strong>2 Araştırmacı Öğrenci (1. Araştırmacı Öğrenci ve 2. Araştırmacı Öğrenci)</strong>{' '}
               şeklinde kodlanmıştır; okul ve kişi adı içermez.
             </p>
           </div>
           <div className="rounded-2xl bg-white/5 border border-white/10 p-4">
             <h2 className="font-display font-bold text-sm text-sky-300">Vibe Coding Sınırı</h2>
             <p className="mt-1.5 text-xs text-slate-300 leading-relaxed">
-              Vibe Coding 40 deney ve kontrol öğrencisinin öğreneceği bir etkinlik değildir; yalnızca proje ekibindeki 3
-              ortaokul öğrencisinin danışman rehberliğinde portalı ve etkileşimli oyunları geliştirme yöntemidir.
+              Vibe Coding 40 deney ve kontrol öğrencisinin öğreneceği bir etkinlik değildir; yalnızca proje ekibindeki 2
+              araştırmacı ortaokul öğrencisinin danışman rehberliğinde portalı ve etkileşimli oyunları geliştirme yöntemidir.
             </p>
           </div>
         </div>
@@ -208,7 +209,7 @@ export default function ProjectPage() {
           <ShieldCheck className="w-5 h-5 text-immune-teal shrink-0 mt-0.5" />
           <span>
             <strong>Metodoloji Açıklaması:</strong> Aşağıdaki kayıtlar araştırmadaki 40 öğrencinin çözdüğü modül
-            etkinliği değildir; yalnızca proje ekibindeki 3 ortaokul öğrencisinin (Öğrenci 1, 2, 3) danışman
+            etkinliği değildir; yalnızca proje ekibindeki 2 araştırmacı öğrencinin (1. Araştırmacı Öğrenci ve 2. Araştırmacı Öğrenci) danışman
             rehberliğinde bu portalı ve etkileşimli otopsi oyunlarını <strong>Vibe Coding</strong> yöntemiyle nasıl
             tasarlayıp denetlediğini belgeler.
           </span>

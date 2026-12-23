@@ -32,6 +32,7 @@ import { hookAudioEngine } from '../utils/hookAudioEngine';
 import { saveModuleInteraction } from '../services/dataAdapter';
 import { useAuth } from '../context/AuthContext';
 import { useScrollTopOnChange } from '../hooks/useScrollTopOnChange';
+import { clearActiveMeasurementAiLock } from '../utils/aiAccessPolicy';
 
 const STEP_ITEMS = [
   { id: 1, title: 'Etkinlik 3.1', subtitle: 'Isınma ve İlk 3 Saniyenin 4 Silahı' },
@@ -43,6 +44,9 @@ const STEP_ITEMS = [
 function Module3Content() {
   const { user, role, getModuleLockStatus, completeModule } = useAuth();
   const lockInfo = getModuleLockStatus('modul-3');
+  useEffect(() => {
+    clearActiveMeasurementAiLock();
+  }, []);
   const isPrivileged =
     role === 'admin' || role === 'jury_demo' || role === 'demo' || user?.group_type === 'demo';
 

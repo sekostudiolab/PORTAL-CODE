@@ -166,7 +166,7 @@ export const GLOSSARY_ITEMS = [
   },
   {
     id: 'dijital-paranoya-yanlis-alarm',
-    term: 'Dijital Paranoya / Yanlış Alarm',
+    term: 'Güvenilir İçeriği Yanlış Reddetme (Yanlış Alarm)',
     easyTurkish: 'Doğru Bilgiye de Yalan Demek',
     category: 'Modül 5 & Değerler',
     simpleDefinition:

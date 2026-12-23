@@ -1,4 +1,4 @@
-import React, { useMemo, useRef, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import {
   AlertTriangle,
@@ -32,6 +32,7 @@ import {
 import { saveModuleInteraction } from '../services/dataAdapter';
 import { useAuth } from '../context/AuthContext';
 import { useScrollTopOnChange } from '../hooks/useScrollTopOnChange';
+import { clearActiveMeasurementAiLock } from '../utils/aiAccessPolicy';
 
 const STEP_ITEMS = [
   { id: 1, title: 'Etkinlik 4.1', subtitle: 'Isınma ve 4 Gizli Malzeme' },
@@ -43,6 +44,9 @@ const STEP_ITEMS = [
 function Module4Content() {
   const { user, role, getModuleLockStatus, completeModule } = useAuth();
   const lockInfo = getModuleLockStatus('modul-4');
+  useEffect(() => {
+    clearActiveMeasurementAiLock();
+  }, []);
   const isPrivileged =
     role === 'admin' || role === 'jury_demo' || role === 'demo' || user?.group_type === 'demo';
 

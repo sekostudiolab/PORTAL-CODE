@@ -8,10 +8,14 @@ import {
   getStudentByCode,
   loginStudent,
   registerStudent,
+  setDemoSessionActive,
   updateStudentProgress,
 } from '../services/dataAdapter';
+import { resolveModuleLockStatus } from '../utils/moduleLocks';
+import { clearActiveMeasurementAiLock } from '../utils/aiAccessPolicy';
 
 const SESSION_KEY = 'de101_active_session_v1';
+const DEMO_PROFILE_SESSION_KEY = 'de101_demo_profile_v1';
 const IDLE_TIMEOUT_MS = 25 * 60 * 1000; // 25 dakika hareketsizlik otomatik çıkışı
 const IDLE_WARNING_MS = 24 * 60 * 1000; // 24. dakikada uyarı
 
@@ -63,6 +67,9 @@ export function AuthProvider({ children }) {
     (reason = 'manual') => {
       clearTimers();
       window.sessionStorage.removeItem(SESSION_KEY);
+      window.sessionStorage.removeItem(DEMO_PROFILE_SESSION_KEY);
+      setDemoSessionActive(false);
+      clearActiveMeasurementAiLock();
       setUser(null);
       setIdleWarning(false);
       if (reason === 'idle_timeout') {
@@ -96,13 +103,26 @@ export function AuthProvider({ children }) {
     async function bootstrap() {
       ensureSeeded();
       try {
-        const cloudSettings = await fetchPortalSettingsFromCloud().catch(() => null);
-        if (mounted && cloudSettings) {
-          setPortalSettings(cloudSettings);
-        }
         const raw = window.sessionStorage.getItem(SESSION_KEY);
-        if (raw) {
-          const parsed = JSON.parse(raw);
+        const parsed = raw ? JSON.parse(raw) : null;
+        const isRestoredDemo = Boolean(
+          parsed?.role === 'jury_demo' || parsed?.detective_code === 'DK-JURI'
+        );
+        setDemoSessionActive(isRestoredDemo);
+
+        if (isRestoredDemo) {
+          if (mounted) {
+            setPortalSettings(getPortalSettings({ role: 'jury_demo' }));
+          }
+          const freshDemo = await getStudentByCode('DK-JURI', { role: 'jury_demo' });
+          if (mounted) {
+            setUser(freshDemo || parsed);
+          }
+        } else {
+          const cloudSettings = await fetchPortalSettingsFromCloud().catch(() => null);
+          if (mounted && cloudSettings) {
+            setPortalSettings(cloudSettings);
+          }
           if (parsed?.detective_code) {
             const fresh = await getStudentByCode(parsed.detective_code);
             if (mounted && fresh) {
@@ -114,6 +134,7 @@ export function AuthProvider({ children }) {
         }
       } catch {
         window.sessionStorage.removeItem(SESSION_KEY);
+        setDemoSessionActive(false);
       } finally {
         if (mounted) setLoading(false);
       }
@@ -167,6 +188,8 @@ export function AuthProvider({ children }) {
 
   const register = useCallback(
     async ({ grade, inviteCode, pin, consentConfirmed, avatarGender = 'kiz' }) => {
+      setDemoSessionActive(false);
+      window.sessionStorage.removeItem(DEMO_PROFILE_SESSION_KEY);
       const created = await registerStudent({
         grade,
         inviteCode,
@@ -182,6 +205,8 @@ export function AuthProvider({ children }) {
 
   const login = useCallback(
     async ({ detectiveCode, pin }) => {
+      setDemoSessionActive(false);
+      window.sessionStorage.removeItem(DEMO_PROFILE_SESSION_KEY);
       const loggedIn = await loginStudent({ detectiveCode, pin });
       persistSessionUser(loggedIn);
       return loggedIn;
@@ -190,7 +215,9 @@ export function AuthProvider({ children }) {
   );
 
   const enterJuryDemo = useCallback(async () => {
-    const demoUser = await getStudentByCode('DK-JURI');
+    setDemoSessionActive(true);
+    setPortalSettings(getPortalSettings({ role: 'jury_demo' }));
+    const demoUser = await getStudentByCode('DK-JURI', { role: 'jury_demo' });
     if (demoUser) {
       persistSessionUser(demoUser);
       return demoUser;
@@ -304,89 +331,14 @@ export function AuthProvider({ children }) {
   const role = user?.role || 'guest';
 
   const getModuleLockStatus = useCallback(
-    (moduleId) => {
-      if (role === 'guest') {
-        return { status: 'auth_required', unlocked: false, reason: 'Devam etmek için Dedektif Kodunla giriş yap.' };
-      }
-      if (role === 'jury_demo' || role === 'admin') {
-        return { status: 'unlocked', unlocked: true, reason: 'Jüri Demo / Yönetici erişimiyle açık.' };
-      }
-
-      const locks = portalSettings?.moduleLocks || {};
-      if (moduleId !== 'modul-0' && locks[moduleId] === false) {
-        return {
-          status: 'admin_locked',
-          unlocked: false,
-          reason: 'Bu modül öğretmen/araştırmacı tarafından geçici olarak kilitlenmiştir.',
-        };
-      }
-
-      if (role === 'kontrol') {
-        if (moduleId === 'modul-0' || moduleId === 'son-test') {
-          return { status: 'unlocked', unlocked: true, reason: 'Başlangıç ve Son Ölçüm modülü açık.' };
-        }
-        if (portalSettings?.unlockControlAfterPostTest) {
-          if (moduleId === 'modul-5') {
-            const completedList = Array.isArray(user?.completed_modules) ? user.completed_modules : [];
-            const firstFourDone = ['modul-1', 'modul-2', 'modul-3', 'modul-4'].every((m) => completedList.includes(m));
-            if (!firstFourDone || (user?.xp || 0) < 1000) {
-              return {
-                status: 'locked_xp_required',
-                unlocked: false,
-                reason: `Dijital Direksiyon sınavı için ilk 4 modülü tamamlayıp 1000 XP toplamalısın (Mevcut: ${user?.xp || 0} / 1000 XP).`,
-              };
-            }
-          }
-          return {
-            status: 'unlocked',
-            unlocked: true,
-            reason: 'Son Test sonrası bekleme listesi adaleti kapsamında erişim açıldı.',
-          };
-        }
-        return {
-          status: 'control_waitlist',
-          unlocked: false,
-          reason:
-            'Kontrol grubu öğrencileri önce Ön Testi tamamlar; etkileşimli eğitim modülleri ve Modül 5 son test sonrasında bekleme listesi adaletiyle açılır.',
-        };
-      }
-      const completed = Array.isArray(user?.completed_modules) ? user.completed_modules : [];
-      if (moduleId === 'son-test') {
-        if (completed.includes('modul-5') || completed.includes('son-test')) {
-          return { status: 'unlocked', unlocked: true, reason: 'Modül 5 tamamlandığı için Son Test ve Mezuniyet ölçümü açık.' };
-        }
-        return {
-          status: 'locked_sequence',
-          unlocked: false,
-          reason: 'Son Test ekranını açmak için önce Modül 5 (Dijital Direksiyon Sınavı) görevini tamamlamalısın.',
-        };
-      }
-      if (moduleId === 'modul-5') {
-        const firstFourDone = ['modul-1', 'modul-2', 'modul-3', 'modul-4'].every((m) => completed.includes(m));
-        const hasEnoughXp = (user?.xp || 0) >= 1000;
-        if ((firstFourDone && hasEnoughXp) || Boolean(user?.module5Unlocked || user?.module5_unlocked) || completed.includes('modul-5')) {
-          return { status: 'unlocked', unlocked: true, reason: 'İlk 4 modül ve 1000 XP tamamlandığı için açık.' };
-        }
-        return {
-          status: 'locked_xp_required',
-          unlocked: false,
-          reason: `Modül 5: Dijital Direksiyon ve Etik Karar Simülasyonunu açmak için ilk 4 modülü tamamlayıp en az 1000 XP toplamalısın (Mevcut: ${user?.xp || 0} / 1000 XP).`,
-        };
-      }
-      const mod = MODULES.find((m) => m.id === moduleId);
-      if (!mod || !mod.prerequisite) {
-        return { status: 'unlocked', unlocked: true, reason: 'Başlangıç modülü açık.' };
-      }
-      if (completed.includes(mod.prerequisite) || completed.includes(moduleId)) {
-        return { status: 'unlocked', unlocked: true, reason: 'Önceki modül tamamlandığı için açık.' };
-      }
-      const prereqMod = MODULES.find((m) => m.id === mod.prerequisite);
-      return {
-        status: 'locked_sequence',
-        unlocked: false,
-        reason: `Bu görevi açmak için önce "${prereqMod?.shortTitle || mod.prerequisite}" modülünü tamamlamalısın.`,
-      };
-    },
+    (moduleId) =>
+      resolveModuleLockStatus({
+        moduleId,
+        role,
+        user,
+        portalSettings,
+        modules: MODULES,
+      }),
     [role, user, portalSettings]
   );
 

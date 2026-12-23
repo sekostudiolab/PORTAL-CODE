@@ -121,7 +121,7 @@ export const EDUCATION_LESSONS = [
     summary:
       'Göreceli Yoksunluk kıyaslamasına karşı Mütevazılık, Tasarruf, Aile Bütünlüğü, Dürüstlük, Saygı/Mahremiyet, 3 Değer Filtresi ve Dijital Ehliyet Yemini.',
     story:
-      'Parlatılmış odalar ve yapay yaşam sahneleri izlediğimizde içimizde "Benim odam yetersiz, hayatım sıkıcı" hissi doğabilir; buna Göreceli Yoksunluk denir. Oysa gerçek hayatın değeri Mütevazılık, ihtiyaç kadar tüketmek (Tasarruf) ve Aile Bütünlüğü içinde saklıdır. Ayrıca hem Dürüstlük hem de Saygı ve Mahremiyet değerlerimiz olmadan yalnızca teknik bilgi yetmez: Bir paylaşım yapmadan önce 3 Değer Filtresinden (Doğruluk, Saygı/Mahremiyet, Sorumluluk) geçerek hem Dijital Paranoyadan uzak durur hem de Dijital Ehliyet Yeminimize sadık kalırız.',
+      'Parlatılmış odalar ve yapay yaşam sahneleri izlediğimizde içimizde "Benim odam yetersiz, hayatım sıkıcı" hissi doğabilir; buna Göreceli Yoksunluk denir. Oysa gerçek hayatın değeri Mütevazılık, ihtiyaç kadar tüketmek (Tasarruf) ve Aile Bütünlüğü içinde saklıdır. Ayrıca hem Dürüstlük hem de Saygı ve Mahremiyet değerlerimiz olmadan yalnızca teknik bilgi yetmez: Bir paylaşım yapmadan önce 3 Değer Filtresinden (Doğruluk, Saygı/Mahremiyet, Sorumluluk) geçerek hem Güvenilir İçeriği Yanlış Reddetme (Yanlış Alarm) hatasından uzak durur hem de Dijital Ehliyet Yeminimize sadık kalırız.',
     keyTakeaways: [
       'Öz-Değer Değerleri: Göreceli Yoksunluğa karşı Mütevazılık, Tasarruf ve Aile Bütünlüğü.',
       'Paylaşım Etiği: Dürüstlük, Saygı ve Mahremiyet ile dijital zorbalığa dur demek.',
@@ -228,7 +228,7 @@ export const PRINTABLE_GUIDES = [
     audience: 'Öğrenci, Sınıf & Aile • Modül 4–5',
     badge: 'Kart 4 • A5 Çift Sütunlu Kart',
     layout: 'two_column',
-    summary: 'Kendini Göreceli Yoksunluk ve Dijital Paranoyadan koru; paylaşmadan önce 3 Değer Filtresini çalıştır.',
+    summary: 'Kendini Göreceli Yoksunluk ve Güvenilir İçeriği Yanlış Reddetme (Yanlış Alarm) hatasından koru; paylaşmadan önce 3 Değer Filtresini çalıştır.',
     leftColumn: {
       heading: 'SOL SÜTUN: KENDİNİ KORU',
       items: [
@@ -241,7 +241,7 @@ export const PRINTABLE_GUIDES = [
           text: 'İhtiyacın kadar tüket; ekran özentisi yerine ailenle paylaştığın samimi zamana değer ver.',
         },
         {
-          title: 'Dijital Paranoyadan Kaçınma',
+          title: 'Güvenilir İçeriği Yanlış Reddetmeden (Yanlış Alarm) Kaçınma',
           text: 'Her şeye "kesin yalan" demek yerine kaynaklı ve doğal doğru bilgiyi de adilce ayırt et.',
         },
       ],
@@ -266,7 +266,7 @@ export const PRINTABLE_GUIDES = [
     checklist: [
       'Kendini Koru (Mütevazılık): Parlatılmış sahnelere karşı kendi emeğine ve odana değer ver.',
       'Kendini Koru (Tasarruf): Gösteriş tüketimine değil gerçek ihtiyacına odaklan.',
-      'Kendini Koru (Denge): Kanıtlı doğru bilgiye haksız yere yanlış alarm (Dijital Paranoya) verme.',
+      'Kendini Koru (Denge): Kanıtlı doğru bilgiye haksız yere Güvenilir İçeriği Yanlış Reddetme (Yanlış Alarm) tepkisi verme.',
       '1. Doğruluk Filtresi: Resmî ve bağımsız kaynak kontrolü yapmadan iletme.',
       '2. Saygı & Mahremiyet Filtresi: İzinsiz görüntü ve alaycı paylaşıma izin verme.',
       '3. Sorumluluk Filtresi: Paylaşımının sınıfındaki ve çevrendeki sonucunu öngör.',

@@ -150,7 +150,7 @@ export const MODULES = [
     bannerImage: '/media/modul5/modul5-kapak-banner.jpg',
     subtitle: '10 Duraklık Karma Dijital Şehir Parkuru, 3 Değer Filtresi ve Anonim Dijital Ehliyet Belgesi',
     description:
-      'M1–M4 kazanımlarını 8 tuzak ve 2 güvenilir kontrol durağında test et; dijital paranoyaya düşmeden 3 Değer Filtresiyle >= 70 puan alıp Dijital Ehliyet 101 Belgeni kazan.',
+      'M1–M4 kazanımlarını 10 duraklık karma parkurda test et; Güvenilir İçeriği Yanlış Reddetme (Yanlış Alarm) hatasına düşmeden 3 Değer Filtresiyle >= 70 puan alıp Dijital Ehliyet 101 Belgeni kazan.',
     duration: '20 dk',
     xpReward: 250,
     badgeId: 'bilissel-mimar',
@@ -193,13 +193,13 @@ export const UPCOMING_ROUTES_META = {
   '/modul-5': {
     title: 'Modül 5: Dijital Direksiyon ve Etik Karar Simülasyonu',
     phase: 'V2 Modül (Model 2C)',
-    summary: 'Karma akışta gerçek ile manipülasyonu ayırma, Dijital Paranoya dengesi ve 3 Değer Filtresiyle etik karar verme simülasyonu.',
+    summary: 'Karma akışta gerçek ile manipülasyonu ayırma, Güvenilir İçeriği Yanlış Reddetme (Yanlış Alarm) dengesi ve 3 Değer Filtresiyle etik karar verme simülasyonu.',
     moduleId: 'modul-5',
   },
   '/mezuniyet': {
     title: 'Dijital Ehliyet Mezuniyet ve Karne Merkezi',
     phase: 'Faz 3 Ölçme & Sertifika',
-    summary: '10 soruluk eşdeğer Son Test, Öncesi/Sonrası gelişim grafiği ve PNG/PDF Dijital Ehliyet indirme ekranı.',
+    summary: '12 maddelik Son Test (Ön Test ile Aynı Ölçme Aracı), Öncesi/Sonrası gelişim grafiği ve PNG/PDF Dijital Ehliyet indirme ekranı.',
     moduleId: null,
   },
   '/rehber-ai': {
@@ -313,9 +313,9 @@ export const HOME_GLARE_CARD_SCENARIOS = [
 // ============================================================================
 // MODÜL 1–5 VE ÖLÇME VERİ PAKETLERİ (İlgili veri dosyalarından aktarılır)
 // ============================================================================
-export * from './modul1Data';
-export * from './modul2Data';
-export * from './modul3Data';
-export * from './modul4Data';
-export * from './modul5Data';
-export * from './assessmentData';
+export * from './modul1Data.js';
+export * from './modul2Data.js';
+export * from './modul3Data.js';
+export * from './modul4Data.js';
+export * from './modul5Data.js';
+export * from './assessmentData.js';

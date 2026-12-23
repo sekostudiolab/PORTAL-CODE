@@ -43,7 +43,7 @@ const WEEKLY_PLAN = [
     duration: '1 Ders Saati (40 dk)',
     modules: 'Modül 5 (Model 2C: Dijital Direksiyon) + Son Test & Dijital Ehliyet',
     objectives: [
-      'Karma bir medya akışında gerçek ile manipülasyonu Dijital Paranoya (yanlış alarm) tuzağına düşmeden ayırır.',
+      'Karma bir medya akışında gerçek ile manipülasyonu Güvenilir İçeriği Yanlış Reddetme (Yanlış Alarm) tuzağına düşmeden ayırır.',
       '3 Değer Filtresi (Sevgi & Saygı, Adalet & Merhamet, Sorumluluk & Tasarruf) ile etik karar verip Son Testi tamamlar ve Dijital Ehliyet alır.',
     ],
     mebNote: 'Kontrol grubuna bilimsel ölçüm sonrası tüm modüller bekleme listesi adaletiyle açılır.',

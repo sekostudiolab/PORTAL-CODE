@@ -12,7 +12,7 @@ const FAQ_ITEMS = [
   },
   {
     q: '3. Gerçek adım kaydediliyor mu?',
-    a: 'Hayır. Hiçbir ekranda ad, soyad, e-posta, telefon numarası, T.C. kimlik numarası, okul adı veya fotoğraf istenmez. Sistem yalnızca anonim bir Dedektif Kodu (ör. DK-D106) ve öğrencinin belirlediği 4 haneli PIN ile çalışır.',
+    a: 'Hayır. Portalda ad, soyad, e-posta, telefon numarası, T.C. kimlik numarası, okul adı veya fotoğraf istenmez. Veriler portal içi kodlanmış/takma adlı (anonim Dedektif Kodlu, ör. DK-D106) veri kaydı olarak tutulur; kimlik eşleme anahtarı yalnızca danışmanda çevrimdışı saklanır.',
   },
   {
     q: '4. Katılım zorunlu mu?',
@@ -24,7 +24,7 @@ const FAQ_ITEMS = [
   },
   {
     q: '6. Yapay Zekâ Bilişsel Rehberi cevapları söyler mi?',
-    a: 'Hayır. Rehberimiz Sokratik yöntemle programlanmıştır; Modül 0–5 ve Son Test sorularının doğru şıkkını asla doğrudan söylemez. Bunun yerine ışık/gölge yönü, 3S Protokolü ve 3 Değer Filtresi hakkında yönlendirici sorular sorar.',
+    a: 'Hayır. Rehberimiz Sokratik yöntemle programlanmıştır ve yalnızca M1–M4 eğitim modüllerinde açıktır; ölçüm güvenliği gereği /modul-0, /on-test, /son-test ve /modul-5 rotalarında kapalıdır. Eğitim modüllerinde de doğru şıkkı söylemek yerine ışık/gölge yönü, 3S Protokolü ve 3 Değer Filtresi hakkında yönlendirici sorular sorar.',
   },
   {
     q: '7. Ortak okul bilgisayarında güvenlik nasıl sağlanır?',
@@ -36,7 +36,7 @@ const FAQ_ITEMS = [
   },
   {
     q: '9. Portalı kim geliştirdi?',
-    a: 'Portal, proje ekibindeki 3 ortaokul öğrencisi tarafından danışman rehberliğinde Vibe Kodlama, etkileşimli Web 2.0 tasarım araçları ve Şeffaf İstem Günlüğü yöntemiyle geliştirilmiştir. Vibe Kodlama, araştırmadaki 40 öğrencinin yaptığı bir etkinlik değil; portalın geliştirme metodolojisidir.',
+    a: 'Portal, proje ekibindeki 2 araştırmacı ortaokul öğrencisi tarafından danışman rehberliğinde Vibe Kodlama, etkileşimli Web 2.0 tasarım araçları ve Şeffaf İstem Günlüğü yöntemiyle geliştirilmiştir. Vibe Kodlama, araştırmadaki 40 öğrencinin yaptığı bir etkinlik değil; portalın geliştirme metodolojisidir.',
   },
   {
     q: '10. Başka öğretmen ve veliler bu portalı kullanabilir mi?',
@@ -81,8 +81,10 @@ export default function EthicsPage() {
             <span className="text-slate-200">18 Yaş Altı İmzalı Veli Onam + Öğrenci Gönüllü Katılım Formu</span>
           </div>
           <div className="rounded-2xl bg-white/10 border border-white/15 p-4 text-xs">
-            <strong className="text-emerald-300 block mb-1">KVKK & Anonimlik Beyanı</strong>
-            <span className="text-slate-200">Tasarımda mahremiyet: Yalnızca Dedektif Kodu + 4 haneli PIN</span>
+            <strong className="text-emerald-300 block mb-1">KVKK &amp; Kodlanmış Veri Beyanı</strong>
+            <span className="text-slate-200">
+              Portal içi kodlanmış/takma adlı (anonim Dedektif Kodlu) veri kaydı; kimlik eşleme anahtarı yalnızca danışmanda çevrimdışı saklanır.
+            </span>
           </div>
         </div>
       </section>

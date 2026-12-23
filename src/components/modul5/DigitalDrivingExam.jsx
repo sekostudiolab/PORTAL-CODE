@@ -1,4 +1,4 @@
-import React, { useMemo, useRef, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
   AlertTriangle,
   ArrowRight,
@@ -16,6 +16,9 @@ import DigitalLicenseCertificate from './DigitalLicenseCertificate';
 import { MODUL5_CONFIG, MODUL5_STOPS, MODUL5_VALUE_FILTERS } from '../../data/modul5Data';
 import { saveModule5Result } from '../../services/dataAdapter';
 import { useScrollTopOnChange } from '../../hooks/useScrollTopOnChange';
+import { clearActiveMeasurementAiLock, setActiveMeasurementAiLock } from '../../utils/aiAccessPolicy';
+
+const OPTION_LETTERS = ['A', 'B', 'C', 'D'];
 
 export default function DigitalDrivingExam({
   detectiveCode,
@@ -41,6 +44,14 @@ export default function DigitalDrivingExam({
 
   useScrollTopOnChange([stopIdx, finishedScore]);
 
+  useEffect(() => {
+    if (finishedScore === null) {
+      setActiveMeasurementAiLock('/modul-5');
+    } else {
+      clearActiveMeasurementAiLock();
+    }
+  }, [finishedScore]);
+
   const activeStop = MODUL5_STOPS[stopIdx] || MODUL5_STOPS[0];
 
   const liveScore = useMemo(() => {
@@ -61,12 +72,10 @@ export default function DigitalDrivingExam({
       isCorrect: outcomeObj.isCorrect,
       impulseTrap: outcomeObj.impulseTrap,
       text: outcomeObj.impulseTrap
-        ? activeStop.isTrustedControl
-          ? 'Dijital Paranoya Tuzağı! Kanıtı incelenmiş güvenilir kaynağı sırf şüpheyle reddetmemelisin.'
-          : 'Dürtü Tuzağına Yakalandın! Direksiyonda acele tepki vermek yerine kanıtı denetlemelisin.'
+        ? 'Kararın kaydedildi. Sıradaki durağa geçebilirsin; otopsi özeti sınav sonunda paylaşılacaktır.'
         : outcomeObj.isCorrect
-          ? `Doğru Direksiyon Hamlesi (+${MODUL5_CONFIG.pointsPerStop} Puan)! Kanıtı ve bağlamı başarıyla doğruladın.`
-          : activeStop.autopsyNote,
+          ? 'Kararın kaydedildi. Sıradaki durağa geçebilirsin.'
+          : 'Kararın kaydedildi. Sıradaki durağa geçebilirsin; otopsi özeti sınav sonunda paylaşılacaktır.',
     });
   };
 
@@ -202,6 +211,7 @@ export default function DigitalDrivingExam({
     setStopOutcomes({});
     setFilterMap({});
     setFreezeMap({});
+    setImpulseTrapClicks(0);
     setActiveFeedback(null);
     setFinishedScore(null);
     setPassed(false);
@@ -393,10 +403,14 @@ export default function DigitalDrivingExam({
           </div>
         )
       }
-      renderStageFooter={({ isFullscreen }) =>
-        activeStop.topHeadline || activeStop.neutralText || activeStop.captionText ? (
+      renderStageFooter={({ isFullscreen }) => {
+        const headline = activeStop.headline || activeStop.topHeadline;
+        const contextText = activeStop.contextText || activeStop.neutralText;
+        const caption = activeStop.captionText;
+        if (!headline && !contextText && !caption) return null;
+        return (
           <div className={isFullscreen ? 'shrink-0 space-y-1.5' : 'space-y-2.5 mt-2.5'}>
-            {activeStop.topHeadline && (
+            {headline && (
               <div
                 className={
                   isFullscreen
@@ -404,11 +418,11 @@ export default function DigitalDrivingExam({
                     : 'rounded-xl bg-rose-50 border border-rose-200 px-3.5 py-2.5 text-xs font-bold text-rose-900'
                 }
               >
-                {activeStop.topHeadline}
+                {headline}
               </div>
             )}
 
-            {activeStop.neutralText && (
+            {contextText && (
               <div
                 className={
                   isFullscreen
@@ -416,12 +430,12 @@ export default function DigitalDrivingExam({
                     : 'rounded-xl bg-blue-50 border border-blue-200 px-3.5 py-2.5 text-xs sm:text-sm text-slate-900'
                 }
               >
-                <strong className={isFullscreen ? 'text-cyan-300 mr-1' : 'mr-1'}>Nötr Bilgi / Etiket:</strong>“
-                {activeStop.neutralText}”
+                <strong className={isFullscreen ? 'text-cyan-300 mr-1' : 'mr-1'}>Bağlam Notu:</strong>“
+                {contextText}”
               </div>
             )}
 
-            {activeStop.captionText && (
+            {caption && (
               <div
                 className={
                   isFullscreen
@@ -429,12 +443,12 @@ export default function DigitalDrivingExam({
                     : 'rounded-xl bg-slate-100 border border-slate-200 px-3.5 py-2.5 text-xs sm:text-sm text-slate-800'
                 }
               >
-                Paylaşım Yazısı: “{activeStop.captionText}”
+                Paylaşım Yazısı: “{caption}”
               </div>
             )}
           </div>
-        ) : null
-      }
+        );
+      }}
       renderControls={({ isFullscreen }) => (
         <div className={isFullscreen ? 'space-y-3' : 'space-y-5'}>
           <div>
@@ -444,7 +458,9 @@ export default function DigitalDrivingExam({
             <h2 className="mt-1.5 font-display font-extrabold text-lg sm:text-xl text-slate-900">
               {activeStop.title}
             </h2>
-            <p className="mt-1.5 text-xs sm:text-sm text-slate-700 leading-relaxed">{activeStop.scenario}</p>
+            <p className="mt-1.5 text-xs sm:text-sm text-slate-700 leading-relaxed">
+              {activeStop.stem || activeStop.scenario}
+            </p>
           </div>
 
           {activeStop.requires3S && !isVideo3SReady && !currentOutcome && (
@@ -488,15 +504,13 @@ export default function DigitalDrivingExam({
           </div>
 
           <div className="space-y-2">
-            {activeStop.options.map((opt) => {
+            {activeStop.options.map((opt, idx) => {
               const disabled = Boolean(currentOutcome) || (activeStop.requires3S && !isVideo3SReady);
               const isChosen = currentOutcome?.chosenLabel === opt.label;
               let cardCls = 'border-slate-200 bg-slate-50 text-slate-800 hover:bg-white hover:border-shield-blue';
               if (currentOutcome) {
-                if (opt.isCorrect) {
-                  cardCls = 'border-emerald-500 bg-emerald-50 text-emerald-950 font-semibold';
-                } else if (isChosen) {
-                  cardCls = 'border-rose-400 bg-rose-50 text-rose-900';
+                if (isChosen) {
+                  cardCls = 'border-shield-blue bg-blue-50 text-slate-950 font-semibold';
                 } else {
                   cardCls = 'border-slate-200 bg-slate-50/50 text-slate-400';
                 }
@@ -510,7 +524,8 @@ export default function DigitalDrivingExam({
                   onClick={() => handleChooseOption(opt)}
                   className={`w-full text-left rounded-2xl border p-3.5 text-xs sm:text-sm transition disabled:opacity-60 ${cardCls}`}
                 >
-                  {opt.label}
+                  <span className="font-mono font-bold mr-2">{OPTION_LETTERS[idx]})</span>
+                  <span>{opt.label}</span>
                 </button>
               );
             })}
@@ -532,19 +547,9 @@ export default function DigitalDrivingExam({
           </div>
 
           {activeFeedback && (
-            <div
-              className={`rounded-2xl border p-3.5 text-xs sm:text-sm space-y-3 ${
-                activeFeedback.isCorrect
-                  ? 'bg-emerald-50 border-emerald-300 text-emerald-950'
-                  : 'bg-rose-50 border-rose-300 text-rose-950'
-              }`}
-            >
+            <div className="rounded-2xl border p-3.5 text-xs sm:text-sm space-y-3 bg-blue-50 border-blue-200 text-slate-900">
               <div className="flex items-start gap-2">
-                {activeFeedback.isCorrect ? (
-                  <ShieldCheck className="w-5 h-5 text-emerald-700 shrink-0 mt-0.5" />
-                ) : (
-                  <AlertTriangle className="w-5 h-5 text-rose-700 shrink-0 mt-0.5" />
-                )}
+                <ShieldCheck className="w-5 h-5 text-shield-blue shrink-0 mt-0.5" />
                 <span className="font-semibold">{activeFeedback.text}</span>
               </div>
 

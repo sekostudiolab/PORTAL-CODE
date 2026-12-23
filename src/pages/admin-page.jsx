@@ -53,11 +53,12 @@ const LOCK_LABELS = [
   { key: 'modul-3', label: 'Modül 3 (3S Simülatör)' },
   { key: 'modul-4', label: 'Modül 4 (Kazı-Kazan)' },
   { key: 'modul-5', label: 'Modül 5 (Dijital Direksiyon)' },
-  { key: 'son-test', label: 'Son Test & Mezuniyet' },
+  { key: 'son-test', label: 'Son Test Penceresi' },
 ];
 
 function AdminContent() {
-  const { refreshPortalSettings } = useAuth();
+  const { role, refreshPortalSettings } = useAuth();
+  const isJuryDemo = role === 'jury_demo';
 
   const [students, setStudents] = useState([]);
   const [assessments, setAssessments] = useState([]);
@@ -65,19 +66,20 @@ function AdminContent() {
   const [interactions, setInteractions] = useState([]);
   const [drivingLogs, setDrivingLogs] = useState([]);
   const [m5Results, setM5Results] = useState([]);
-  const [settings, setSettings] = useState(() => getPortalSettings());
+  const [settings, setSettings] = useState(() => getPortalSettings({ role }));
   const [includeDemoInCsv, setIncludeDemoInCsv] = useState(false);
   const [notice, setNotice] = useState('');
 
   const loadAll = async () => {
+    const queryOpts = { role };
     const [st, asm, p7Asm, inter, drv, m5Res, cloudSettings] = await Promise.all([
-      getAllStudents(),
-      getAssessmentResults(),
-      getPhase7Assessments(),
-      getModuleInteractions(),
-      getDrivingEthicsLogs(),
-      getModule5Results(),
-      fetchPortalSettingsFromCloud(),
+      getAllStudents(queryOpts),
+      getAssessmentResults(null, queryOpts),
+      getPhase7Assessments(null, queryOpts),
+      getModuleInteractions(null, queryOpts),
+      getDrivingEthicsLogs(null, queryOpts),
+      getModule5Results(null, queryOpts),
+      fetchPortalSettingsFromCloud(queryOpts),
     ]);
     setStudents(st);
     setAssessments(asm);
@@ -85,7 +87,7 @@ function AdminContent() {
     setInteractions(inter);
     setDrivingLogs(drv);
     setM5Results(m5Res);
-    setSettings(cloudSettings || getPortalSettings());
+    setSettings(cloudSettings || getPortalSettings(queryOpts));
   };
 
   useEffect(() => {
@@ -286,14 +288,38 @@ function AdminContent() {
   }, [students, assessments]);
 
   const handleSaveSettings = (nextPatch) => {
-    const updated = updatePortalSettings(nextPatch);
-    setSettings(updated);
-    refreshPortalSettings();
-    setNotice('Portal kilit ve davet kodu ayarları güncellendi.');
+    if (isJuryDemo) {
+      setNotice('Jüri Demo modu salt-okunurdur; portal ayarları ve kilitler değiştirilemez.');
+      return;
+    }
+    try {
+      const updated = updatePortalSettings(nextPatch, { role });
+      setSettings(updated);
+      refreshPortalSettings();
+      setNotice('Portal kilit ve davet kodu ayarları güncellendi.');
+    } catch (err) {
+      setNotice(err.message || 'Ayarlar güncellenemedi.');
+    }
+  };
+
+  const handleRunCsvExport = (fn) => {
+    if (isJuryDemo) {
+      setNotice('Jüri Demo modu salt-okunurdur; gerçek CSV dışa aktarımı engellenmiştir.');
+      return;
+    }
+    try {
+      fn();
+    } catch (err) {
+      setNotice(err.message || 'CSV dışa aktarma engellendi.');
+    }
   };
 
   const handleExportJsonBackup = () => {
-    const data = exportAllLocalDataJson();
+    if (isJuryDemo) {
+      setNotice('Jüri Demo modu salt-okunurdur; JSON yedek dışa aktarımı engellenmiştir.');
+      return;
+    }
+    const data = exportAllLocalDataJson({ role });
     const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
@@ -304,12 +330,16 @@ function AdminContent() {
   };
 
   const handleImportJsonBackup = (file) => {
+    if (isJuryDemo) {
+      setNotice('Jüri Demo modu salt-okunurdur; JSON yedek yükleme engellenmiştir.');
+      return;
+    }
     if (!file) return;
     const reader = new FileReader();
     reader.onload = async () => {
       try {
         const parsed = JSON.parse(String(reader.result || '{}'));
-        importAllLocalDataJson(parsed);
+        importAllLocalDataJson(parsed, { role });
         refreshPortalSettings();
         await loadAll();
         setNotice('Yerel JSON yedeği başarıyla geri yüklendi.');
@@ -338,6 +368,17 @@ function AdminContent() {
           </p>
         </div>
       </div>
+
+      {isJuryDemo && (
+        <div className="rounded-2xl bg-amber-50 border-2 border-amber-300 px-5 py-3.5 text-xs sm:text-sm text-amber-950 flex items-start gap-2.5">
+          <Lock className="w-5 h-5 text-amber-700 shrink-0 mt-0.5" />
+          <span>
+            <strong>Salt-Okunur Jüri Demo İzolasyonu Aktif:</strong> Bu görünüm yalnızca yalıtılmış örnek (seed)
+            verileri gösterir. Gerçek katılımcı kayıtları okunmaz; CSV/JSON dışa aktarma ve portal kilit ayarlarını
+            değiştirme işlemleri devre dışıdır.
+          </span>
+        </div>
+      )}
 
       {notice && (
         <div className="rounded-2xl bg-emerald-50 border border-emerald-200 px-4 py-3 text-sm text-emerald-900 flex items-center gap-2">
@@ -416,22 +457,24 @@ function AdminContent() {
               <label className="block text-xs font-bold text-slate-700 mb-1">Deney Grubu Davet Kodu</label>
               <input
                 type="text"
+                disabled={isJuryDemo}
                 value={settings.inviteCodeDeney}
                 onChange={(e) =>
                   handleSaveSettings({ inviteCodeDeney: e.target.value.toUpperCase() })
                 }
-                className="w-full min-h-[44px] rounded-xl border border-slate-300 px-3 py-2 font-mono text-xs font-bold"
+                className="w-full min-h-[44px] rounded-xl border border-slate-300 px-3 py-2 font-mono text-xs font-bold disabled:bg-slate-100 disabled:text-slate-500 disabled:cursor-not-allowed"
               />
             </div>
             <div>
               <label className="block text-xs font-bold text-slate-700 mb-1">Kontrol Grubu Davet Kodu</label>
               <input
                 type="text"
+                disabled={isJuryDemo}
                 value={settings.inviteCodeKontrol}
                 onChange={(e) =>
                   handleSaveSettings({ inviteCodeKontrol: e.target.value.toUpperCase() })
                 }
-                className="w-full min-h-[44px] rounded-xl border border-slate-300 px-3 py-2 font-mono text-xs font-bold"
+                className="w-full min-h-[44px] rounded-xl border border-slate-300 px-3 py-2 font-mono text-xs font-bold disabled:bg-slate-100 disabled:text-slate-500 disabled:cursor-not-allowed"
               />
             </div>
           </div>
@@ -442,17 +485,21 @@ function AdminContent() {
             </span>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
               {LOCK_LABELS.map((item) => {
-                const isOpen = settings.moduleLocks?.[item.key] !== false;
+                const isOpen =
+                  item.key === 'son-test'
+                    ? settings.moduleLocks?.[item.key] === true
+                    : settings.moduleLocks?.[item.key] !== false;
                 return (
                   <button
                     key={item.key}
                     type="button"
+                    disabled={isJuryDemo}
                     onClick={() =>
                       handleSaveSettings({
                         moduleLocks: { [item.key]: !isOpen },
                       })
                     }
-                    className={`min-h-[44px] flex items-center justify-between rounded-xl border px-3 py-2 text-xs font-bold transition ${
+                    className={`min-h-[44px] flex items-center justify-between rounded-xl border px-3 py-2 text-xs font-bold transition disabled:opacity-60 disabled:cursor-not-allowed ${
                       isOpen
                         ? 'border-emerald-300 bg-emerald-50 text-emerald-900'
                         : 'border-rose-300 bg-rose-50 text-rose-900'
@@ -467,12 +514,13 @@ function AdminContent() {
 
             <button
               type="button"
+              disabled={isJuryDemo}
               onClick={() =>
                 handleSaveSettings({
                   unlockControlAfterPostTest: !settings.unlockControlAfterPostTest,
                 })
               }
-              className={`w-full min-h-[44px] mt-2 flex items-center justify-between rounded-xl border px-4 py-2.5 text-xs font-bold transition ${
+              className={`w-full min-h-[44px] mt-2 flex items-center justify-between rounded-xl border px-4 py-2.5 text-xs font-bold transition disabled:opacity-60 disabled:cursor-not-allowed ${
                 settings.unlockControlAfterPostTest
                   ? 'border-teal-400 bg-teal-50 text-teal-950'
                   : 'border-slate-300 bg-slate-50 text-slate-700'
@@ -691,7 +739,7 @@ function AdminContent() {
 
           <div className="rounded-2xl bg-amber-50/70 border border-amber-200 p-4">
             <span className="text-xs font-bold text-glare-amber block">
-              Ortalama Yanlış Alarm (Dijital Paranoya)
+              Ortalama Güvenilir İçeriği Yanlış Reddetme (Yanlış Alarm)
             </span>
             <span className="mt-1 font-mono text-2xl font-extrabold text-slate-900 block">
               %{drivingMetrics.avgFalseAlarmPct}
@@ -854,9 +902,10 @@ function AdminContent() {
             </h2>
           </div>
 
-          <label className="min-h-[44px] inline-flex items-center gap-2 rounded-xl border border-slate-300 bg-slate-50 px-3.5 py-2 text-xs font-semibold text-slate-700 cursor-pointer hover:bg-slate-100">
+          <label className={`min-h-[44px] inline-flex items-center gap-2 rounded-xl border border-slate-300 bg-slate-50 px-3.5 py-2 text-xs font-semibold text-slate-700 ${isJuryDemo ? 'opacity-60 cursor-not-allowed' : 'cursor-pointer hover:bg-slate-100'}`}>
             <input
               type="checkbox"
+              disabled={isJuryDemo}
               checked={includeDemoInCsv}
               onChange={(e) => setIncludeDemoInCsv(e.target.checked)}
               className="rounded border-slate-400 text-shield-blue focus:ring-shield-blue"
@@ -868,8 +917,13 @@ function AdminContent() {
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
           <button
             type="button"
-            onClick={() => exportPrePostSpssCsv(students, phase7Assessments, { includeDemo: includeDemoInCsv })}
-            className="text-left rounded-2xl border-2 border-shield-blue bg-blue-50/50 hover:bg-blue-50 p-4 transition space-y-1.5"
+            disabled={isJuryDemo}
+            onClick={() =>
+              handleRunCsvExport(() =>
+                exportPrePostSpssCsv(students, phase7Assessments, { includeDemo: includeDemoInCsv, role })
+              )
+            }
+            className="text-left rounded-2xl border-2 border-shield-blue bg-blue-50/50 hover:bg-blue-50 p-4 transition space-y-1.5 disabled:opacity-50 disabled:cursor-not-allowed"
           >
             <Download className="w-5 h-5 text-shield-blue" />
             <span className="font-mono text-xs font-bold text-slate-900 block">on_son_test_ve_yoksunluk_spss.csv</span>
@@ -878,8 +932,13 @@ function AdminContent() {
 
           <button
             type="button"
-            onClick={() => exportModul5ExamCsv(students, m5Results, { includeDemo: includeDemoInCsv })}
-            className="text-left rounded-2xl border-2 border-emerald-500 bg-emerald-50/50 hover:bg-emerald-50 p-4 transition space-y-1.5"
+            disabled={isJuryDemo}
+            onClick={() =>
+              handleRunCsvExport(() =>
+                exportModul5ExamCsv(students, m5Results, { includeDemo: includeDemoInCsv, role })
+              )
+            }
+            className="text-left rounded-2xl border-2 border-emerald-500 bg-emerald-50/50 hover:bg-emerald-50 p-4 transition space-y-1.5 disabled:opacity-50 disabled:cursor-not-allowed"
           >
             <Download className="w-5 h-5 text-emerald-700" />
             <span className="font-mono text-xs font-bold text-slate-900 block">modul5_direksiyon_sinavi.csv</span>
@@ -887,8 +946,13 @@ function AdminContent() {
           </button>
           <button
             type="button"
-            onClick={() => exportPrePostCsv(students, assessments, { includeDemo: includeDemoInCsv })}
-            className="text-left rounded-2xl border border-slate-200 hover:border-shield-blue hover:bg-blue-50/40 p-4 transition space-y-1.5"
+            disabled={isJuryDemo}
+            onClick={() =>
+              handleRunCsvExport(() =>
+                exportPrePostCsv(students, assessments, { includeDemo: includeDemoInCsv, role })
+              )
+            }
+            className="text-left rounded-2xl border border-slate-200 hover:border-shield-blue hover:bg-blue-50/40 p-4 transition space-y-1.5 disabled:opacity-50 disabled:cursor-not-allowed"
           >
             <Download className="w-5 h-5 text-shield-blue" />
             <span className="font-mono text-xs font-bold text-slate-900 block">on_son_test_verileri.csv</span>
@@ -897,8 +961,13 @@ function AdminContent() {
 
           <button
             type="button"
-            onClick={() => exportLikertCsv(students, assessments, interactions, { includeDemo: includeDemoInCsv })}
-            className="text-left rounded-2xl border border-slate-200 hover:border-rose-400 hover:bg-rose-50/40 p-4 transition space-y-1.5"
+            disabled={isJuryDemo}
+            onClick={() =>
+              handleRunCsvExport(() =>
+                exportLikertCsv(students, assessments, interactions, { includeDemo: includeDemoInCsv, role })
+              )
+            }
+            className="text-left rounded-2xl border border-slate-200 hover:border-rose-400 hover:bg-rose-50/40 p-4 transition space-y-1.5 disabled:opacity-50 disabled:cursor-not-allowed"
           >
             <Download className="w-5 h-5 text-rose-600" />
             <span className="font-mono text-xs font-bold text-slate-900 block">goreceli_yoksunluk_likert.csv</span>
@@ -907,8 +976,13 @@ function AdminContent() {
 
           <button
             type="button"
-            onClick={() => exportInteractionsCsv(interactions, students, { includeDemo: includeDemoInCsv })}
-            className="text-left rounded-2xl border border-slate-200 hover:border-immune-teal hover:bg-teal-50/40 p-4 transition space-y-1.5"
+            disabled={isJuryDemo}
+            onClick={() =>
+              handleRunCsvExport(() =>
+                exportInteractionsCsv(interactions, students, { includeDemo: includeDemoInCsv, role })
+              )
+            }
+            className="text-left rounded-2xl border border-slate-200 hover:border-immune-teal hover:bg-teal-50/40 p-4 transition space-y-1.5 disabled:opacity-50 disabled:cursor-not-allowed"
           >
             <Download className="w-5 h-5 text-immune-teal" />
             <span className="font-mono text-xs font-bold text-slate-900 block">modul_1_4_etkilesim_loglari.csv</span>
@@ -917,8 +991,13 @@ function AdminContent() {
 
           <button
             type="button"
-            onClick={() => exportPixelMemoryCsv(students, interactions, { includeDemo: includeDemoInCsv })}
-            className="text-left rounded-2xl border border-slate-200 hover:border-amber-400 hover:bg-amber-50/40 p-4 transition space-y-1.5"
+            disabled={isJuryDemo}
+            onClick={() =>
+              handleRunCsvExport(() =>
+                exportPixelMemoryCsv(students, interactions, { includeDemo: includeDemoInCsv, role })
+              )
+            }
+            className="text-left rounded-2xl border border-slate-200 hover:border-amber-400 hover:bg-amber-50/40 p-4 transition space-y-1.5 disabled:opacity-50 disabled:cursor-not-allowed"
           >
             <Download className="w-5 h-5 text-glare-amber" />
             <span className="font-mono text-xs font-bold text-slate-900 block">piksel_sifat_ve_sahte_bellek.csv</span>
@@ -927,8 +1006,13 @@ function AdminContent() {
 
           <button
             type="button"
-            onClick={() => exportDeprivationScratchCsv(students, interactions, { includeDemo: includeDemoInCsv })}
-            className="text-left rounded-2xl border border-rose-300 bg-rose-50/40 hover:border-rose-500 hover:bg-rose-50 p-4 transition space-y-1.5"
+            disabled={isJuryDemo}
+            onClick={() =>
+              handleRunCsvExport(() =>
+                exportDeprivationScratchCsv(students, interactions, { includeDemo: includeDemoInCsv, role })
+              )
+            }
+            className="text-left rounded-2xl border border-rose-300 bg-rose-50/40 hover:border-rose-500 hover:bg-rose-50 p-4 transition space-y-1.5 disabled:opacity-50 disabled:cursor-not-allowed"
           >
             <Download className="w-5 h-5 text-rose-700" />
             <span className="font-mono text-xs font-bold text-slate-900 block">goreli_yoksunluk_kazi_kazan.csv</span>
@@ -937,8 +1021,13 @@ function AdminContent() {
 
           <button
             type="button"
-            onClick={() => exportDrivingEthicsCsv(students, drivingLogs, { includeDemo: includeDemoInCsv })}
-            className="text-left rounded-2xl border border-emerald-300 bg-emerald-50/40 hover:border-emerald-500 hover:bg-emerald-50 p-4 transition space-y-1.5"
+            disabled={isJuryDemo}
+            onClick={() =>
+              handleRunCsvExport(() =>
+                exportDrivingEthicsCsv(students, drivingLogs, { includeDemo: includeDemoInCsv, role })
+              )
+            }
+            className="text-left rounded-2xl border border-emerald-300 bg-emerald-50/40 hover:border-emerald-500 hover:bg-emerald-50 p-4 transition space-y-1.5 disabled:opacity-50 disabled:cursor-not-allowed"
           >
             <Download className="w-5 h-5 text-emerald-700" />
             <span className="font-mono text-xs font-bold text-slate-900 block">modul5_direksiyon_ve_etik.csv</span>
@@ -949,18 +1038,20 @@ function AdminContent() {
         <div className="pt-4 border-t border-slate-200 flex flex-wrap items-center gap-3">
           <button
             type="button"
+            disabled={isJuryDemo}
             onClick={handleExportJsonBackup}
-            className="min-h-[44px] inline-flex items-center gap-2 rounded-xl bg-lab-navy text-white px-4 py-2.5 text-xs font-bold hover:bg-slate-800 transition"
+            className="min-h-[44px] inline-flex items-center gap-2 rounded-xl bg-lab-navy text-white px-4 py-2.5 text-xs font-bold hover:bg-slate-800 transition disabled:opacity-50 disabled:cursor-not-allowed"
           >
             <Download className="w-4 h-4" />
             Yerel JSON Yedek İndir
           </button>
 
-          <label className="min-h-[44px] inline-flex items-center gap-2 rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-xs font-bold text-slate-800 cursor-pointer hover:bg-slate-50 transition">
+          <label className={`min-h-[44px] inline-flex items-center gap-2 rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-xs font-bold text-slate-800 transition ${isJuryDemo ? 'opacity-50 cursor-not-allowed' : 'cursor-pointer hover:bg-slate-50'}`}>
             <Upload className="w-4 h-4" />
             Yerel JSON Yedek Yükle
             <input
               type="file"
+              disabled={isJuryDemo}
               accept="application/json"
               className="hidden"
               onChange={(e) => handleImportJsonBackup(e.target.files?.[0])}

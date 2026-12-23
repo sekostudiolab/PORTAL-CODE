@@ -1,8 +1,11 @@
 import React, { useState } from 'react';
+import { Link } from 'react-router-dom';
 import {
   AlertTriangle,
+  ArrowRight,
   BookOpen,
   Bot,
+  Lock,
   Send,
   ShieldAlert,
   Sparkles,
@@ -11,6 +14,7 @@ import {
 import AuthGuard from '../components/layout/auth-guard';
 import { askSocraticGuide, getDailyAiQuota } from '../services/aiService';
 import { useAuth } from '../context/AuthContext';
+import { getActiveMeasurementAiLock, isAiGuideBlocked } from '../utils/aiAccessPolicy';
 
 const AI_MODES = [
   {
@@ -21,7 +25,7 @@ const AI_MODES = [
       'Algoritmik Göz Kamaşması, Bilişsel Sıkışma, Çifte Kalkan ve 3 Değer Filtresi gibi kavramları 11 yaş düzeyinde kolay örneklerle sor.',
     starters: [
       'Çifte Kalkan Modeli ve e-Devlet 15 yaş düzenlemesi nasıl birlikte çalışır?',
-      '3 Değer Filtresi ve Dijital Paranoya (Yanlış Alarm) ne demektir?',
+      '3 Değer Filtresi ve Güvenilir İçeriği Yanlış Reddetme (Yanlış Alarm) ne demektir?',
       'Algoritmik Göz Kamaşması ile Bilişsel Sıkışma arasındaki fark nedir?',
     ],
   },
@@ -51,7 +55,13 @@ const AI_MODES = [
 ];
 
 function RehberAiContent() {
-  const { user } = useAuth();
+  const { user, role } = useAuth();
+  const activeLockRoute = getActiveMeasurementAiLock();
+  const aiBlock = isAiGuideBlocked({
+    pathname: '/rehber-ai',
+    activeLockRoute,
+    role,
+  });
   const [activeMode, setActiveMode] = useState('kavram');
   const [input, setInput] = useState('');
   const [busy, setBusy] = useState(false);
@@ -67,6 +77,42 @@ function RehberAiContent() {
   ]);
 
   const currentModeObj = AI_MODES.find((m) => m.id === activeMode) || AI_MODES[0];
+
+  if (aiBlock.blocked) {
+    return (
+      <div className="max-w-3xl mx-auto px-4 py-14">
+        <div className="rounded-3xl bg-white border border-amber-300 p-8 text-center space-y-4 lab-card-shadow">
+          <div className="w-14 h-14 rounded-2xl bg-amber-100 text-amber-800 flex items-center justify-center mx-auto">
+            <Lock className="w-7 h-7" />
+          </div>
+          <span className="inline-block rounded-full bg-amber-100 text-amber-900 px-3 py-1 text-xs font-bold">
+            Ölçüm Güvenliği Aktif
+          </span>
+          <h1 className="font-display font-extrabold text-2xl text-slate-900">
+            Ölçme ve Sınav Sırasında Sokratik AI Rehber Kapalıdır
+          </h1>
+          <p className="text-sm text-slate-600 max-w-lg mx-auto leading-relaxed">{aiBlock.reason}</p>
+          <div className="flex flex-wrap justify-center gap-3 pt-2">
+            {aiBlock.route && (
+              <Link
+                to={aiBlock.route}
+                className="inline-flex items-center gap-2 rounded-xl bg-shield-blue text-white px-5 py-2.5 text-sm font-bold hover:bg-blue-800 transition"
+              >
+                Aktif Oturuma Dön
+                <ArrowRight className="w-4 h-4" />
+              </Link>
+            )}
+            <Link
+              to="/panel"
+              className="inline-flex items-center gap-2 rounded-xl border border-slate-300 bg-white text-slate-800 px-5 py-2.5 text-sm font-semibold hover:bg-slate-50 transition"
+            >
+              Yolculuk Paneline Dön
+            </Link>
+          </div>
+        </div>
+      </div>
+    );
+  }
 
   const handleSend = async (textOverride = null) => {
     const content = (textOverride ?? input).trim();
@@ -84,6 +130,7 @@ function RehberAiContent() {
         mode: activeMode,
         detectiveCode: user.detective_code,
         history: nextHistory,
+        role,
       });
 
       setMessages((prev) => [

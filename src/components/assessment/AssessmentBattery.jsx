@@ -36,6 +36,7 @@ import {
 import { getPhase7Assessments, savePhase7Assessment } from '../../services/dataAdapter';
 import { useAuth } from '../../context/AuthContext';
 import { useScrollTopOnChange } from '../../hooks/useScrollTopOnChange';
+import { clearActiveMeasurementAiLock, setActiveMeasurementAiLock } from '../../utils/aiAccessPolicy';
 
 function DimAxisTick({ x, y, payload }) {
   const text = String(payload?.value || '');
@@ -56,18 +57,23 @@ function DimAxisTick({ x, y, payload }) {
   );
 }
 
+const OPTION_LETTERS = ['A', 'B', 'C', 'D'];
+
 export default function AssessmentBattery({ mode = 'pre' }) {
   const isPost = mode === 'post';
   const { user, role, completeModule, getModuleLockStatus } = useAuth();
 
-  // Son Test erişim kilidi: AuthContext üzerinden yönetici kilidi, Modül 5 ön şartı ve Kontrol/Jüri Demo haklarıyla eşzamanlı
+  // Son Test erişim kilidi: AuthContext üzerinden yönetici penceresi ve Ön Test ön şartıyla eşzamanlı
   const postLock = useMemo(
     () => (isPost ? getModuleLockStatus('son-test') : { unlocked: Boolean(user), reason: '' }),
     [isPost, getModuleLockStatus, user]
   );
   const isUnlocked = postLock.unlocked;
+  const completedModules = Array.isArray(user?.completed_modules) ? user.completed_modules : [];
+  const hasCompletedPreAlready =
+    !isPost && role !== 'admin' && role !== 'jury_demo' && completedModules.includes('modul-0');
 
-  const [stage, setStage] = useState('intro'); // intro | cognitive | likert | report
+  const [stage, setStage] = useState(() => (hasCompletedPreAlready ? 'report' : 'intro')); // intro | cognitive | likert | report
   const [qIndex, setQIndex] = useState(0);
 
   useScrollTopOnChange([stage, qIndex]);
@@ -85,7 +91,12 @@ export default function AssessmentBattery({ mode = 'pre' }) {
     if (stage === 'cognitive') {
       qStartRef.current = performance.now();
     }
-  }, [stage, qIndex]);
+    if (stage === 'cognitive' || stage === 'likert') {
+      setActiveMeasurementAiLock(isPost ? '/son-test' : '/on-test');
+    } else if (stage === 'report') {
+      clearActiveMeasurementAiLock();
+    }
+  }, [stage, qIndex, isPost]);
 
   const currentItem = COGNITIVE_TEST_ITEMS[qIndex] || COGNITIVE_TEST_ITEMS[0];
   const likertCount = Object.keys(likertAnswers).length;
@@ -98,28 +109,22 @@ export default function AssessmentBattery({ mode = 'pre' }) {
             <Lock className="w-7 h-7" />
           </div>
           <span className="inline-block rounded-full bg-amber-100 text-amber-900 px-3 py-1 text-xs font-bold">
-            Son Test Henüz Kilitli
+            Son Test Penceresi Kapalı
           </span>
           <h1 className="font-display font-extrabold text-2xl text-slate-900">
-            Önce Modül 5: Dijital Direksiyon Sınavını Tamamlamalısın
+            Son Test Penceresi Henüz Açılmadı
           </h1>
           <p className="text-sm text-slate-600 max-w-lg mx-auto leading-relaxed">
             {postLock.reason ||
-              'Son Test ve Gelişim Karnesi, Modül 5 Dijital Direksiyon Sınavını başarıyla tamamladıktan sonra erişime açılır.'}
+              'Son Test Penceresi, öğretmen veya araştırmacı tarafından /admin panelinden açıldığında her iki grup için erişime açılır.'}
           </p>
           <div className="flex flex-wrap justify-center gap-3 pt-2">
             <Link
-              to="/modul-5"
+              to="/panel"
               className="inline-flex items-center gap-2 rounded-xl bg-shield-blue text-white px-5 py-2.5 text-sm font-bold hover:bg-blue-800 transition"
             >
-              Modül 5’e Git
-              <ArrowRight className="w-4 h-4" />
-            </Link>
-            <Link
-              to="/panel"
-              className="inline-flex items-center gap-2 rounded-xl border border-slate-300 bg-white text-slate-800 px-5 py-2.5 text-sm font-semibold hover:bg-slate-50 transition"
-            >
               Yolculuk Paneline Dön
+              <ArrowRight className="w-4 h-4" />
             </Link>
           </div>
         </div>
@@ -138,20 +143,21 @@ export default function AssessmentBattery({ mode = 'pre' }) {
   };
 
   const handleNextQuestion = () => {
-    if (selectedIdx === null) return;
+    if (selectedIdx === null || selectedIdx === undefined) return;
     const reactionMs = Math.max(120, Math.round(performance.now() - qStartRef.current));
     const isCorrect = selectedIdx === currentItem.correctIndex;
+    const itemText = currentItem.stem || currentItem.question;
 
     const nextList = [
       ...itemAnswers,
       {
         id: currentItem.id,
         dimension: currentItem.dimension,
-        question: currentItem.question,
+        question: itemText,
         selectedIndex: selectedIdx,
-        selectedLabel: currentItem.options[selectedIdx],
+        selectedLabel: `${OPTION_LETTERS[selectedIdx]}) ${currentItem.options[selectedIdx]}`,
         correctIndex: currentItem.correctIndex,
-        correctLabel: currentItem.options[currentItem.correctIndex],
+        correctLabel: `${OPTION_LETTERS[currentItem.correctIndex]}) ${currentItem.options[currentItem.correctIndex]}`,
         explanation: currentItem.explanation,
         isCorrect,
         reaction_time_ms: reactionMs,
@@ -167,8 +173,10 @@ export default function AssessmentBattery({ mode = 'pre' }) {
     }
   };
 
+  const likertValidation = useMemo(() => scoreDeprivationLikert(likertAnswers), [likertAnswers]);
+
   const handleSubmitAll = async () => {
-    if (likertCount < DEPRIVATION_LIKERT_ITEMS.length || saving) return;
+    if (!likertValidation.isComplete || saving) return;
     setSaving(true);
 
     try {
@@ -191,6 +199,9 @@ export default function AssessmentBattery({ mode = 'pre' }) {
           : 0;
 
       const likertSummary = scoreDeprivationLikert(likertAnswers);
+      if (!likertSummary.isComplete) {
+        return;
+      }
       const record = {
         student_code: user.detective_code,
         group_name: user.group_type || role || 'deney',
@@ -268,7 +279,7 @@ export default function AssessmentBattery({ mode = 'pre' }) {
           <div className="space-y-2">
             <h1 className="font-display font-extrabold text-2xl sm:text-3xl text-slate-900">
               {isPost
-                ? 'Son Test: Bilişsel Kalkan ve Göreli Yoksunluk Ölçümü'
+                ? 'Son Test (Ön Test ile Aynı Ölçme Aracı): Bilişsel Kalkan ve Göreli Yoksunluk Ölçümü'
                 : 'Ön Test: Başlangıç Bilişsel Kalkan ve Göreli Yoksunluk Ölçümü'}
             </h1>
             <p className="text-sm text-slate-600 leading-relaxed">
@@ -396,65 +407,34 @@ export default function AssessmentBattery({ mode = 'pre' }) {
             </div>
           )
         }
-        renderStageFooter={({ isFullscreen }) =>
-          currentItem.neutralText || currentItem.scenarioText || currentItem.captionText ? (
+        renderStageFooter={({ isFullscreen }) => {
+          const contextText = currentItem.contextText || currentItem.neutralText || currentItem.scenarioText || currentItem.captionText;
+          if (!contextText) return null;
+          return (
             <div className={isFullscreen ? 'shrink-0 space-y-1.5' : 'space-y-2.5 mt-2.5'}>
-              {currentItem.neutralText && (
-                <div
-                  className={
-                    isFullscreen
-                      ? 'rounded-xl bg-slate-900 border border-blue-500/40 px-3 py-1.5 text-[11px] text-slate-100'
-                      : 'rounded-2xl bg-blue-50 border border-blue-200 p-3.5 text-xs sm:text-sm text-slate-900'
-                  }
+              <div
+                className={
+                  isFullscreen
+                    ? 'rounded-xl bg-slate-900 border border-blue-500/40 px-3 py-1.5 text-[11px] text-slate-100'
+                    : 'rounded-2xl bg-blue-50 border border-blue-200 p-3.5 text-xs sm:text-sm text-slate-900'
+                }
+              >
+                <span
+                  className={`font-bold text-[10px] uppercase block mb-0.5 ${
+                    isFullscreen ? 'text-cyan-300' : 'text-shield-blue'
+                  }`}
                 >
-                  <span
-                    className={`font-bold text-[10px] uppercase block mb-0.5 ${
-                      isFullscreen ? 'text-cyan-300' : 'text-shield-blue'
-                    }`}
-                  >
-                    Sabit Nötr Metin / Etiket
-                  </span>
-                  “{currentItem.neutralText}”
-                </div>
-              )}
-
-              {currentItem.scenarioText && (
-                <div
-                  className={
-                    isFullscreen
-                      ? 'rounded-xl bg-slate-900 border border-amber-500/40 px-3 py-1.5 text-[11px] text-amber-100'
-                      : 'rounded-2xl bg-amber-50 border border-amber-200 p-3.5 text-xs sm:text-sm text-amber-950'
-                  }
-                >
-                  <span
-                    className={`font-bold text-[10px] uppercase block mb-0.5 ${
-                      isFullscreen ? 'text-amber-300' : 'text-amber-800'
-                    }`}
-                  >
-                    Senaryo Metni
-                  </span>
-                  “{currentItem.scenarioText}”
-                </div>
-              )}
-
-              {currentItem.captionText && (
-                <div
-                  className={
-                    isFullscreen
-                      ? 'rounded-xl bg-slate-900 border border-slate-700 px-3 py-1.5 text-[11px] text-slate-200 text-center'
-                      : 'rounded-2xl bg-slate-100 border border-slate-200 p-3 text-xs sm:text-sm text-slate-800 text-center'
-                  }
-                >
-                  Paylaşım Yazısı: “{currentItem.captionText}”
-                </div>
-              )}
+                  Bağlam / Bilgi Notu
+                </span>
+                “{contextText}”
+              </div>
             </div>
-          ) : null
-        }
+          );
+        }}
         renderControls={({ isFullscreen }) => (
           <div className={isFullscreen ? 'space-y-3' : 'space-y-5'}>
             <h2 className="font-display font-extrabold text-base sm:text-xl text-slate-900 leading-snug">
-              {currentItem.question}
+              {currentItem.stem || currentItem.question}
             </h2>
 
             <div className="space-y-2">
@@ -462,7 +442,7 @@ export default function AssessmentBattery({ mode = 'pre' }) {
                 const picked = selectedIdx === idx;
                 return (
                   <button
-                    key={opt}
+                    key={`${currentItem.id}-${idx}`}
                     type="button"
                     onClick={() => setSelectedIdx(idx)}
                     className={`w-full text-left rounded-2xl border p-3.5 text-xs sm:text-sm transition ${
@@ -471,7 +451,8 @@ export default function AssessmentBattery({ mode = 'pre' }) {
                         : 'border-slate-200 bg-slate-50 text-slate-800 hover:bg-white'
                     }`}
                   >
-                    {opt}
+                    <span className="font-mono font-bold mr-2">{OPTION_LETTERS[idx]})</span>
+                    <span>{opt}</span>
                   </button>
                 );
               })}
@@ -480,11 +461,11 @@ export default function AssessmentBattery({ mode = 'pre' }) {
             <div className="flex justify-end pt-1">
               <button
                 type="button"
-                disabled={selectedIdx === null}
+                disabled={selectedIdx === null || selectedIdx === undefined}
                 onClick={handleNextQuestion}
                 className="w-full sm:w-auto inline-flex items-center justify-center gap-2 rounded-xl bg-lab-navy text-white px-5 py-2.5 text-xs sm:text-sm font-bold hover:bg-shield-blue transition disabled:opacity-40"
               >
-                {qIndex + 1 < COGNITIVE_TEST_ITEMS.length ? 'Sonraki Soru' : 'Bölüm 2: Göreli Yoksunluk Ölçeğine Geç'}
+                {qIndex + 1 < COGNITIVE_TEST_ITEMS.length ? 'Sonraki Soru' : 'Bölüm 2: Öz Bildirim Formuna Geç'}
                 <ArrowRight className="w-4 h-4" />
               </button>
             </div>
@@ -502,7 +483,7 @@ export default function AssessmentBattery({ mode = 'pre' }) {
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div>
               <span className="text-xs font-bold uppercase tracking-wider text-immune-teal">
-                Bölüm 2 • Çocuklar İçin Dijital Göreli Yoksunluk Ölçeği
+                Bölüm 2 • Göreli Yoksunluk Öz Bildirim Formu (Proje İçin Hazırlanan Öz Bildirim Formu)
               </span>
               <h2 className="mt-1 font-display font-extrabold text-xl text-slate-900">
                 8 Kısa İfadeye Katılım Düzeyini İşaretle
@@ -547,7 +528,7 @@ export default function AssessmentBattery({ mode = 'pre' }) {
           <div className="flex justify-end">
             <button
               type="button"
-              disabled={likertCount < DEPRIVATION_LIKERT_ITEMS.length || saving}
+              disabled={!likertValidation.isComplete || saving}
               onClick={handleSubmitAll}
               className="inline-flex items-center gap-2 rounded-xl bg-immune-teal text-white px-7 py-3.5 text-sm font-bold hover:bg-teal-700 transition disabled:opacity-40"
             >
@@ -642,9 +623,9 @@ export default function AssessmentBattery({ mode = 'pre' }) {
 
   const preCogTotal = pre ? Number(pre.total_cognitive_score ?? 0) : null;
   const postCogTotal = post ? Number(post.total_cognitive_score ?? 0) : 0;
-  const preDep = pre ? Number(pre.deprivation_total ?? 0) : null;
-  const postDep = post ? Number(post.deprivation_total ?? 0) : 0;
-  const depDelta = preDep !== null ? preDep - postDep : null;
+  const preDep = pre && pre.deprivation_total !== null && pre.deprivation_total !== undefined ? Number(pre.deprivation_total) : null;
+  const postDep = post && post.deprivation_total !== null && post.deprivation_total !== undefined ? Number(post.deprivation_total) : null;
+  const depDelta = preDep !== null && postDep !== null ? preDep - postDep : null;
 
   return (
     <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-10 space-y-8">

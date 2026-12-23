@@ -2,7 +2,7 @@ export const PROMPT_LOGBOOK_ENTRIES = [
   {
     id: 'log-01',
     date: '2026-10-08',
-    studentSlot: 'Öğrenci 1',
+    studentSlot: '1. Araştırmacı Öğrenci',
     category: 'Bilimsel Tasarım',
     title: '11 Yaş Düzeyine Uygun Kavram Sadeleştirme İstemi',
     goal: 'Bilimsel makalelerdeki "bilişsel yük" ve "halo etkisi" kavramlarını 6. sınıf arkadaşlarımızın hemen anlayacağı Türkçe örneklere çevirmek.',
@@ -14,7 +14,7 @@ export const PROMPT_LOGBOOK_ENTRIES = [
   {
     id: 'log-02',
     date: '2026-10-14',
-    studentSlot: 'Öğrenci 2',
+    studentSlot: '2. Araştırmacı Öğrenci',
     category: 'Web 2.0',
     title: 'MEB Fatih Ağı Yedekli Etkileşimli Kart Planlaması',
     goal: 'Okul bilgisayarlarında dış Web 2.0 bağlantısı yavaş açıldığında dersin bölünmemesi için yerel slayt yedeği kurgulamak.',
@@ -26,7 +26,7 @@ export const PROMPT_LOGBOOK_ENTRIES = [
   {
     id: 'log-03',
     date: '2026-10-21',
-    studentSlot: 'Öğrenci 3',
+    studentSlot: '1. Araştırmacı Öğrenci',
     category: 'Vibe Coding',
     title: 'Anonim Dedektif Kodu ve KVKK Güvenlik Akışı',
     goal: 'Öğrencilerden ad, soyad, e-posta veya fotoğraf istemeden deney ve kontrol gruplarını ayıran giriş ekranı kurmak.',
@@ -38,7 +38,7 @@ export const PROMPT_LOGBOOK_ENTRIES = [
   {
     id: 'log-04',
     date: '2026-10-29',
-    studentSlot: 'Öğrenci 1',
+    studentSlot: '1. Araştırmacı Öğrenci',
     category: 'Vibe Coding',
     title: 'Ana Sayfa Mini Algoritmik Göz Kamaşması Otopsi Kartı',
     goal: 'Siteye giren öğrencinin veya jürinin ilk 30 saniyede kavramı yaşayarak anlamasını sağlamak.',
@@ -50,7 +50,7 @@ export const PROMPT_LOGBOOK_ENTRIES = [
   {
     id: 'log-05',
     date: '2026-11-04',
-    studentSlot: 'Öğrenci 2',
+    studentSlot: '2. Araştırmacı Öğrenci',
     category: 'Bilimsel Tasarım',
     title: 'TYMM Değerler Eğitimi Eşleşme Tablosu',
     goal: 'Modüllerin yalnızca teknik değil, Dürüstlük, Öz-Denetim ve Sorumluluk değerleriyle bağlantısını göstermek.',
@@ -62,7 +62,7 @@ export const PROMPT_LOGBOOK_ENTRIES = [
   {
     id: 'log-06',
     date: '2026-11-10',
-    studentSlot: 'Öğrenci 3',
+    studentSlot: '2. Araştırmacı Öğrenci',
     category: 'Vibe Coding',
     title: 'Hibrit Veri Motoru (Bulut + Çevrimdışı Otomatik Geçiş)',
     goal: 'İnternet kesildiğinde veya veritabanı anahtarı girilmediğinde bile portalın 10 örnek öğrenciyle sorunsuz çalışmasını sağlamak.',
@@ -74,7 +74,7 @@ export const PROMPT_LOGBOOK_ENTRIES = [
   {
     id: 'log-07',
     date: '2026-11-16',
-    studentSlot: 'Öğrenci 1',
+    studentSlot: '1. Araştırmacı Öğrenci',
     category: 'Web 2.0',
     title: 'Yazdırılabilir 4 Korunma Rehberi ve Sınıf Pano Kartları',
     goal: 'Bilgisayar olmayan sınıflarda da öğrencilerin masasına asabileceği sade kontrol listeleri üretmek.',
@@ -86,7 +86,7 @@ export const PROMPT_LOGBOOK_ENTRIES = [
   {
     id: 'log-08',
     date: '2026-11-22',
-    studentSlot: 'Öğrenci 2',
+    studentSlot: '2. Araştırmacı Öğrenci',
     category: 'Vibe Coding',
     title: '25 Dakika Hareketsizlik Güvenli Çıkış Zamanlayıcısı',
     goal: 'Okul bilişim sınıfında aynı bilgisayarı sırayla kullanan öğrencilerin oturumlarının açık kalmasını önlemek.',
@@ -98,7 +98,7 @@ export const PROMPT_LOGBOOK_ENTRIES = [
   {
     id: 'log-09',
     date: '2026-11-26',
-    studentSlot: 'Öğrenci 3',
+    studentSlot: '1. Araştırmacı Öğrenci',
     category: 'Bilimsel Tasarım',
     title: 'Göz Kamaşması Karnesi Radar Grafik Boyutları',
     goal: 'Öğrencinin güçlü ve gelişmesi gereken 4 bilişsel bağışıklık becerisini tek bakışta görmesini sağlamak.',

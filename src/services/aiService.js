@@ -1,4 +1,5 @@
 import { saveAiChatLog } from './dataAdapter';
+import { getActiveMeasurementAiLock, isAiGuideBlocked } from '../utils/aiAccessPolicy';
 
 const QUOTA_KEY_PREFIX = 'de101_ai_quota_v1_';
 export const DAILY_AI_LIMIT = 15;
@@ -57,8 +58,8 @@ function buildSmartDemoReply(message, mode) {
     if (text.includes('3 değer') || text.includes('değer filtresi')) {
       return '3 Değer Filtresi bir paylaşımı değerlendirmeden önce kullandığımız üç süzgeçtir: 1) Doğruluk (kanıtı var mı?), 2) Saygı & Mahremiyet (birini üzer mi veya izinsiz görüntü içerir mi?), 3) Sorumluluk (sınıfımda nasıl sonuç doğurur?). Günlük hayatta en çok hangi filtreyi kullanmak gerekir dersin?';
     }
-    if (text.includes('paranoya') || text.includes('yanlış alarm')) {
-      return 'Dijital Paranoya, her şeye "kesin sahte!" deyip resmî ve kanıtlı doğru bilgilere bile yanlış alarm vermektir. Amaç korkmak değil; hem manipülasyonu durdurup hem doğru bilgiyi tanıyabilmektir. Bir haberin gerçekten güvenilir olduğunu hangi iki işaretten anlarsın?';
+    if (text.includes('paranoya') || text.includes('yanlış alarm') || text.includes('yanlış reddetme')) {
+      return 'Güvenilir İçeriği Yanlış Reddetme (Yanlış Alarm), her şeye "kesin sahte!" deyip resmî ve kanıtlı doğru bilgilere bile yanlış alarm vermektir. Amaç korkmak değil; hem manipülasyonu durdurup hem doğru bilgiyi tanıyabilmektir. Bir haberin gerçekten güvenilir olduğunu hangi iki işaretten anlarsın?';
     }
     if (text.includes('göz kamaşması') || text.includes('halo')) {
       return 'Algoritmik Göz Kamaşması, aşırı parlak ve kusursuz görsellerin beynimizin "Bu gerçek mi?" sorusunu geçici olarak yavaşlatmasıdır. Bir görsele baktığında sence önce parlak renklere mi yoksa gölge yönleri ile tarih bilgisine mi bakmak gerekir?';
@@ -90,15 +91,26 @@ function buildSmartDemoReply(message, mode) {
     if (text.includes('söylenti') || text.includes('tatil') || text.includes('grup') || text.includes('zincir')) {
       return 'Sınıf grubuna gelen söylentilerde hem Doğruluk hem Sorumluluk Filtresini sormalıyız: 1) Resmî kurum duyurusu var mı? 2) Doğrulamadan iletirsem kaç arkadaşım mağdur olabilir? Önce hangi resmî kaynağı kontrol etmek gerekir?';
     }
-    if (text.includes('direksiyon') || text.includes('paranoya') || text.includes('yanlış alarm') || text.includes('güvenilir')) {
-      return 'Dijital Direksiyon Koçun burada! Her şeye "kesin yalan" demek (Dijital Paranoya) doğru bir sürüş değildir: Doğal ışık, sade nesnel dil ve resmî kurum kaynağı birlikte varsa akışa güvenle devam edebilirsin. İncelediğin paylaşımda bu üç işaretten hangisi var?';
+    if (text.includes('direksiyon') || text.includes('paranoya') || text.includes('yanlış alarm') || text.includes('yanlış reddetme') || text.includes('güvenilir')) {
+      return 'Dijital Direksiyon Koçun burada! Her şeye "kesin yalan" demek (Güvenilir İçeriği Yanlış Reddetme / Yanlış Alarm) doğru bir sürüş değildir: Doğal ışık, sade nesnel dil ve resmî kurum kaynağı birlikte varsa akışa güvenle devam edebilirsin. İncelediğin paylaşımda bu üç işaretten hangisi var?';
     }
     return '3 Değer Filtresi ve Dijital Direksiyon Koçun burada! Karşılaştığın durumu birlikte şu üç süzgeçten geçirelim: 1) Doğruluk (kanıtı var mı?), 2) Saygı & Mahremiyet (kimseyi incitir mi?), 3) Sorumluluk (sınıfımda/toplumda sonucu ne olur?). Sen bu üç sorudan hangisine "dikkat" yanıtını veriyorsun?';
   }
   return 'Harika bir soru! Dijital Ehliyet 101’de Çifte Kalkan (15 yaş yasal düzenlemesi + bilişsel kalkan) ve 3 Değer Filtresiyle kanıt arayabilirsin. Hangi adımı inceleyelim?';
 }
 
-export async function askSocraticGuide({ message, mode = 'kavram', detectiveCode = 'GUEST', history = [] }) {
+export async function askSocraticGuide({ message, mode = 'kavram', detectiveCode = 'GUEST', history = [], role = null }) {
+  const pathname = typeof window !== 'undefined' && window.location ? window.location.pathname : '';
+  const activeLockRoute = getActiveMeasurementAiLock();
+  const blockCheck = isAiGuideBlocked({ pathname, activeLockRoute, role });
+  if (blockCheck.blocked) {
+    return {
+      mode: 'blocked-measurement',
+      quota: getDailyAiQuota(detectiveCode),
+      reply: blockCheck.reason,
+    };
+  }
+
   const quota = getDailyAiQuota(detectiveCode);
   if (quota.remaining <= 0) {
     return {
