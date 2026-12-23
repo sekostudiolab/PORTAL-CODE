@@ -14,7 +14,7 @@ export const MODUL1_WARMUP = {
   countdownSeconds: 5,
   frameA: {
     id: 'kare_a',
-    label: 'Kare A — Doğal Abant Gölü',
+    label: 'Kare A — Abant Gölü',
     imageUrl: '/media/modul1/modul1-1a-abant-dogal.jpg',
     isTrap: false,
     feedback:
@@ -22,7 +22,7 @@ export const MODUL1_WARMUP = {
   },
   frameB: {
     id: 'kare_b',
-    label: 'Kare B — Parlak Gün Batımı Gölü',
+    label: 'Kare B — Abant Gölü',
     imageUrl: '/media/modul1/modul1-1b-abant-tuzak.jpg',
     isTrap: true,
     feedback:
@@ -662,15 +662,15 @@ export const MODUL1_CLOSING = {
       isCorrect: true,
     },
     {
+      id: 'val-begeni',
+      label: 'Görsel Estetik Önceliği: Fotoğraf çok beğenildiği ve etkileyici göründüğü için doğruluğunu araştırmadan paylaşabilirim.',
+      isCorrect: false,
+      warning: 'Hatırla! Güzel görünmesi doğru olduğu anlamına gelmez; bu Algoritmik Göz Kamaşmasıdır!',
+    },
+    {
       id: 'val-miras',
       label: 'Kültürel ve Doğal Mirasa Saygı: Tarihimizin ve ülkemizin gerçek doğasının sahte görüntülerle çarpıtılmasına izin vermem.',
       isCorrect: true,
-    },
-    {
-      id: 'val-begeni',
-      label: 'Çok Beğeni Alma İsteği: Fotoğraf çok güzel görünüyorsa doğru olup olmadığı önemli değildir.',
-      isCorrect: false,
-      warning: 'Hatırla! Güzel görünmesi doğru olduğu anlamına gelmez; bu Algoritmik Göz Kamaşmasıdır!',
     },
   ],
   reflectionPrompt: 'Modül 1’de seni en çok şaşırtan gizli hata hangisiydi? Kısaca 1 cümleyle yaz:',

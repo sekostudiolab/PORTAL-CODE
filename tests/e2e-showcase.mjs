@@ -540,7 +540,7 @@ async function run() {
     await cdp.waitForText('Modül 1: Sentetik Bellek ve Eko-Serap Laboratuvarı');
 
     // Step 1: Warmup pick
-    await cdp.clickButtonByText('Kare B — Parlak Gün Batımı Gölü');
+    await cdp.clickButtonByText('Kare B — Abant Gölü');
     await cdp.waitForText('Algoritmik Göz Kamaşması Yakalandı!');
     await cdp.clickButtonByText('Etkinlik 1.2: Sentetik Bellek (4 Tarih Vakası) Bölümüne Geç');
 

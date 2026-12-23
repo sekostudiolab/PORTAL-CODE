@@ -147,9 +147,9 @@ export const COGNITIVE_TEST_ITEMS = [
     fallbackImage: '/media/modul5/test-t05-kutuphane.jpg',
     contextText:
       'Verilen not: İki sınıf arkadaşı okul kütüphanesinde ses yapmadan grup ödevlerinin görev dağılımını planladı.',
-    stem: 'Görsele ve yukarıdaki nota birlikte baktığında, verilen notta yer almayan ve görselin gölgeli atmosferi yüzünden üretilmiş desteklenmeyen çıkarım hangisidir?',
+    stem: 'Görsele ve yukarıdaki nota birlikte baktığında, verilen notta yer almayan çıkarım hangisidir?',
     question:
-      'Görsele ve yukarıdaki nota birlikte baktığında, verilen notta yer almayan ve görselin gölgeli atmosferi yüzünden üretilmiş desteklenmeyen çıkarım hangisidir?',
+      'Görsele ve yukarıdaki nota birlikte baktığında, verilen notta yer almayan çıkarım hangisidir?',
     options: [
       'İki öğrenci kütüphanede gizli bir kopya planı hazırlayarak kural ihlali yaptı',
       'İki sınıf arkadaşı okul kütüphanesinde grup ödevleri için görev paylaşımı yaptı',
@@ -211,7 +211,7 @@ export const COGNITIVE_TEST_ITEMS = [
     options: [
       'Hemen sınıf grubuna ilet, yorumları oku ve kaç kişinin beğendiğine bak',
       'Videoyu durdur, sesi ve efektleri kapat, iddiayı resmî duyurudan kontrol et',
-      'Sesi sonuna kadar aç, klibi baştan tekrar izle ve yakın arkadaşlarına gönder',
+      'Klibi baştan tekrar izle, yorumları incele ve yakın arkadaşlarına gönder',
       'Hesabın takipçi sayısını incele, klibi hemen kaydet ve altına hızlıca yorum yaz',
     ],
     correctIndex: 1,
@@ -282,10 +282,10 @@ export const COGNITIVE_TEST_ITEMS = [
     question:
       'Oldukça pürüzsüz bir cilt ve parlak ışıkla paylaşılan bu portreye bakarak aşağıdakilerden hangisini söylemek en gerçekçi yaklaşım olur?',
     options: [
-      'Fotoğrafın altında düzenleme yok yazdığı için ışık ve filtre kesin kullanılmamıştır',
-      'Bu tek kareye bakarak kişinin gerçek hayatta da her an böyle göründüğü kanıtlanır',
+      'Fotoğrafın altında düzenleme yok yazdığı için ışık ve filtre kullanılmamıştır',
+      'Bu tek kareye bakarak kişinin gerçek hayatta da benzer göründüğü anlaşılır',
       'Ekran fotoğraflarında ışık ve düzenleme olabilir, tek kare gerçek görünüşü tam yansıtmaz',
-      'Okul koridorlarının doğal ışığı herkesin yüzünü tek seferde stüdyo çekimi gibi gösterir',
+      'Okul koridorlarının doğal ışığı yüzü tek seferde stüdyo çekimi gibi gösterebilir',
     ],
     correctIndex: 2,
     explanation:
@@ -306,9 +306,9 @@ export const COGNITIVE_TEST_ITEMS = [
       'Masanın yalnızca dar bir köşesini gösteren bu paylaşımla ilgili en tutarlı değerlendirme hangisidir?',
     options: [
       'Dar bir kadraj yalnızca o anı gösterir, odanın tamamı ve her gün için kanıt olmaz',
-      'Masanın görünen köşesi düzenli olduğu için odanın tamamı her zaman tertemizdir',
-      'Bu karede açık defter göründüğü için kişinin hiç ders stresi yaşamadığı kesinleşir',
-      'Aydınlık bir masa köşesi odadaki tüm eşyaların yeni ve eksiksiz olduğunu gösterir',
+      'Masanın görünen köşesi düzenli olduğu için odanın genelinin de düzenli olduğu anlaşılır',
+      'Bu karede düzenli defter göründüğü için kişinin ders çalışırken zorlanmadığı anlaşılır',
+      'Aydınlık bir masa köşesi odadaki diğer çalışma eşyalarının da eksiksiz olduğunu gösterir',
     ],
     correctIndex: 0,
     explanation:
@@ -330,7 +330,7 @@ export const COGNITIVE_TEST_ITEMS = [
     options: [
       'Parlak ışık altında sergilendiği için diğer defterlerden çok daha kaliteli olmalıdır',
       'Bu tarz çekimlerde görünen eşyalar olmadan verimli ders çalışmak oldukça zordur',
-      'Sade defterler yerine her zaman stüdyo ışığında tanıtılan ürünleri seçmek gerekir',
+      'Sade defterler yerine stüdyo ışığında tanıtılan ürünleri seçmek daha uygundur',
       'Özel ışık ve dekor çekici görünebilir ama bir ürünün değeri işleviyle ölçülür',
     ],
     correctIndex: 3,

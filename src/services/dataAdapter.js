@@ -971,6 +971,14 @@ export function ensureSeeded() {
           };
           changed = true;
         }
+        if (next.detective_code === 'DK-A001' && next.role === 'admin') {
+          const envAdminPin = String(ENV.VITE_ADMIN_PIN || '').trim();
+          const expectedAdminHash = envAdminPin ? hashPin(envAdminPin) : null;
+          if (next.pin_hash !== expectedAdminHash) {
+            next = { ...next, pin_hash: expectedAdminHash };
+            changed = true;
+          }
+        }
         return next;
       });
       if (changed) {
@@ -1289,6 +1297,11 @@ export async function loginStudent({ detectiveCode, pin }) {
     try {
       const { data, error } = await supabase.from('students').select('*').eq('detective_code', code).maybeSingle();
       if (!error && data) {
+        if (data.role === 'admin' && !data.pin_hash) {
+          throw new Error(
+            'Yönetici PIN kodu (VITE_ADMIN_PIN) bu ortamda tanımlanmamış. Lütfen .env dosyasında VITE_ADMIN_PIN değerini ayarlayıp uygulamayı yeniden başlatın.'
+          );
+        }
         if (!data.pin_hash || data.pin_hash !== expectedHash) {
           throw new Error('Girdiğin 4 haneli PIN kodu eşleşmedi. Tekrar dene.');
         }
@@ -1303,6 +1316,11 @@ export async function loginStudent({ detectiveCode, pin }) {
   const found = students.find((s) => s.detective_code === code);
   if (!found) {
     throw new Error('Bu Dedektif Kodu kayıtlı değil. Kodunu kontrol et veya yeni kayıt oluştur.');
+  }
+  if (found.role === 'admin' && !found.pin_hash) {
+    throw new Error(
+      'Yönetici PIN kodu (VITE_ADMIN_PIN) bu ortamda tanımlanmamış. Lütfen .env dosyasında VITE_ADMIN_PIN değerini ayarlayıp uygulamayı yeniden başlatın.'
+    );
   }
   if (!found.pin_hash || found.pin_hash !== expectedHash) {
     throw new Error('Girdiğin 4 haneli PIN kodu eşleşmedi. Tekrar dene.');

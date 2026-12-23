@@ -98,6 +98,12 @@ export default function AssessmentBattery({ mode = 'pre' }) {
     }
   }, [stage, qIndex, isPost]);
 
+  useEffect(() => {
+    return () => {
+      clearActiveMeasurementAiLock();
+    };
+  }, []);
+
   const currentItem = COGNITIVE_TEST_ITEMS[qIndex] || COGNITIVE_TEST_ITEMS[0];
   const likertCount = Object.keys(likertAnswers).length;
 
@@ -415,13 +421,13 @@ export default function AssessmentBattery({ mode = 'pre' }) {
               <div
                 className={
                   isFullscreen
-                    ? 'rounded-xl bg-slate-900 border border-blue-500/40 px-3 py-1.5 text-[11px] text-slate-100'
-                    : 'rounded-2xl bg-blue-50 border border-blue-200 p-3.5 text-xs sm:text-sm text-slate-900'
+                    ? 'rounded-xl bg-slate-900 border border-slate-700 px-3 py-1.5 text-[11px] text-slate-100'
+                    : 'rounded-2xl bg-slate-50 border border-slate-200 p-3.5 text-xs sm:text-sm text-slate-900'
                 }
               >
                 <span
                   className={`font-bold text-[10px] uppercase block mb-0.5 ${
-                    isFullscreen ? 'text-cyan-300' : 'text-shield-blue'
+                    isFullscreen ? 'text-slate-300' : 'text-slate-600'
                   }`}
                 >
                   Bağlam / Bilgi Notu

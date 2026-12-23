@@ -300,10 +300,10 @@ export function getModule2SceneDataUrl(caseId, tone = 'neutral') {
 
 export function drawModule4GlareOnCanvas(ctx, width, height, caseId) {
   const configs = {
-    'm4-vaka-1': { bg1: '#fef3c7', bg2: '#f59e0b', badge: '52.4K BEĞENİ', title: 'KUSURSUZ SABAH MASASI ✨' },
-    'm4-vaka-2': { bg1: '#a5f3fc', bg2: '#0284c7', badge: '98.1K BEĞENİ', title: 'ISSIZ TROPİK CENNET 🌴' },
-    'm4-vaka-3': { bg1: '#fbcfe8', bg2: '#db2777', badge: '74.8K BEĞENİ', title: 'SINIRSIZ YENİ DOLAP 🛍️' },
-    'm4-vaka-4': { bg1: '#fed7aa', bg2: '#ea580c', badge: '63.0K BEĞENİ', title: '12 ÇEŞİT KUSURSUZ SOFRA ✨' },
+    'm4-vaka-1': { bg1: '#fef3c7', bg2: '#f59e0b', badge: '52.4K BEĞENİ', title: 'KUSURSUZ SABAH MASASI' },
+    'm4-vaka-2': { bg1: '#a5f3fc', bg2: '#0284c7', badge: '98.1K BEĞENİ', title: 'ISSIZ TROPİK CENNET' },
+    'm4-vaka-3': { bg1: '#fbcfe8', bg2: '#db2777', badge: '74.8K BEĞENİ', title: 'SINIRSIZ YENİ DOLAP' },
+    'm4-vaka-4': { bg1: '#fed7aa', bg2: '#ea580c', badge: '63.0K BEĞENİ', title: '12 ÇEŞİT KUSURSUZ SOFRA' },
   };
   const cfg = configs[caseId] || configs['m4-vaka-1'];
 

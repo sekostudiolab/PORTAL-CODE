@@ -5,6 +5,8 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 import { COGNITIVE_TEST_ITEMS, DEPRIVATION_LIKERT_ITEMS } from '../src/data/assessmentData.js';
+import { MODULE2_CASES } from '../src/data/modul2Data.js';
+import { MODULE3_CASES } from '../src/data/modul3Data.js';
 import { MODUL5_STOPS } from '../src/data/modul5Data.js';
 import { PROMPT_LOGBOOK_ENTRIES } from '../src/data/promptLogbookData.js';
 
@@ -165,4 +167,72 @@ test('MED-01: all non-empty media references in assessmentData.js and modul5Data
     .filter((f) => /\.(jpg|mp4)$/i.test(f));
   console.log(`[MED-01] modul5/ on disk: ${actualModul5Files.length} files | referenced active paths: ${referenced.size} | missing active paths: ${missing.length}`);
   assert.deepEqual(missing, [], `Missing media file(s): ${JSON.stringify(missing)}`);
+});
+
+test('Tarafsızlık: zero Unicode emojis across src/ directory', () => {
+  const walk = (dir) =>
+    fs.readdirSync(dir, { withFileTypes: true }).flatMap((entry) => {
+      const full = path.join(dir, entry.name);
+      return entry.isDirectory() ? walk(full) : [full];
+    });
+  const srcFiles = walk(path.join(PROJECT_ROOT, 'src')).filter((f) => /\.(js|jsx)$/.test(f));
+  const emojiRe = /\p{Extended_Pictographic}/gu;
+  const hits = [];
+  for (const file of srcFiles) {
+    const text = fs.readFileSync(file, 'utf8');
+    const matches = text.match(emojiRe);
+    if (matches) {
+      hits.push({ file: path.relative(PROJECT_ROOT, file), matches: [...new Set(matches)] });
+    }
+  }
+  assert.deepEqual(hits, [], `Unexpected emojis in src/: ${JSON.stringify(hits)}`);
+});
+
+test('Tarafsızlık: Module 5 exam options are visually and linguistically uniform without Zap icon or exclamation cues', () => {
+  const examSrc = fs.readFileSync(
+    path.join(PROJECT_ROOT, 'src', 'components', 'modul5', 'DigitalDrivingExam.jsx'),
+    'utf8'
+  );
+  assert.equal(/<Zap\b/.test(examSrc), false, 'DigitalDrivingExam must not render Zap lightning icon');
+  assert.equal(/from-amber-50 to-rose-50/.test(examSrc), false, 'Choice buttons must not use amber/rose gradient');
+  assert.equal(/border-amber-400/.test(examSrc), false, 'Choice buttons must not use distinct amber border');
+
+  for (const stop of MODUL5_STOPS) {
+    assert.equal(
+      stop.impulseTrapLabel.includes('!'),
+      false,
+      `${stop.id} impulseTrapLabel must not contain exclamation mark`
+    );
+    for (const opt of stop.options) {
+      assert.equal(
+        opt.label.includes('!'),
+        false,
+        `${stop.id} option ${opt.id} must not contain exclamation mark`
+      );
+    }
+  }
+});
+
+test('Tarafsızlık: Module 3 segments have no exclamation cues, balanced fallacy key, and Module 2 varies true-item position', () => {
+  for (const v of MODULE3_CASES) {
+    for (const seg of v.segments) {
+      assert.equal(seg.text.includes('!'), false, `${v.id} segment ${seg.id} must not contain exclamation mark`);
+    }
+  }
+
+  const m3Counts = [0, 0, 0, 0];
+  for (const v of MODULE3_CASES) {
+    m3Counts[v.fallacyQuestion.correctIndex] += 1;
+  }
+  assert.ok(m3Counts.every((c) => c >= 1 && c <= 2), `Module 3 key distribution unbalanced: ${JSON.stringify(m3Counts)}`);
+
+  const m3Stats = computeLengthStats(
+    MODULE3_CASES,
+    (v) => v.fallacyQuestion.options,
+    (v) => v.fallacyQuestion.correctIndex
+  );
+  assert.ok(m3Stats.uniqueLongest <= 2, `Module 3 uniqueLongest too high: ${m3Stats.uniqueLongest}`);
+
+  const m2TruePositions = MODULE2_CASES.map((sc) => sc.falseMemoryItems.findIndex((it) => it.inText));
+  assert.ok(new Set(m2TruePositions).size >= 3, `Module 2 inText positions should vary: ${JSON.stringify(m2TruePositions)}`);
 });

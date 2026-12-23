@@ -111,7 +111,7 @@ export const MODULE3_CASES = [
     segments: [
       {
         id: 'v1-s1',
-        text: 'Öğretmenler bunu sizden gizliyor!',
+        text: 'Öğretmenler bunu sizden gizliyor.',
         isFallacy: true,
         reason: 'Gizli bilgi kancası: İzleyicide merak ve güvensizlik uyandırır.',
       },
@@ -123,25 +123,25 @@ export const MODULE3_CASES = [
       },
       {
         id: 'v1-s3',
-        text: 'Sadece bu neon mavi kalemle yazanların sınav notu otomatik olarak 20 puan artıyor!',
+        text: 'Sadece bu neon mavi kalemle yazanların sınav notu otomatik olarak 20 puan artıyor.',
         isFallacy: true,
         reason: 'Sahte Neden-Sonuç: Kalem rengiyle sınav notu arasında hiçbir bilimsel bağ yoktur.',
       },
       {
         id: 'v1-s4',
-        text: 'Hiç çalışmana gerek yok, bu kalemi hemen al!',
+        text: 'Hiç çalışmana gerek yok, bu kalemi hemen al.',
         isFallacy: true,
         reason: 'Emeksiz mucize vaadi ve acele tüketim baskısı.',
       },
     ],
     fallacyQuestion: {
       options: [
-        'Sahte Neden-Sonuç (Batıl İlişkilendirme)',
-        'Korkuya Başvurma ve Komplo',
+        'Korkuya Başvurma',
+        'Sahte Neden-Sonuç',
         'Çoğunluğa Başvurma',
         'Yanlış Otorite',
       ],
-      correctIndex: 0,
+      correctIndex: 1,
     },
     debunkCard: {
       title: 'Kalem Rengi Değil, Emek ve Anlama Not Kazandırır!',
@@ -172,20 +172,20 @@ export const MODULE3_CASES = [
     ],
     segments: [
       {
-        id: 'v2-s1',
-        text: 'Son 10 saniye, acele etmezsen bedava 10.000 oyun elması hakkın siliniyor!',
-        isFallacy: true,
-        reason: 'Yapay Aciliyet Baskısı: Beyni sıkıştırıp düşünmeden tıklatmayı hedefler.',
-      },
-      {
         id: 'v2-s2',
         text: 'Birçok çocuk boş zamanlarında dijital oyun oynamayı sever.',
         isFallacy: false,
         reason: 'Genel ve zararsız bir bilgidir.',
       },
       {
+        id: 'v2-s1',
+        text: 'Son 10 saniye, acele etmezsen bedava 10.000 oyun elması hakkın siliniyor.',
+        isFallacy: true,
+        reason: 'Yapay Aciliyet Baskısı: Beyni sıkıştırıp düşünmeden tıklatmayı hedefler.',
+      },
+      {
         id: 'v2-s3',
-        text: 'Sadece ilk 50 kişiye açık bu gizli bağlantıya hemen tıklayıp hesap şifreni yaz!',
+        text: 'Sadece ilk 50 kişiye açık bu gizli bağlantıya hemen tıklayıp hesap şifreni yaz.',
         isFallacy: true,
         reason: 'Yapay Kıtlık ve Şifre Avcılığı (Oltalama): Güvenilir hiçbir oyun dış bağlantıdan şifre istemez.',
       },
@@ -193,11 +193,11 @@ export const MODULE3_CASES = [
     fallacyQuestion: {
       options: [
         'Sahte Neden-Sonuç',
-        'Yapay Aciliyet ve Kıtlık Baskısı',
         'Çoğunluğa Başvurma',
         'Yanlış Otorite',
+        'Yapay Aciliyet ve Kıtlık',
       ],
-      correctIndex: 1,
+      correctIndex: 3,
     },
     debunkCard: {
       title: 'Seni Saniyeler İçinde Aceleye Getiren Ekran Tuzaktır!',
@@ -229,9 +229,15 @@ export const MODULE3_CASES = [
     segments: [
       {
         id: 'v3-s1',
-        text: 'Bilim insanları bu karışımı görünce şok oldu!',
+        text: 'Bilim insanları bu karışımı görünce şok oldu.',
         isFallacy: true,
         reason: 'Abartılı şok kancası: Hangi bilim insanı olduğu belli değil.',
+      },
+      {
+        id: 'v3-s3',
+        text: 'Her gece yatmadan önce şekerli gazozun içine limon sıkan çocuklar bir ayda 10 santim uzuyor.',
+        isFallacy: true,
+        reason: 'Kanıtsız Mucize İddiası: Şekerli gazoz boy uzatmaz, aksine diş ve mide sağlığına zarar verir.',
       },
       {
         id: 'v3-s2',
@@ -240,14 +246,8 @@ export const MODULE3_CASES = [
         reason: 'Bilimsel olarak doğru ve güvenilir bir sağlık bilgisidir.',
       },
       {
-        id: 'v3-s3',
-        text: 'Her gece yatmadan önce şekerli gazozun içine limon sıkan çocuklar bir ayda 10 santim uzuyor!',
-        isFallacy: true,
-        reason: 'Kanıtsız Mucize İddiası: Şekerli gazoz boy uzatmaz, aksine diş ve mide sağlığına zarar verir.',
-      },
-      {
         id: 'v3-s4',
-        text: 'İsimleri gizli uzmanlar bunu onayladı, hemen dene!',
+        text: 'İsimleri gizli uzmanlar bunu onayladı, hemen dene.',
         isFallacy: true,
         reason: 'Anonim/Sahte Otorite: Adı ve kurumu belli olmayan uzman kanıt sayılmaz.',
       },
@@ -256,8 +256,8 @@ export const MODULE3_CASES = [
       options: [
         'Çoğunluğa Başvurma',
         'Korkuya Başvurma',
-        'Kanıtsız Mucize ve Anonim Otorite',
-        'Yapay Aciliyet',
+        'Kanıtsız Mucize İddiası',
+        'Yapay Aciliyet ve Kıtlık',
       ],
       correctIndex: 2,
     },
@@ -291,7 +291,7 @@ export const MODULE3_CASES = [
     segments: [
       {
         id: 'v4-s1',
-        text: 'Hâlâ eski sade çantanı mı takıyorsun, çok geri kaldın!',
+        text: 'Hâlâ eski sade çantanı mı takıyorsun, çok geri kaldın.',
         isFallacy: true,
         reason: 'Utandırma ve dışlanma baskısı kurarak ihtiyaç dışı tüketime iter.',
       },
@@ -303,23 +303,23 @@ export const MODULE3_CASES = [
       },
       {
         id: 'v4-s3',
-        text: 'Sınıftaki neredeyse herkes bu pahalı ışıklı çantayı aldı!',
+        text: 'Sınıftaki neredeyse herkes bu pahalı ışıklı çantayı aldı.',
         isFallacy: true,
         reason: 'Abartılı çoğunluk iddiasıyla akran baskısı oluşturur.',
       },
       {
         id: 'v4-s4',
-        text: 'Milyonlarca kişi aldığına göre kesinlikle en iyisi budur, sen de hemen aldır!',
+        text: 'Milyonlarca kişi aldığına göre kesinlikle en iyisi budur, sen de hemen aldır.',
         isFallacy: true,
         reason: 'Çoğunluğa Başvurma (Sürü Psikolojisi): Bir ürünün çok satılması senin ihtiyacın olduğunu kanıtlamaz.',
       },
     ],
     fallacyQuestion: {
       options: [
-        'Çoğunluğa Başvurma (Sürü Psikolojisi)',
-        'Korkuya Başvurma ve Komplo',
+        'Çoğunluğa Başvurma',
+        'Korkuya Başvurma',
         'Sahte Neden-Sonuç',
-        'Yapay Aciliyet',
+        'Yapay Aciliyet ve Kıtlık',
       ],
       correctIndex: 0,
     },
@@ -353,9 +353,15 @@ export const MODULE3_CASES = [
     segments: [
       {
         id: 'v5-s1',
-        text: 'Teknoloji şirketleri bu korkunç gerçeği senden gizliyor!',
+        text: 'Teknoloji şirketleri bu korkunç gerçeği senden gizliyor.',
         isFallacy: true,
         reason: 'Komplo ve gizli tehlike çerçevelemesiyle korku uyandırır.',
+      },
+      {
+        id: 'v5-s3',
+        text: 'Gece odanda açık kalan ekranlar görünmez lazerle rüyalarını filme alıp internete yüklüyor.',
+        isFallacy: true,
+        reason: 'Bilimsel olarak imkânsız korku uydurması.',
       },
       {
         id: 'v5-s2',
@@ -365,14 +371,8 @@ export const MODULE3_CASES = [
           'Tebrikler, bunu seçmediysen harika! Bu cümle bilimsel olarak doğru bir sağlık bilgisidir; yalanı inandırıcı kılmak için araya gizlenmiştir.',
       },
       {
-        id: 'v5-s3',
-        text: 'Gece odanda açık kalan ekranlar görünmez lazerle rüyalarını filme alıp internete yüklüyor!',
-        isFallacy: true,
-        reason: 'Bilimsel olarak imkânsız korku uydurması.',
-      },
-      {
         id: 'v5-s4',
-        text: 'Korkunç tehlikeyi durdurmak için bu videoyu hemen 10 arkadaşına gönder!',
+        text: 'Korkunç tehlikeyi durdurmak için bu videoyu hemen 10 arkadaşına gönder.',
         isFallacy: true,
         reason: 'Korku yoluyla zincir paylaşım ve etkileşim toplama tuzağı.',
       },
@@ -380,11 +380,11 @@ export const MODULE3_CASES = [
     fallacyQuestion: {
       options: [
         'Çoğunluğa Başvurma',
-        'Korkuya Başvurma ve Komplo Safsatası',
         'Sahte Neden-Sonuç',
-        'Kanıtsız Mucize',
+        'Kanıtsız Mucize İddiası',
+        'Korkuya Başvurma ve Komplo',
       ],
-      correctIndex: 1,
+      correctIndex: 3,
     },
     debunkCard: {
       title: 'Yalanların Arasına Bazen Küçük Bir Doğru Bilgi Saklanır!',
@@ -415,39 +415,39 @@ export const MODULE3_CASES = [
     ],
     segments: [
       {
-        id: 'v6-s1',
-        text: 'Okuldaki tarih kitaplarının hepsi yalan söylüyor!',
-        isFallacy: true,
-        reason: 'Kanıt göstermeden güvenilir bilimsel kaynaklara saldıran sansasyonel kanca.',
-      },
-      {
         id: 'v6-s2',
         text: 'Mısır piramitleri binlerce yıl önce büyük kireçtaşı bloklarla inşa edilmiştir.',
         isFallacy: false,
         reason: 'Arkeolojik olarak doğrulanmış nesnel bir tarih bilgisidir.',
       },
       {
+        id: 'v6-s1',
+        text: 'Okuldaki tarih kitaplarının hepsi yalan söylüyor.',
+        isFallacy: true,
+        reason: 'Kanıt göstermeden güvenilir bilimsel kaynaklara saldıran sansasyonel kanca.',
+      },
+      {
         id: 'v6-s3',
-        text: 'Benim 3 milyon takipçim var, bana güvenin; eski insanlar bu ağır taşları taşıyamazdı, demek ki piramitleri kesinlikle uzaylılar yaptı!',
+        text: 'Benim 3 milyon takipçim var, bana güvenin; eski insanlar bu ağır taşları taşıyamazdı, demek ki piramitleri kesinlikle uzaylılar yaptı.',
         isFallacy: true,
         reason:
           'Yanlış Otorite (takipçi sayısı uzmanlık değildir) + Cehalete Başvurma ("nasıl yapıldığını bilmiyorum, o halde uzaylı yapmıştır").',
       },
       {
         id: 'v6-s4',
-        text: 'Bilim insanları bu sırrı bilerek gizliyor!',
+        text: 'Bilim insanları bu sırrı bilerek gizliyor.',
         isFallacy: true,
         reason: 'Kanıtsız komplo iddiası.',
       },
     ],
     fallacyQuestion: {
       options: [
-        'Yanlış Otorite ve Cehalete Başvurma',
         'Yapay Aciliyet ve Kıtlık',
+        'Yanlış Otorite İddiası',
         'Çoğunluğa Başvurma',
         'Sahte Neden-Sonuç',
       ],
-      correctIndex: 0,
+      correctIndex: 1,
     },
     debunkCard: {
       title: 'Milyonlarca Takipçi, Tarih veya Bilim Uzmanlığı Demek Değildir!',
@@ -471,28 +471,22 @@ export const MODUL3_MATCHING = {
   ],
   cards: [
     {
-      id: 'm3-k1',
-      text: 'Sadece bu neon mavi kalemle yazanların sınav notu otomatik 20 puan artıyor!',
-      box: 'mucize',
-      feedback: 'Doğru! İlgisiz iki şey arasında kurulan Sahte Neden-Sonuç safsatasıdır.',
-    },
-    {
-      id: 'm3-k2',
-      text: 'Her gece limonlu gazoz içenler 1 ayda 10 santim uzuyor, bilim insanları şokta!',
-      box: 'mucize',
-      feedback: 'Tam isabet! Kaynağı olmayan Kanıtsız Mucize ve Anonim Otorite tuzağıdır.',
-    },
-    {
       id: 'm3-k3',
       text: 'Son 10 saniye! Hemen tıklayıp şifreni yazmazsan bedava 10.000 elmas siliniyor!',
       box: 'aciliyet_korku',
       feedback: 'Harika! Düşünmeni engellemek için kurgulanmış Yapay Aciliyet ve oltalama tuzağıdır.',
     },
     {
-      id: 'm3-k4',
-      text: 'Gece açık kalan ekranlar lazerle rüyalarını kaydediyor, hemen 10 arkadaşına at!',
-      box: 'aciliyet_korku',
-      feedback: 'Doğru! Korku ve komplo yoluyla zincir paylaşım yaptırmaya çalışıyor.',
+      id: 'm3-k1',
+      text: 'Sadece bu neon mavi kalemle yazanların sınav notu otomatik 20 puan artıyor!',
+      box: 'mucize',
+      feedback: 'Doğru! İlgisiz iki şey arasında kurulan Sahte Neden-Sonuç safsatasıdır.',
+    },
+    {
+      id: 'm3-k6',
+      text: 'Benim 3 milyon takipçim var, bana güvenin; piramitleri kesinlikle uzaylılar yaptı!',
+      box: 'otorite',
+      feedback: 'Mükemmel! Takipçi sayısını bilimsel uzmanlık gibi sunan Yanlış Otorite safsatasıdır.',
     },
     {
       id: 'm3-k5',
@@ -501,10 +495,16 @@ export const MODUL3_MATCHING = {
       feedback: 'Bravo! Sürü psikolojisiyle ihtiyaç dışı tüketime yönlendiren Çoğunluğa Başvurma safsatasıdır.',
     },
     {
-      id: 'm3-k6',
-      text: 'Benim 3 milyon takipçim var, bana güvenin; piramitleri kesinlikle uzaylılar yaptı!',
-      box: 'otorite',
-      feedback: 'Mükemmel! Takipçi sayısını bilimsel uzmanlık gibi sunan Yanlış Otorite safsatasıdır.',
+      id: 'm3-k2',
+      text: 'Her gece limonlu gazoz içenler 1 ayda 10 santim uzuyor, bilim insanları şokta!',
+      box: 'mucize',
+      feedback: 'Tam isabet! Kaynağı olmayan Kanıtsız Mucize ve Anonim Otorite tuzağıdır.',
+    },
+    {
+      id: 'm3-k4',
+      text: 'Gece açık kalan ekranlar lazerle rüyalarını kaydediyor, hemen 10 arkadaşına at!',
+      box: 'aciliyet_korku',
+      feedback: 'Doğru! Korku ve komplo yoluyla zincir paylaşım yaptırmaya çalışıyor.',
     },
   ],
 };
@@ -525,7 +525,7 @@ export const MODUL3_CLOSING = {
     },
     {
       id: 'm3-val-celdirici',
-      label: 'Hızlı Tepki Yarışı: İlk 3 saniyede heyecanlandıysam hemen paylaşırım.',
+      label: 'Hızlı Paylaşım Refleksi: Önemli veya acil görünen bir uyarıyı başkaları geri kalmasın diye incelemeden iletebilirim.',
       isCorrect: false,
       warning:
         'Hatırla! İlk 3 saniyede acele ettiren ekranlar beyninde Bilişsel Sıkışma yaratmak istiyordur. Önce Sabitle!',

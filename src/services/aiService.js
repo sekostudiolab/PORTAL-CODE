@@ -122,25 +122,33 @@ export async function askSocraticGuide({ message, mode = 'kavram', detectiveCode
   }
 
   let result;
-  try {
-    const response = await fetch('/api/chat', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ message, mode, detectiveCode, history }),
-    });
-    const data = await response.json();
-    if (!response.ok || data.fallback || !data.reply) {
-      throw new Error('Fallback moduna geç');
-    }
-    result = {
-      reply: data.reply,
-      mode: data.mode || 'gemini-2.5-flash',
-    };
-  } catch {
+  const isOffline = typeof navigator !== 'undefined' && navigator.onLine === false;
+  if (isOffline) {
     result = {
       reply: buildSmartDemoReply(message, mode),
       mode: 'demo-simulation',
     };
+  } else {
+    try {
+      const response = await fetch('/api/chat', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ message, mode, detectiveCode, history }),
+      });
+      const data = await response.json();
+      if (!response.ok || data.fallback || !data.reply) {
+        throw new Error('Fallback moduna geç');
+      }
+      result = {
+        reply: data.reply,
+        mode: data.mode || 'gemini-2.5-flash',
+      };
+    } catch {
+      result = {
+        reply: buildSmartDemoReply(message, mode),
+        mode: 'demo-simulation',
+      };
+    }
   }
 
   const nextQuota = incrementDailyAiQuota(detectiveCode);

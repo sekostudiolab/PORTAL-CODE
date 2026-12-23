@@ -342,7 +342,7 @@ export default function EvidenceMagnifier({
               onClick={() => handleFirstGlance('evet_gercek')}
               className={`rounded-xl px-3.5 py-2 text-xs sm:text-sm font-bold border transition ${
                 firstGlance?.choice === 'evet_gercek'
-                  ? 'border-amber-500 bg-amber-100 text-amber-950'
+                  ? 'border-shield-blue bg-blue-50 text-shield-blue'
                   : 'border-slate-300 bg-white text-slate-800 hover:bg-slate-100 disabled:opacity-50'
               }`}
             >
@@ -354,7 +354,7 @@ export default function EvidenceMagnifier({
               onClick={() => handleFirstGlance('hayir_supheli')}
               className={`rounded-xl px-3.5 py-2 text-xs sm:text-sm font-bold border transition ${
                 firstGlance?.choice === 'hayir_supheli'
-                  ? 'border-emerald-500 bg-emerald-100 text-emerald-950'
+                  ? 'border-shield-blue bg-blue-50 text-shield-blue'
                   : 'border-slate-300 bg-white text-slate-800 hover:bg-slate-100 disabled:opacity-50'
               }`}
             >

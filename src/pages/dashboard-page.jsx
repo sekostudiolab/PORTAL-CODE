@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import {
   ArrowRight,
@@ -44,7 +44,13 @@ import { getActiveMeasurementAiLock } from '../utils/aiAccessPolicy';
 function DashboardContent() {
   const { user, role, getModuleLockStatus, updateAvatarGender } = useAuth();
   const [chartType, setChartType] = useState('radar');
-  const activeMeasurementAiLock = getActiveMeasurementAiLock();
+  const [activeMeasurementAiLock, setActiveMeasurementAiLock] = useState(() =>
+    getActiveMeasurementAiLock()
+  );
+
+  useEffect(() => {
+    setActiveMeasurementAiLock(getActiveMeasurementAiLock());
+  }, []);
   const isAiBlockedForUser = Boolean(activeMeasurementAiLock && role !== 'admin');
 
   const completed = Array.isArray(user?.completed_modules) ? user.completed_modules : [];

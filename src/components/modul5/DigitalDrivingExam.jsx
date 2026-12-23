@@ -7,7 +7,6 @@ import {
   Flag,
   RotateCcw,
   ShieldCheck,
-  Zap,
 } from 'lucide-react';
 import SmartModuleImage from '../common/smart-module-image';
 import DualLayerHookVideo from '../common/dual-layer-hook-video';
@@ -19,6 +18,18 @@ import { useScrollTopOnChange } from '../../hooks/useScrollTopOnChange';
 import { clearActiveMeasurementAiLock, setActiveMeasurementAiLock } from '../../utils/aiAccessPolicy';
 
 const OPTION_LETTERS = ['A', 'B', 'C', 'D'];
+const IMPULSE_SLOT_BY_STOP = {
+  D1: 0,
+  D2: 3,
+  D3: 1,
+  D4: 2,
+  D5: 3,
+  D6: 0,
+  D7: 0,
+  D8: 1,
+  D9: 3,
+  D10: 2,
+};
 
 export default function DigitalDrivingExam({
   detectiveCode,
@@ -50,9 +61,32 @@ export default function DigitalDrivingExam({
     } else {
       clearActiveMeasurementAiLock();
     }
+    return () => {
+      clearActiveMeasurementAiLock();
+    };
   }, [finishedScore]);
 
   const activeStop = MODUL5_STOPS[stopIdx] || MODUL5_STOPS[0];
+
+  const displayedChoices = useMemo(() => {
+    const base = activeStop.options.map((opt) => ({
+      ...opt,
+      isImpulseTrap: false,
+    }));
+    if (!activeStop.impulseTrapLabel) return base;
+    const rawSlot = IMPULSE_SLOT_BY_STOP[activeStop.id];
+    const slot =
+      typeof rawSlot === 'number'
+        ? Math.max(0, Math.min(base.length, rawSlot))
+        : base.length;
+    base.splice(slot, 0, {
+      id: `${activeStop.id}-impulse`,
+      label: activeStop.impulseTrapLabel,
+      isCorrect: false,
+      isImpulseTrap: true,
+    });
+    return base;
+  }, [activeStop]);
 
   const liveScore = useMemo(() => {
     return Object.values(stopOutcomes).reduce((sum, item) => sum + Number(item.score || 0), 0);
@@ -309,7 +343,7 @@ export default function DigitalDrivingExam({
       active={finishedScore === null}
       badge={activeStop.id}
       title={activeStop.title}
-      statusText={`Durak ${stopIdx + 1}/${MODUL5_STOPS.length} • ${liveScore} P`}
+      statusText={`Durak ${stopIdx + 1}/${MODUL5_STOPS.length}`}
       resetScrollKey={stopIdx}
       normalWrapperClassName="space-y-6"
       normalBodyClassName="rounded-3xl bg-white border border-slate-200 p-5 sm:p-8 lab-card-shadow grid grid-cols-1 lg:grid-cols-12 gap-6 items-start"
@@ -324,26 +358,24 @@ export default function DigitalDrivingExam({
             </span>
             <div className="flex items-center gap-3 text-xs font-mono font-bold">
               <span className="text-slate-500">Baraj: {MODUL5_CONFIG.passThreshold}</span>
-              <span className="rounded-xl bg-slate-900 text-amber-300 px-3 py-1">
-                Anlık Puan: {liveScore} / 100
+              <span className="rounded-xl bg-slate-900 text-white px-3 py-1">
+                Tamamlanan: {Object.keys(stopOutcomes).length} / {MODUL5_STOPS.length}
               </span>
             </div>
           </div>
 
-          <div className="grid grid-cols-4 sm:grid-cols-8 gap-2">
+          <div className="grid grid-cols-5 sm:grid-cols-10 gap-2">
             {MODUL5_STOPS.map((st, idx) => {
               const done = stopOutcomes[st.id];
               const active = idx === stopIdx;
               return (
                 <div
                   key={st.id}
-                  className={`rounded-xl border px-2.5 py-2 text-center font-mono text-xs font-bold transition ${
+                  className={`rounded-xl border px-2 py-2 text-center font-mono text-xs font-bold transition ${
                     active
                       ? 'border-shield-blue bg-blue-50 text-shield-blue ring-2 ring-blue-200'
                       : done
-                        ? done.isCorrect
-                          ? 'border-emerald-300 bg-emerald-50 text-emerald-800'
-                          : 'border-rose-300 bg-rose-50 text-rose-800'
+                        ? 'border-slate-300 bg-slate-100 text-slate-700'
                         : 'border-slate-200 bg-slate-50 text-slate-400'
                   }`}
                 >
@@ -414,8 +446,8 @@ export default function DigitalDrivingExam({
               <div
                 className={
                   isFullscreen
-                    ? 'rounded-xl bg-slate-900 border border-rose-500/40 px-3 py-1.5 text-[11px] font-bold text-rose-200'
-                    : 'rounded-xl bg-rose-50 border border-rose-200 px-3.5 py-2.5 text-xs font-bold text-rose-900'
+                    ? 'rounded-xl bg-slate-900 border border-slate-700 px-3 py-1.5 text-[11px] font-semibold text-slate-100'
+                    : 'rounded-xl bg-slate-50 border border-slate-200 px-3.5 py-2.5 text-xs font-semibold text-slate-900'
                 }
               >
                 {headline}
@@ -426,11 +458,11 @@ export default function DigitalDrivingExam({
               <div
                 className={
                   isFullscreen
-                    ? 'rounded-xl bg-slate-900 border border-blue-500/40 px-3 py-1.5 text-[11px] text-slate-100'
-                    : 'rounded-xl bg-blue-50 border border-blue-200 px-3.5 py-2.5 text-xs sm:text-sm text-slate-900'
+                    ? 'rounded-xl bg-slate-900 border border-slate-700 px-3 py-1.5 text-[11px] text-slate-100'
+                    : 'rounded-xl bg-slate-50 border border-slate-200 px-3.5 py-2.5 text-xs sm:text-sm text-slate-900'
                 }
               >
-                <strong className={isFullscreen ? 'text-cyan-300 mr-1' : 'mr-1'}>Bağlam Notu:</strong>“
+                <strong className={isFullscreen ? 'text-slate-200 mr-1' : 'text-slate-700 mr-1'}>Bağlam Notu:</strong>“
                 {contextText}”
               </div>
             )}
@@ -440,7 +472,7 @@ export default function DigitalDrivingExam({
                 className={
                   isFullscreen
                     ? 'rounded-xl bg-slate-900 border border-slate-700 px-3 py-1.5 text-[11px] text-slate-200'
-                    : 'rounded-xl bg-slate-100 border border-slate-200 px-3.5 py-2.5 text-xs sm:text-sm text-slate-800'
+                    : 'rounded-xl bg-slate-50 border border-slate-200 px-3.5 py-2.5 text-xs sm:text-sm text-slate-800'
                 }
               >
                 Paylaşım Yazısı: “{caption}”
@@ -452,7 +484,7 @@ export default function DigitalDrivingExam({
       renderControls={({ isFullscreen }) => (
         <div className={isFullscreen ? 'space-y-3' : 'space-y-5'}>
           <div>
-            <span className="inline-block rounded-full bg-teal-50 text-immune-teal px-3 py-1 text-xs font-bold">
+            <span className="inline-block rounded-full bg-slate-100 text-slate-700 px-3 py-1 text-xs font-bold">
               {activeStop.id} • {activeStop.moduleTag}
             </span>
             <h2 className="mt-1.5 font-display font-extrabold text-lg sm:text-xl text-slate-900">
@@ -504,9 +536,9 @@ export default function DigitalDrivingExam({
           </div>
 
           <div className="space-y-2">
-            {activeStop.options.map((opt, idx) => {
+            {displayedChoices.map((choice, idx) => {
               const disabled = Boolean(currentOutcome) || (activeStop.requires3S && !isVideo3SReady);
-              const isChosen = currentOutcome?.chosenLabel === opt.label;
+              const isChosen = currentOutcome?.chosenLabel === choice.label;
               let cardCls = 'border-slate-200 bg-slate-50 text-slate-800 hover:bg-white hover:border-shield-blue';
               if (currentOutcome) {
                 if (isChosen) {
@@ -518,32 +550,17 @@ export default function DigitalDrivingExam({
 
               return (
                 <button
-                  key={opt.id}
+                  key={choice.id}
                   type="button"
                   disabled={disabled}
-                  onClick={() => handleChooseOption(opt)}
+                  onClick={() => (choice.isImpulseTrap ? handleClickImpulseTrap() : handleChooseOption(choice))}
                   className={`w-full text-left rounded-2xl border p-3.5 text-xs sm:text-sm transition disabled:opacity-60 ${cardCls}`}
                 >
                   <span className="font-mono font-bold mr-2">{OPTION_LETTERS[idx]})</span>
-                  <span>{opt.label}</span>
+                  <span>{choice.label}</span>
                 </button>
               );
             })}
-
-            {/* Dürtü Tuzağı Butonu */}
-            <button
-              type="button"
-              disabled={Boolean(currentOutcome)}
-              onClick={handleClickImpulseTrap}
-              className={`w-full text-left rounded-2xl border-2 p-3.5 text-xs sm:text-sm font-extrabold transition flex items-center gap-2.5 ${
-                currentOutcome?.impulseTrap
-                  ? 'border-rose-600 bg-rose-100 text-rose-950'
-                  : 'border-amber-400 bg-gradient-to-r from-amber-50 to-rose-50 text-amber-950 hover:border-rose-500 disabled:opacity-50'
-              }`}
-            >
-              <Zap className="w-4 h-4 text-amber-600 shrink-0" />
-              <span>{activeStop.impulseTrapLabel}</span>
-            </button>
           </div>
 
           {activeFeedback && (

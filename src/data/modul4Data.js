@@ -77,15 +77,15 @@ export const MODULE4_INGREDIENTS = [
 ];
 
 export const MODUL4_DEPRIVATION_PRE = [
-  { value: 1, label: 'Hiç eksiklik hissetmem' },
-  { value: 2, label: 'Biraz özenirim' },
-  { value: 3, label: 'Kendi hayatımı eksik görürüm' },
+  { value: 1, label: 'Eksiklik hissetmiyorum' },
+  { value: 2, label: 'Kısmen özeniyorum' },
+  { value: 3, label: 'Kendi yaşamımı eksik görüyorum' },
 ];
 
 export const MODUL4_DEPRIVATION_POST = [
-  { value: 1, label: 'Hiç hissetmiyorum' },
-  { value: 2, label: 'Azaldı ama biraz özeniyorum' },
-  { value: 3, label: 'Hâlâ eksik hissediyorum' },
+  { value: 1, label: 'Eksiklik hissetmiyorum' },
+  { value: 2, label: 'Kısmen özeniyorum' },
+  { value: 3, label: 'Kendi yaşamımı eksik görüyorum' },
 ];
 
 export const MODULE4_CASES = [
@@ -237,16 +237,16 @@ export const MODUL4_MATCHING = {
   ],
   cards: [
     {
-      id: 'm4-e1',
-      text: 'Odası LED ışıklı ve dev ekranlı değilse iyi ders çalışılmaz.',
-      correctBox: 'vitrin',
-      feedback: 'Yakalandı! Eşyanın gösterişini başarının şartı sanan bir Vitrin Kıyaslamasıdır.',
-    },
-    {
       id: 'm4-e2',
       text: 'Ekranlarda gördüğüm kusursuz karelerin kadraj dışında gerçek bir hazırlık süreci vardır.',
       correctBox: 'ozdeger',
       feedback: 'Doğru! Kurgulanmış kusursuzluğu tanıyan güçlü bir Gerçeklik Kalkanıdır.',
+    },
+    {
+      id: 'm4-e1',
+      text: 'Odası LED ışıklı ve dev ekranlı değilse iyi ders çalışılmaz.',
+      correctBox: 'vitrin',
+      feedback: 'Yakalandı! Eşyanın gösterişini başarının şartı sanan bir Vitrin Kıyaslamasıdır.',
     },
     {
       id: 'm4-e3',
@@ -261,16 +261,16 @@ export const MODUL4_MATCHING = {
       feedback: 'Harika! Mütevazılık ve çalışkanlık değerini yansıtan sağlıklı bir öz değer cümlesidir.',
     },
     {
-      id: 'm4-e5',
-      text: 'Herkes lüks sonsuzluk havuzunda tatil yapıyor, bizim sade pikniğimiz çok sıkıcı.',
-      correctBox: 'vitrin',
-      feedback: 'Doğru tespit! Başkalarının seçilmiş vitrin anıyla kendi gerçek hayatını haksızca kıyaslayan bir düşüncedir.',
-    },
-    {
       id: 'm4-e6',
       text: 'Ailemle ve arkadaşlarımla geçirdiğim samimi anlar, gösterişli fotoğraflardan daha değerlidir.',
       correctBox: 'ozdeger',
       feedback: 'Mükemmel! Gerçek mutluluğun sevgi ve paylaşımda olduğunu bilen olgun bir bakış açısıdır.',
+    },
+    {
+      id: 'm4-e5',
+      text: 'Herkes lüks sonsuzluk havuzunda tatil yapıyor, bizim sade pikniğimiz çok sıkıcı.',
+      correctBox: 'vitrin',
+      feedback: 'Doğru tespit! Başkalarının seçilmiş vitrin anıyla kendi gerçek hayatını haksızca kıyaslayan bir düşüncedir.',
     },
   ],
 };
@@ -285,16 +285,16 @@ export const MODUL4_CLOSING = {
       isCorrect: true,
     },
     {
-      id: 'm4-val-tasarruf',
-      label: 'Tasarruf ve Gerçekçilik: Gösterişli ekran vitrinlerine özenip ihtiyaç dışı tüketim yerine gerçek yaşamımın kıymetini bilirim.',
-      isCorrect: true,
-    },
-    {
       id: 'm4-val-celdirici',
-      label: 'Kusursuzluk Yarışı: Ben de en pahalı eşyaları ve en yoğun filtreleri kullanarak kusursuz görünmeye çalışırım.',
+      label: 'Vitrin Standartlarına Uyum: Ekranlarda öne çıkan düzen ve filtre standartlarına uymak kendimi daha iyi hissetmemi sağlar.',
       isCorrect: false,
       warning:
         'Unutma! Kusursuzluk yarışı mutsuzluk ve göreli yoksunluk üretir; gerçek hayat samimiyetiyle güzeldir!',
+    },
+    {
+      id: 'm4-val-tasarruf',
+      label: 'Tasarruf ve Gerçekçilik: Gösterişli ekran vitrinlerine özenip ihtiyaç dışı tüketim yerine gerçek yaşamımın kıymetini bilirim.',
+      isCorrect: true,
     },
   ],
   reflectionPrompt:

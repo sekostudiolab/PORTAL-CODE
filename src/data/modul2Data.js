@@ -19,7 +19,7 @@ export const MODUL2_WARMUP = {
   options: [
     { id: 'urkutu_uysal', label: 'Sol kare daha ürkütücü, sağ kare daha uysal görünüyor' },
     { id: 'farkli_kedi', label: 'İkisi farklı iki kedi olmalı' },
-    { id: 'ayni_kedi', label: 'İkisi tamamen aynı kedi, sadece ışıkları değiştirilmiş' },
+    { id: 'ayni_kedi', label: 'İki karede aynı kedi farklı ışıkla çekilmiş görünüyor' },
   ],
   feedback:
     'Büyük keşif! İki karedeki kedi de birebir aynı kedi, aynı duruş ve aynı yüz ifadesi! Değişen tek şey kameranın ışığı ve renk sıcaklığı. İşte bir fotoğrafın sadece ışığı ve rengi değiştiğinde zihnimizin o sahneye bambaşka duygular yüklemesine Piksel Önyargısı diyoruz.',
@@ -154,19 +154,19 @@ export const MODULE2_CASES = [
     ),
     falseMemoryItems: [
       {
-        id: 's2-fm1',
-        statement: 'Matara plastikten üretilmiştir ve sıcak içecekler için uygun değildir.',
-        inText: true,
-        isTrap: false,
-        explanation: 'Doğru! Bu teknik bilgi metinde açıkça yazıyordu.',
-      },
-      {
         id: 's2-fm2',
         statement: 'Matara suyu 24 saat boyunca buz gibi tutan özel çelik katmana sahiptir.',
         inText: false,
         isTrap: true,
         explanation:
           'Sahte Bellek Tuzağı! Metinde çelik katman değil plastik olduğu yazıyordu; altın parıltılı ışık ürünü aşırı kaliteli sandırdı.',
+      },
+      {
+        id: 's2-fm1',
+        statement: 'Matara plastikten üretilmiştir ve sıcak içecekler için uygun değildir.',
+        inText: true,
+        isTrap: false,
+        explanation: 'Doğru! Bu teknik bilgi metinde açıkça yazıyordu.',
       },
       {
         id: 's2-fm3',
@@ -210,13 +210,6 @@ export const MODULE2_CASES = [
     ),
     falseMemoryItems: [
       {
-        id: 's3-fm1',
-        statement: 'Öğrenci derste mor lahana suyunun renk değişimini inceledi.',
-        inText: true,
-        isTrap: false,
-        explanation: 'Doğru! Haber cümlesindeki tek gerçek olay buydu.',
-      },
-      {
         id: 's3-fm2',
         statement: 'Öğrenci izinsiz olarak tehlikeli kimyasalları karıştırıp duman çıkardı.',
         inText: false,
@@ -231,6 +224,13 @@ export const MODULE2_CASES = [
         isTrap: true,
         explanation:
           'Sahte Bellek Tuzağı! Metinde patlama riski geçmiyordu; karanlık gölgeler korkutucu bir senaryo uydurmamıza yol açtı.',
+      },
+      {
+        id: 's3-fm1',
+        statement: 'Öğrenci derste mor lahana suyunun renk değişimini inceledi.',
+        inText: true,
+        isTrap: false,
+        explanation: 'Doğru! Haber cümlesindeki tek gerçek olay buydu.',
       },
     ],
     fairJudgmentCard: {
@@ -267,19 +267,19 @@ export const MODULE2_CASES = [
     ),
     falseMemoryItems: [
       {
-        id: 's4-fm1',
-        statement: 'Kulaklık kabloludur ve üzerinde mikrofon bulunmamaktadır.',
-        inText: true,
-        isTrap: false,
-        explanation: 'Doğru! Bu bilgi metinde açıkça belirtilmişti.',
-      },
-      {
         id: 's4-fm2',
         statement: 'Kablosuz bağlantı ve gürültü önleyici profesyonel mikrofona sahiptir.',
         inText: false,
         isTrap: true,
         explanation:
           'Sahte Bellek Tuzağı! Stüdyo ışığı kulaklığı çok lüks gösterdiği için zihnimiz onda olmayan kablosuz ve mikrofon özelliklerini uydurdu.',
+      },
+      {
+        id: 's4-fm1',
+        statement: 'Kulaklık kabloludur ve üzerinde mikrofon bulunmamaktadır.',
+        inText: true,
+        isTrap: false,
+        explanation: 'Doğru! Bu bilgi metinde açıkça belirtilmişti.',
       },
       {
         id: 's4-fm3',
@@ -384,9 +384,15 @@ export const MODUL2_CROSS_EXAM = {
     },
     {
       id: 'ce-2',
-      text: 'Karanlık ve mavi ışıkta çantasını karıştırdığına göre kesin gizli bir şey saklıyor.',
+      text: 'Karanlık ve mavi ışıkta çantasını karıştırdığı için gizli bir eşya saklıyor olabilir.',
       correctBox: 'yorum',
       feedback: 'Tam isabet! Bu cümle metinde yoktur; tamamen soğuk ışığın ürettiği bir piksel önyargısıdır.',
+    },
+    {
+      id: 'ce-4',
+      text: 'Altın parıltılı sunumu nedeniyle bu ürünün doktorların önerdiği özel çelik matara olduğu anlaşılır.',
+      correctBox: 'yorum',
+      feedback: 'Yakalandı! Halo ışığından etkilenip metinde olmayan özellikleri uyduran bir sahte bellek yorumudur.',
     },
     {
       id: 'ce-3',
@@ -395,22 +401,16 @@ export const MODUL2_CROSS_EXAM = {
       feedback: 'Doğru! Ürünün doğrulanabilir ve abartısız teknik bilgisidir.',
     },
     {
-      id: 'ce-4',
-      text: 'Altın parıltılarla parladığına göre kesin doktorların önerdiği çok lüks bir çelik mataradır.',
+      id: 'ce-6',
+      text: 'Kırmızı ve sert gölgeli fotoğrafta elini kaldırdığına göre arkadaşına bağırıp kavga çıkarmıştır.',
       correctBox: 'yorum',
-      feedback: 'Yakalandı! Halo ışığından etkilenip metinde olmayan özellikleri uyduran bir sahte bellek yorumudur.',
+      feedback: 'Harika tespit! Sert ışığa ve dondurulmuş tek bir el hareketine bakılarak üretilmiş haksız bir önyargıdır.',
     },
     {
       id: 'ce-5',
       text: 'İki sınıf arkadaşı merdiven sahanlığında yarınki tiyatro gösterisinin repliğini prova etti.',
       correctBox: 'kanit',
       feedback: 'Doğru! Olayın gerçek bağlamını tarafsız biçimde anlatan nesnel kanıttır.',
-    },
-    {
-      id: 'ce-6',
-      text: 'Kırmızı ve sert gölgeli fotoğrafta elini kaldırdığına göre arkadaşına bağırıp kavga çıkarmıştır.',
-      correctBox: 'yorum',
-      feedback: 'Harika tespit! Sert ışığa ve dondurulmuş tek bir el hareketine bakılarak üretilmiş haksız bir önyargıdır.',
     },
   ],
 };
@@ -420,6 +420,13 @@ export const MODUL2_CLOSING = {
     'Sadece bir fotoğrafın karanlık veya aşırı parlak ışığına bakarak bir kişi ya da eşya hakkında acele karar verdiğimizde hangi iki temel değerimizi korumak için kendimizi durdurmalıyız?',
   valuesOptions: [
     {
+      id: 'm2-val-celdirici',
+      label: 'İlk İzlenim Hızı: Fotoğrafın bende uyandırdığı ilk duyguya güvenerek metne bakmadan hızlıca yorum yapabilirim.',
+      isCorrect: false,
+      warning:
+        'Dikkat! Işığın ilk hissettirdiğine göre acele hüküm vermek Piksel Önyargısı ve Sahte Bellek tuzağına düşmemize yol açar!',
+    },
+    {
       id: 'm2-val-adalet',
       label: 'Adalet (Önyargısız Yargı): Kimseyi fotoğrafının gölgesine veya rengine bakarak haksız yere suçlamam.',
       isCorrect: true,
@@ -428,13 +435,6 @@ export const MODUL2_CLOSING = {
       id: 'm2-val-akil',
       label: 'Akılcılık ve Öz Denetim: Duygularımı tetikleyen ışık efektlerini fark eder, önce metindeki kanıta bakarım.',
       isCorrect: true,
-    },
-    {
-      id: 'm2-val-celdirici',
-      label: 'Hızlı Yorum Yapma Yarışı: Fotoğraf ne hissettiriyorsa hiç düşünmeden ilk aklıma geleni yazarım.',
-      isCorrect: false,
-      warning:
-        'Dikkat! Işığın ilk hissettirdiğine göre acele hüküm vermek Piksel Önyargısı ve Sahte Bellek tuzağına düşmemize yol açar!',
     },
   ],
   reflectionPrompt:

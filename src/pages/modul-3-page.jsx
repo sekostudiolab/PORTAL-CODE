@@ -449,7 +449,9 @@ function Module3Content() {
                   }`}
                 >
                   <span className="font-mono text-[11px] font-bold block">{w.badge}</span>
-                  <span className="text-xs sm:text-sm font-bold text-slate-900 mt-0.5 block">{w.title}</span>
+                  <span className="text-xs sm:text-sm font-bold text-slate-900 mt-0.5 block">
+                    {w.title.replace(/^Silah\s+\d+\s*[—-]\s*/i, '')}
+                  </span>
                 </button>
               ))}
             </div>

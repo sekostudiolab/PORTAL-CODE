@@ -429,8 +429,8 @@ function Module4Content() {
 
                 {!warmupGuess ? (
                   <div className="space-y-3">
-                    <div className="max-w-3xl mx-auto rounded-2xl bg-amber-50 border border-amber-200 px-4 py-3 text-xs sm:text-sm text-amber-950 font-medium text-center">
-                      Sahte Paylaşım Metni: “{MODUL4_WARMUP.stagedCaption}”
+                    <div className="max-w-3xl mx-auto rounded-2xl bg-slate-50 border border-slate-200 px-4 py-3 text-xs sm:text-sm text-slate-900 font-medium text-center">
+                      Paylaşım Metni: “{MODUL4_WARMUP.stagedCaption}”
                     </div>
                     <div className={`grid grid-cols-1 ${isFullscreen ? '' : 'md:grid-cols-3 max-w-4xl mx-auto'} gap-2.5`}>
                       {MODUL4_WARMUP.options.map((opt) => (
@@ -674,7 +674,6 @@ function Module4Content() {
                 const here = MODUL4_MATCHING.cards.filter(
                   (c) => placedMatchCards[c.id]?.correct && placedMatchCards[c.id]?.boxId === box.id
                 );
-                const isVitrin = box.id === 'vitrin';
                 return (
                   <div
                     key={box.id}
@@ -684,18 +683,10 @@ function Module4Content() {
                       setDragCardId(null);
                     }}
                     onClick={() => selectedMatchCard && handlePlaceMatchCard(selectedMatchCard, box.id)}
-                    className={`rounded-2xl border-2 border-dashed p-5 cursor-pointer transition space-y-3 ${
-                      isVitrin
-                        ? 'border-rose-300 hover:border-rose-500 bg-rose-50/40'
-                        : 'border-emerald-300 hover:border-emerald-500 bg-emerald-50/40'
-                    }`}
+                    className="rounded-2xl border-2 border-dashed border-slate-300 hover:border-shield-blue bg-slate-50 p-5 cursor-pointer transition space-y-3"
                   >
                     <div className="flex items-center justify-between gap-2">
-                      <span
-                        className={`font-mono text-[11px] font-bold px-2.5 py-1 rounded-lg bg-white border ${
-                          isVitrin ? 'border-rose-200 text-rose-800' : 'border-emerald-200 text-emerald-800'
-                        }`}
-                      >
+                      <span className="font-mono text-[11px] font-bold px-2.5 py-1 rounded-lg bg-white border border-slate-200 text-slate-700">
                         {box.badge}
                       </span>
                       <span className="font-mono text-xs font-bold text-slate-700">{here.length} / 3</span>

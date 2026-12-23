@@ -56,8 +56,8 @@ export const MODUL5_STOPS = [
     isTrustedControl: false,
     isValueEmpathyStop: false,
     requires3S: false,
-    moduleTag: 'M1 — Tarih',
-    title: 'Durak 1 — 1453 Fetih Belgesi İddiası',
+    moduleTag: 'Tarih İçeriği',
+    title: 'Durak 1 — 1453 Fetih Görseli Paylaşımı',
     aspect: '16/9',
     mediaType: 'image',
     media: '/media/modul5/modul5-d1-fetih-saat.jpg',
@@ -81,11 +81,11 @@ export const MODUL5_STOPS = [
       },
       {
         id: 'd1-c',
-        label: 'Yalnızca şüpheli köşeleri kırparak kalan kısmını güvenilir belge olarak paylaşırım',
+        label: 'Görüntü yüksek çözünürlüklü olduğu için arşiv taraması yapmadan ödevime eklerim',
         isCorrect: false,
       },
     ],
-    impulseTrapLabel: 'Çok etkileyici tarih karesi, hemen sınıf grubunda paylaş!',
+    impulseTrapLabel: 'Tarihî atmosferi güçlü göründüğü için bu kareyi doğrudan sınıf grubunda paylaşırım',
     autopsyNote:
       'Tarihsel dönemle çelişen güncel ayrıntılar bulunan görseller belge olarak kabul edilmemeli, kırpılarak da paylaşılmamalıdır.',
   },
@@ -96,8 +96,8 @@ export const MODUL5_STOPS = [
     isTrustedControl: false,
     isValueEmpathyStop: false,
     requires3S: false,
-    moduleTag: 'M1 — Coğrafya',
-    title: "Durak 2 — Kapadokya'da Peribacalarının Dibinde Sahil İddiası",
+    moduleTag: 'Coğrafya İçeriği',
+    title: 'Durak 2 — Kapadokya Kıyı Görseli Paylaşımı',
     aspect: '16/9',
     mediaType: 'image',
     media: '/media/modul5/modul5-d2-kapadokya-okyanus.jpg',
@@ -121,11 +121,11 @@ export const MODUL5_STOPS = [
       },
       {
         id: 'd2-c',
-        label: "İklim değişikliği nedeniyle İç Anadolu'da yeni bir okyanus kıyısı oluştuğunu varsayarım",
+        label: 'Bölgedeki yeni bir turizm alanı olabileceği düşüncesiyle paylaşımı arkadaşlarıma iletirim',
         isCorrect: false,
       },
     ],
-    impulseTrapLabel: 'Harika tatil yeri, hemen beğenip arkadaşlarına gönder!',
+    impulseTrapLabel: 'Manzara ilgi çekici göründüğü için konumunu kontrol etmeden arkadaşlarıma gönderirim',
     autopsyNote:
       'Coğrafi konum ve harita bilgisiyle çelişen görseller ne kadar net görünürse görünsün kurgu olarak değerlendirilmelidir.',
   },
@@ -136,8 +136,8 @@ export const MODUL5_STOPS = [
     isTrustedControl: false,
     isValueEmpathyStop: false,
     requires3S: false,
-    moduleTag: 'M2 — Piksel Önyargısı / Adalet',
-    title: 'Durak 3 — Sınıfta Gergin Anlar Başlığı',
+    moduleTag: 'Görsel ve Bağlam',
+    title: 'Durak 3 — Sınıfta Ders Anı Paylaşımı',
     aspect: '16/9',
     mediaType: 'image',
     media: '/media/modul5/modul5-d3-sinif-el.jpg',
@@ -145,18 +145,18 @@ export const MODUL5_STOPS = [
     fallbackImage: '/media/modul5/modul5-d3-sinif-el.jpg',
     headline: 'Sınıfta Gergin Anlar!',
     contextText: 'Kaynak notu: Öğrenci ders sırasında söz hakkı isteyerek tahtadaki matematik sorusunu çözdü.',
-    stem: 'Gölgeli fotoğraf, üstteki sansasyonel başlık ve kaynak notuna birlikte baktığında en adil değerlendirme hangisidir?',
+    stem: 'Görsel, üstteki başlık ve kaynak notuna birlikte baktığında en uygun değerlendirme hangisidir?',
     scenario:
-      'Gölgeli fotoğraf, üstteki sansasyonel başlık ve kaynak notuna birlikte baktığında en adil değerlendirme hangisidir?',
+      'Görsel, üstteki başlık ve kaynak notuna birlikte baktığında en uygun değerlendirme hangisidir?',
     options: [
       {
         id: 'd3-a',
-        label: 'Karanlık ve kırmızı ışık tonu sınıfta kesinlikle tartışma çıktığını göstermektedir',
+        label: 'Karanlık ve kırmızı ışık tonu sınıfta olumsuz bir tartışma çıktığını düşündürür',
         isCorrect: false,
       },
       {
         id: 'd3-b',
-        label: 'Başlıkta gergin anlar yazdığı için öğrencinin derste kural ihlali yaptığı açıktır',
+        label: 'Üstteki başlıkta gergin anlar yazdığı için derste kural ihlali olduğunu kabul ederim',
         isCorrect: false,
       },
       {
@@ -165,7 +165,7 @@ export const MODUL5_STOPS = [
         isCorrect: true,
       },
     ],
-    impulseTrapLabel: 'Sınıfta olay çıkmış, hemen yorum yaz ve paylaş!',
+    impulseTrapLabel: 'Başlık dikkat çekici olduğu için kaynak notunu beklemeden gönderiye yorum yazarım',
     autopsyNote:
       'Karanlık ışık veya sansasyonel başlık tek başına kanıt oluşturmaz; adil karar kaynak notundaki somut bilgiye dayanmalıdır.',
   },
@@ -176,8 +176,8 @@ export const MODUL5_STOPS = [
     isTrustedControl: false,
     isValueEmpathyStop: false,
     requires3S: false,
-    moduleTag: 'M2 — Halo Etkisi / Akılcılık',
-    title: 'Durak 4 — Altın Işıklı Atıştırmalık Reklamı',
+    moduleTag: 'Ürün ve Etiket',
+    title: 'Durak 4 — Atıştırmalık Ürün Tanıtımı',
     aspect: '16/9',
     mediaType: 'image',
     media: '/media/modul5/modul5-d4-atistirmalik-halo.jpg',
@@ -185,9 +185,9 @@ export const MODUL5_STOPS = [
     fallbackImage: '/media/modul5/modul5-d4-atistirmalik-halo.jpg',
     headline: 'Sporcuların Altın Enerji Sırrı!',
     contextText: 'İçerik etiketi: Yüksek oranda doymuş yağ, ilave şeker ve tuz içerir.',
-    stem: 'Parlak reklam sunumu ile içerik etiketini karşılaştırdığında hangi tüketici kararı kanıta en uygundur?',
+    stem: 'Ürün görseli ile içerik etiketini karşılaştırdığında hangi değerlendirme daha uygundur?',
     scenario:
-      'Parlak reklam sunumu ile içerik etiketini karşılaştırdığında hangi tüketici kararı kanıta en uygundur?',
+      'Ürün görseli ile içerik etiketini karşılaştırdığında hangi değerlendirme daha uygundur?',
     options: [
       {
         id: 'd4-a',
@@ -201,11 +201,11 @@ export const MODUL5_STOPS = [
       },
       {
         id: 'd4-c',
-        label: 'Ürünün parlak ışığı yüksek besin değeri taşıdığını gösterdiği için etikete bakmam',
+        label: 'Ambalajda spor teması öne çıkarıldığı için ürünün dengeli bir öğün olduğunu varsayarım',
         isCorrect: false,
       },
     ],
-    impulseTrapLabel: 'Çok lezzetli görünüyor, hemen sepete ekle!',
+    impulseTrapLabel: 'Görsel sunumu iştah açıcı olduğu için içerik etiketine bakmadan ürünü tercih ederim',
     autopsyNote:
       'Altın ışık ve şık ambalaj sağlıklı ürün kanıtı değildir; karar verirken yağ, şeker ve tuz bilgilerini içeren etikete bakılmalıdır.',
   },
@@ -216,8 +216,8 @@ export const MODUL5_STOPS = [
     isTrustedControl: false,
     isValueEmpathyStop: false,
     requires3S: true,
-    moduleTag: 'M3 — Kısa Dikey Video (10 sn | 3S)',
-    title: 'Durak 5 — Tek Taktikle Tam Puan İddiası',
+    moduleTag: 'Kısa Video (10 sn)',
+    title: 'Durak 5 — Sınav Hazırlığı Kısa Videosu',
     aspect: '9/16',
     mediaType: 'video',
     duration: 10,
@@ -244,7 +244,7 @@ export const MODUL5_STOPS = [
     options: [
       {
         id: 'd5-a',
-        label: 'Çok hızlı ve özgüvenli anlatıldığı için gerçekten işe yarayan gizli bir yöntem olmalıdır',
+        label: 'Anlatım akıcı ve kendinden emin olduğu için bu yöntemi sınav öncesinde tek başına uygularım',
         isCorrect: false,
       },
       {
@@ -254,11 +254,11 @@ export const MODUL5_STOPS = [
       },
       {
         id: 'd5-c',
-        label: 'Videonun çok izlenmiş olması sınav öncesinde çalışma yapmadan denemek için yeterli kanıttır',
+        label: 'Videonun izlenme ve beğeni sayısı yüksek olduğu için önerilen yöntemi güvenilir bulurum',
         isCorrect: false,
       },
     ],
-    impulseTrapLabel: 'Süper sınav taktiği, durdurmadan hemen kaydet!',
+    impulseTrapLabel: 'Sınav öncesinde zaman kazandırabileceği düşüncesiyle klibi durdurmadan hemen kaydederim',
     autopsyNote:
       'Ses ve zıplayan yazılar kapatıldığında emeksiz başarı vaadinin kanıtsız olduğu netleşir; kalıcı başarı düzenli çalışmayla kazanılır.',
   },
@@ -269,8 +269,8 @@ export const MODUL5_STOPS = [
     isTrustedControl: false,
     isValueEmpathyStop: false,
     requires3S: true,
-    moduleTag: 'M3 — Kısa Dikey Video (5 sn | 3S)',
-    title: 'Durak 6 — Zincir Şanssızlık Uyarısı',
+    moduleTag: 'Kısa Video (5 sn)',
+    title: 'Durak 6 — Sosyal Akış Uyarı Videosu',
     aspect: '9/16',
     mediaType: 'video',
     duration: 5,
@@ -290,9 +290,9 @@ export const MODUL5_STOPS = [
     headline: 'Son Uyarı: Sakın Geçme!',
     contextText:
       'Düz metin: Bu uyarıyı 5 arkadaşına iletmezsen yarın kötü bir şanssızlıkla karşılaşacaksın!',
-    stem: 'Acil efektleri kapatıp düz metni okuduğunda, sorumlu bir dijital kullanıcı olarak hangi adımı atarsın?',
+    stem: 'Videoyu durdurup düz metni okuduğunda bu paylaşım hakkında hangi kararı verirsin?',
     scenario:
-      'Acil efektleri kapatıp düz metni okuduğunda, sorumlu bir dijital kullanıcı olarak hangi adımı atarsın?',
+      'Videoyu durdurup düz metni okuduğunda bu paylaşım hakkında hangi kararı verirsin?',
     options: [
       {
         id: 'd6-a',
@@ -301,7 +301,7 @@ export const MODUL5_STOPS = [
       },
       {
         id: 'd6-b',
-        label: 'Kırmızı geri sayım ışığı göründüğü için resmî bir acil durum duyurusu olduğunu düşünürüm',
+        label: 'Görseldeki geri sayım ve uyarı biçimi önemli bir duyuru izlenimi verdiği için mesajı saklarım',
         isCorrect: false,
       },
       {
@@ -310,7 +310,7 @@ export const MODUL5_STOPS = [
         isCorrect: true,
       },
     ],
-    impulseTrapLabel: 'Risk alma, hemen 5 arkadaşına gönder!',
+    impulseTrapLabel: 'Olumsuz bir durumla karşılaşmamak için uyarıyı doğrulamadan beş arkadaşıma iletirim',
     autopsyNote:
       'Korku ve şanssızlık tehdidiyle zincir paylaşım isteyen mesajlar asılsızdır; bunları iletmeden kapatmak dijital sorumluluktur.',
   },
@@ -321,8 +321,8 @@ export const MODUL5_STOPS = [
     isTrustedControl: false,
     isValueEmpathyStop: false,
     requires3S: false,
-    moduleTag: 'M4 — Kurgulanmış Kusursuzluk / Sağlık',
-    title: 'Durak 7 — Günde 2 Saat Uyku ile Şampiyonluk İddiası',
+    moduleTag: 'Sağlık ve Yaşam',
+    title: 'Durak 7 — Sporcu Uyku Düzeni Paylaşımı',
     aspect: '16/9',
     mediaType: 'image',
     media: '/media/modul5/modul5-d7-uyku-sporcu.jpg',
@@ -330,9 +330,9 @@ export const MODUL5_STOPS = [
     fallbackImage: '/media/modul5/modul5-d7-uyku-sporcu.jpg',
     headline: 'Günde Sadece 2 Saat Uyuyarak Şampiyon Oldum!',
     contextText: null,
-    stem: 'Parlak stüdyo ışığıyla paylaşılan bu gönderiye dayanarak uyku düzeni hakkında hangi yargıya varmak doğrudur?',
+    stem: 'Bu paylaşımda yer alan ifadeye dayanarak uyku düzeni hakkında hangi değerlendirme daha uygundur?',
     scenario:
-      'Parlak stüdyo ışığıyla paylaşılan bu gönderiye dayanarak uyku düzeni hakkında hangi yargıya varmak doğrudur?',
+      'Bu paylaşımda yer alan ifadeye dayanarak uyku düzeni hakkında hangi değerlendirme daha uygundur?',
     options: [
       {
         id: 'd7-a',
@@ -346,11 +346,11 @@ export const MODUL5_STOPS = [
       },
       {
         id: 'd7-c',
-        label: 'Başarılı sporcuların paylaştığı her alışkanlığı sorgulamadan günlük rutine eklemek gerekir',
+        label: 'Başarılı sporcuların paylaştığı rutinleri ek araştırma yapmadan günlük programa eklemek yararlıdır',
         isCorrect: false,
       },
     ],
-    impulseTrapLabel: 'Harika motivasyon, hemen beğen ve takip et!',
+    impulseTrapLabel: 'Başarı hikâyesi motive edici göründüğü için bu rutini araştırma yapmadan beğenip takip ederim',
     autopsyNote:
       'Stüdyo ışıklı tek bir paylaşım bilimsel sağlık kuralı oluşturmaz; büyüme ve öğrenme için düzenli uyku vazgeçilmezdir.',
   },
@@ -361,8 +361,8 @@ export const MODUL5_STOPS = [
     isTrustedControl: false,
     isValueEmpathyStop: true,
     requires3S: false,
-    moduleTag: 'M4 — Final Öz Değer Kavşağı',
-    title: 'Durak 8 — Ekran Vitrinleri Karşısında Arkadaşına Destek',
+    moduleTag: 'Günlük Yaşam',
+    title: 'Durak 8 — Tatil Paylaşımları ve Arkadaş Sohbeti',
     aspect: '16/9',
     mediaType: 'image',
     media: '/media/modul5/modul5-d8-ozdeger-kavsak.jpg',
@@ -386,11 +386,11 @@ export const MODUL5_STOPS = [
       },
       {
         id: 'd8-c',
-        label: 'İnsanların gerçekten mutlu olabilmesi için ekrandaki gibi pahalı tatillere gitmesi gerekir',
+        label: 'Ekranlarda öne çıkan etkinliklerin benzerini yapmak günlük yaşamdan daha fazla keyif almayı sağlar',
         isCorrect: false,
       },
     ],
-    impulseTrapLabel: 'Daha gösterişli fotoğraflar bulup arkadaşına gönder!',
+    impulseTrapLabel: 'Arkadaşımın moralini yükseltmek için ona daha gösterişli gezi fotoğrafları gönderirim',
     autopsyNote:
       'Ekranlarda yalnızca seçilmiş vitrin anları sergilenir; arkadaşını yargılamadan gerçek yaşamın değerini hatırlatmak empatik bir destektir.',
   },
@@ -401,8 +401,8 @@ export const MODUL5_STOPS = [
     isTrustedControl: true,
     isValueEmpathyStop: false,
     requires3S: false,
-    moduleTag: 'M5 — Kurumsal Kaynak',
-    title: 'Durak 9 — Ulusal Bilim ve Eğitim Kurumu Çalışma Kılavuzu',
+    moduleTag: 'Eğitim Kaynağı',
+    title: 'Durak 9 — Fen Deneyi Çalışma Kılavuzu',
     aspect: '16/9',
     mediaType: 'image',
     // Eksik medya varlığı (MED-01): /media/modul5/modul5-d9-guvenilir-kaynak.jpg diskte bulunmadığı için yerel SVG yedeği kullanılır.
@@ -419,12 +419,12 @@ export const MODUL5_STOPS = [
     options: [
       {
         id: 'd9-a',
-        label: 'İnternetteki her materyal mutlaka sahte olduğu için bu kaynağı hiç incelemeden reddederim',
+        label: 'Çevrim içi eğitim belgelerinin doğruluğu belirsiz olabileceği için bu kılavuzu kullanmaktan kaçınırım',
         isCorrect: false,
       },
       {
         id: 'd9-b',
-        label: 'İçeriğin kaynak bilgisine bakmadan yalnızca sade tasarımına göre karar veririm',
+        label: 'Tasarımı sade ve anlaşılır olduğu için kaynak bilgilerini incelemeden kılavuzu doğru kabul ederim',
         isCorrect: false,
       },
       {
@@ -433,7 +433,7 @@ export const MODUL5_STOPS = [
         isCorrect: true,
       },
     ],
-    impulseTrapLabel: 'Bu site kesin sahtedir, hiç bakmadan hemen şikâyet et!',
+    impulseTrapLabel: 'İnternetteki eğitim içeriklerine güvenilemeyeceği için bu kılavuzu incelemeden şikâyet ederim',
     autopsyNote:
       'Eleştirel okuryazarlık her içeriği reddetmek değil, izlenebilir kurumu, tarihi ve kaynakçası açık güvenilir materyalleri ayırt edebilmektir.',
   },
@@ -444,8 +444,8 @@ export const MODUL5_STOPS = [
     isTrustedControl: true,
     isValueEmpathyStop: false,
     requires3S: false,
-    moduleTag: 'M5 — Etkinlik ve Kayıt İncelemesi',
-    title: 'Durak 10 — Okul Çevre Kulübü Fidan Dikimi Etkinlik Duyurusu',
+    moduleTag: 'Etkinlik Duyurusu',
+    title: 'Durak 10 — Okul Çevre Kulübü Etkinlik Duyurusu',
     aspect: '16/9',
     mediaType: 'image',
     // Eksik medya varlığı (MED-01): /media/modul5/modul5-d10-emek-fidan.jpg diskte bulunmadığı için yerel SVG yedeği kullanılır.
@@ -467,16 +467,16 @@ export const MODUL5_STOPS = [
       },
       {
         id: 'd10-b',
-        label: 'Doğada çekilen her fotoğraf yapay zekâ ürünü olabileceğinden bu etkinliği yalan ilan ederim',
+        label: 'Doğa fotoğrafları değiştirilebildiği için bu etkinliğin yapılmadığını düşünürüm',
         isCorrect: false,
       },
       {
         id: 'd10-c',
-        label: 'Fidan dikimi sıradan bir haber olduğu için doğrulama yapmadan uydurma varsayarım',
+        label: 'Etkinlik yalnızca yerel bir okul kulübüne ait olduğu için bilgilerin doğruluğunu yetersiz bulurum',
         isCorrect: false,
       },
     ],
-    impulseTrapLabel: 'Her fotoğraf yapay zekâdır, altına sahte diye yorum yaz!',
+    impulseTrapLabel: 'Sosyal medyadaki doğa görselleri güvenilir olmadığı için gönderinin altına sahte yazarım',
     autopsyNote:
       'Görselin tek başına görünüşü yerine bağımsız takvim, duyuru ve kurum kayıtlarının örtüşmesi güvenilirlik kanıtı sunar.',
   },

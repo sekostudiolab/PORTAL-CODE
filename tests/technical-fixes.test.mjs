@@ -25,6 +25,7 @@ import {
   getModuleInteractions,
   getPhase7Assessments,
   importAllLocalDataJson,
+  loginStudent,
   setDemoSessionActive,
   updatePortalSettings,
 } from '../src/services/dataAdapter.js';
@@ -409,4 +410,13 @@ test('ER-07 & BEL-01: no hardcoded Admin PIN 2204 in client code and logbook use
 
   const slots = new Set(PROMPT_LOGBOOK_ENTRIES.map((e) => e.studentSlot));
   assert.deepEqual([...slots].sort(), ['1. Araştırmacı Öğrenci', '2. Araştırmacı Öğrenci']);
+});
+
+test('ER-07: loginStudent explains missing VITE_ADMIN_PIN for DK-A001 instead of generic PIN mismatch', async () => {
+  await withMockBrowserStorage(async () => {
+    await assert.rejects(
+      () => loginStudent({ detectiveCode: 'DK-A001', pin: '1234' }),
+      /VITE_ADMIN_PIN/
+    );
+  });
 });

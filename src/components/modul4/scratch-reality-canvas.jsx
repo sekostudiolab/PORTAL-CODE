@@ -466,12 +466,12 @@ export default function ScratchRealityCanvas({
           <div
             className={
               isFullscreen
-                ? 'shrink-0 rounded-xl bg-slate-900 border border-amber-500/40 px-3 py-2 text-[11px] text-amber-100 truncate'
-                : 'mt-2.5 rounded-2xl bg-amber-50 border border-amber-200 px-4 py-3 text-xs sm:text-sm text-amber-950'
+                ? 'shrink-0 rounded-xl bg-slate-900 border border-slate-700 px-3 py-2 text-[11px] text-slate-100 truncate'
+                : 'mt-2.5 rounded-2xl bg-slate-50 border border-slate-200 px-4 py-3 text-xs sm:text-sm text-slate-900'
             }
           >
-            <strong className={`uppercase text-[11px] tracking-wider ${isFullscreen ? 'text-amber-300 mr-1.5' : 'text-amber-800 block mb-0.5'}`}>
-              {isFullscreen ? 'Vitrin Yazısı:' : 'Kusursuz Vitrin Paylaşım Yazısı'}
+            <strong className={`uppercase text-[11px] tracking-wider ${isFullscreen ? 'text-slate-300 mr-1.5' : 'text-slate-600 block mb-0.5'}`}>
+              Paylaşım Yazısı{isFullscreen ? ':' : ''}
             </strong>
             “{caseItem.stagedCaption}”
           </div>
@@ -494,7 +494,7 @@ export default function ScratchRealityCanvas({
         <div className={isFullscreen ? 'space-y-3' : 'space-y-6'}>
           {/* MİKRO ADIM 1 — KIYASLAMA BAROMETRESİ (KAZIMA ÖNCESİ) */}
           {microStep === 1 && (
-            <div className={`rounded-2xl bg-amber-50/70 border border-amber-200 ${isFullscreen ? 'p-3.5 space-y-2.5' : 'p-5 space-y-3'}`}>
+            <div className={`rounded-2xl bg-slate-50 border border-slate-200 ${isFullscreen ? 'p-3.5 space-y-2.5' : 'p-5 space-y-3'}`}>
               <h3 className="font-display font-bold text-sm sm:text-base text-slate-900">
                 Mikro Adım 1 • Kıyaslama Barometresi (Kazıma Öncesi)
               </h3>
@@ -507,9 +507,9 @@ export default function ScratchRealityCanvas({
                     key={opt.value}
                     type="button"
                     onClick={() => handleSelectPre(opt.value)}
-                    className="text-left rounded-xl border border-amber-300 bg-white hover:border-shield-blue hover:bg-blue-50 px-3.5 py-2.5 text-xs sm:text-sm font-bold text-slate-800 transition"
+                    className="text-left rounded-xl border border-slate-200 bg-white hover:border-shield-blue hover:bg-blue-50 px-3.5 py-2.5 text-xs sm:text-sm font-bold text-slate-800 transition"
                   >
-                    <span className="font-mono text-[11px] text-amber-700 block mb-0.5">Seviye {opt.value}/3</span>
+                    <span className="font-mono text-[11px] text-slate-500 block mb-0.5">Seviye {opt.value}/3</span>
                     {opt.label}
                   </button>
                 ))}
@@ -604,12 +604,12 @@ export default function ScratchRealityCanvas({
           {/* MİKRO ADIM 4 — KAZIMA SONRASI BAROMETRE + GERÇEK HAYAT DEĞERLİDİR KARTI */}
           {microStep === 4 && (
             <div className="space-y-4">
-              <div className={`rounded-2xl bg-teal-50/70 border border-teal-200 ${isFullscreen ? 'p-3.5 space-y-2.5' : 'p-5 space-y-3'}`}>
+              <div className={`rounded-2xl bg-slate-50 border border-slate-200 ${isFullscreen ? 'p-3.5 space-y-2.5' : 'p-5 space-y-3'}`}>
                 <h3 className="font-display font-bold text-sm sm:text-base text-slate-900">
                   Mikro Adım 4 • Kazıma Sonrası Barometre
                 </h3>
                 <p className="text-xs sm:text-sm text-slate-700 font-medium">
-                  Vitrinin altındaki gerçek hayatı kazıyıp gördükten sonra şimdi hâlâ eksiklik hissediyor musun?
+                  Tüm sahneyi inceledikten sonra bu paylaşım karşısında şu an ne hissediyorsun?
                 </p>
                 <div className={`grid grid-cols-1 ${isFullscreen ? '' : 'sm:grid-cols-3'} gap-2`}>
                   {MODUL4_DEPRIVATION_POST.map((opt) => {
@@ -622,11 +622,13 @@ export default function ScratchRealityCanvas({
                         onClick={() => handleSelectPost(opt.value)}
                         className={`text-left rounded-xl border px-3.5 py-2.5 text-xs sm:text-sm font-bold transition ${
                           picked
-                            ? 'border-immune-teal bg-teal-100 text-teal-950 ring-2 ring-teal-300'
-                            : 'border-teal-200 bg-white text-slate-800 hover:border-immune-teal disabled:opacity-60'
+                            ? 'border-shield-blue bg-blue-50 text-shield-blue ring-2 ring-blue-200'
+                            : 'border-slate-200 bg-white text-slate-800 hover:border-shield-blue disabled:opacity-60'
                         }`}
                       >
-                        <span className="font-mono text-[11px] text-immune-teal block mb-0.5">Seviye {opt.value}/3</span>
+                        <span className={`font-mono text-[11px] block mb-0.5 ${picked ? 'text-shield-blue' : 'text-slate-500'}`}>
+                          Seviye {opt.value}/3
+                        </span>
                         {opt.label}
                       </button>
                     );

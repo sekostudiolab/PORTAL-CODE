@@ -502,7 +502,7 @@ export default function TripleContextCurtain({
                           onClick={() => setMemoryAnswers((prev) => ({ ...prev, [item.id]: 'notInText' }))}
                           className={`rounded-xl border px-3.5 py-1.5 text-xs font-bold transition ${
                             ans === 'notInText'
-                              ? 'border-immune-teal bg-immune-teal text-white'
+                              ? 'border-shield-blue bg-shield-blue text-white'
                               : 'border-slate-300 bg-white text-slate-700 hover:bg-slate-100'
                           }`}
                         >

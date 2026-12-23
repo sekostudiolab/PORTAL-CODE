@@ -345,22 +345,22 @@ export default function HomePage() {
                         onClick={() => setGuess('gercek')}
                         className={`min-h-[44px] rounded-xl border px-3 py-2 text-xs font-semibold transition ${
                           guess === 'gercek'
-                            ? 'border-rose-500 bg-rose-50 text-rose-800'
+                            ? 'border-shield-blue bg-blue-50 text-shield-blue'
                             : 'border-slate-200 hover:bg-slate-50 text-slate-700'
                         }`}
                       >
-                        Kesin Gerçek Görünüyor
+                        Gerçek bir kare görünüyor
                       </button>
                       <button
                         type="button"
                         onClick={() => setGuess('algoritmik-goz-kamasmasi')}
                         className={`min-h-[44px] rounded-xl border px-3 py-2 text-xs font-semibold transition ${
                           guess === 'algoritmik-goz-kamasmasi'
-                            ? 'border-teal-600 bg-teal-50 text-teal-900'
+                            ? 'border-shield-blue bg-blue-50 text-shield-blue'
                             : 'border-slate-200 hover:bg-slate-50 text-slate-700'
                         }`}
                       >
-                        Algoritmik Göz Kamaşması Olabilir
+                        Düzenlenmiş veya kurgu olabilir
                       </button>
                     </div>
                   </div>
